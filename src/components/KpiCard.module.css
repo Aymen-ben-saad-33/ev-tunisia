@@ -1,4 +1,10 @@
-.card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--r-16); }
-.valueRow { display: flex; align-items: center; gap: var(--space-3); }
+.card { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: clamp(12px, 1.8vw, 16px); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--r-16); }
+.valueRow { display: flex; align-items: center; gap: clamp(8px, 1.2vw, 12px); min-width: 0; }
 .value { white-space: nowrap; }
-.iconBox { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); }
+.iconBox { display: grid; place-items: center; flex: none; width: clamp(32px, 2.6vw, 36px); aspect-ratio: 1; border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); }
+@media (max-width: 360px) {
+  .card { padding: 8px; }
+  .valueRow { gap: 4px; }
+  .iconBox { width: 24px; }
+  .value { font-size: 18px; }
+}
