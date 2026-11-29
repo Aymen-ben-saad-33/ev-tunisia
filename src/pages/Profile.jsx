@@ -17,6 +17,14 @@ export default function Profile() {
         </div>
       </header>
       <section className={styles.card}>
+        <h2 className="type-h-m">Apparence</h2>
+        <ThemeToggle
+          theme={theme}
+          onToggle={onToggleTheme}
+          className={`${styles.themeToggle} type-label-m`}
+        />
+      </section>
+      <section className={styles.card}>
         <h2 className="type-h-m">À propos de l’application</h2>
         <p className="type-body-m text-muted">
           EV Tunisia présente un inventaire initial de 40 fiches. Seules les stations avec coordonnées GPS vérifiées sont affichées sur la carte.
@@ -28,14 +36,6 @@ export default function Profile() {
       <section className={styles.card}>
         <h2 className="type-h-m">Auteur</h2>
         <p className="type-body-m text-muted">Aymen Ben Saad</p>
-      </section>
-      <section className={styles.card}>
-        <h2 className="type-h-m">Apparence</h2>
-        <ThemeToggle
-          theme={theme}
-          onToggle={onToggleTheme}
-          className={`${styles.themeToggle} type-label-m`}
-        />
       </section>
     </div>
   );
