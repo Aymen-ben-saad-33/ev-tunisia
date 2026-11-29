@@ -3,10 +3,11 @@
   height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); padding-top: var(--space-2);
   background: var(--color-surface); border-top: 1px solid var(--color-border);
 }
-.list { display: flex; max-width: 640px; margin: 0 auto; padding: 0 var(--space-2); }
-.item { flex: 1; }
+.list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 640px; margin: 0 auto; padding: 0 var(--space-2); }
+.item { min-width: 0; }
 .link { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 52px; text-decoration: none; color: var(--color-text-subtle); }
-.pill { display: grid; place-items: center; width: 64px; height: 32px; border-radius: var(--r-24); transition: background var(--duration-fast) var(--ease-out); }
+.link > span:last-child { font-size: clamp(10px, 2.8vw, 12px); line-height: 1.2; text-align: center; }
+.pill { display: grid; place-items: center; width: min(64px, 100%); height: 32px; border-radius: var(--r-24); transition: background var(--duration-fast) var(--ease-out); }
 .link:hover .pill { background: var(--color-bg-subtle); }
 .active { color: var(--color-text); }
 .active .pill, .active:hover .pill { background: var(--color-accent); color: var(--color-on-accent); }

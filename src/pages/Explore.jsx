@@ -113,15 +113,17 @@ export default function Explore({ mode }) {
   // ---------- Desktop : deux panneaux ----------
   if (isDesktop) {
     return (
-      <div className={styles.twoPane}>
-        <section className={styles.panel} aria-label="Liste des bornes">
-          <header>
-            <h1 className="type-h-l">Bornes de recharge</h1>
-            <p className="type-body-s text-muted" aria-live="polite">{summary}</p>
-          </header>
-          {controls}
-          <div className={styles.panelList}>{list}</div>
-        </section>
+      <div className={`${styles.twoPane} ${mode === 'map' ? styles.mapOnly : ''}`}>
+        {mode === 'list' && (
+          <section className={styles.panel} aria-label="Liste des bornes">
+            <header>
+              <h1 className="type-h-l">Bornes de recharge</h1>
+              <p className="type-body-s text-muted" aria-live="polite">{summary}</p>
+            </header>
+            {controls}
+            <div className={styles.panelList}>{list}</div>
+          </section>
+        )}
         <section className={styles.mapPane} aria-label="Carte des bornes">
           {mapArea}
           {noticeEl && <div className={styles.deskNotice}>{noticeEl}</div>}

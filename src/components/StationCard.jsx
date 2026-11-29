@@ -26,8 +26,8 @@ export default function StationCard({ station, to, onSelect, selected = false })
             <span className={styles.metaItem}><Icon name="info" size={16} />{formatAccess(access)}</span>
           )}
         </span>
+        <TypeBadge chargerType={chargerType} hasLocation={mapReady} />
       </span>
-      <TypeBadge chargerType={chargerType} hasLocation={mapReady} />
     </>
   );
   const cls = `${styles.card} ${selected ? styles.selected : ''}`;

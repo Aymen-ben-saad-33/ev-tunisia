@@ -3,7 +3,7 @@ import Icon from './icons/Icon.jsx';
 import { TAB_ITEMS } from './navItems.js';
 import styles from './BottomNav.module.css';
 
-/** Navigation mobile : 4 onglets principaux. */
+/** Navigation mobile : 5 onglets principaux. */
 export default function BottomNav() {
   const { pathname } = useLocation();
   return (

@@ -17,6 +17,7 @@
 
 /* ---- Desktop : deux panneaux ---- */
 .twoPane { display: grid; grid-template-columns: minmax(360px, 420px) minmax(0, 1fr); height: 100dvh; }
+.mapOnly { grid-template-columns: minmax(0, 1fr); }
 .panel { display: flex; flex-direction: column; gap: var(--content-gap); min-height: 0; padding: clamp(16px, 2vw, 28px); overflow-y: auto; background: var(--color-bg); border-right: 1px solid var(--color-border); }
 .panelList { display: flex; flex-direction: column; }
 .mapPane { position: relative; height: 100dvh; min-width: 0; overflow: hidden; }
