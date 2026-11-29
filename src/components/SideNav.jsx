@@ -27,8 +27,6 @@ export default function SideNav() {
       </nav>
       <p className={`${styles.foot} type-body-s text-subtle`}>
         Localisez · Trouvez · Rechargez
-        <br />
-        Conçu et développé par Aymen Ben Saad
       </p>
     </aside>
   );

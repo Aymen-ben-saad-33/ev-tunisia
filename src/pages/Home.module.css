@@ -1,10 +1,9 @@
 .page { width: 100%; max-width: 640px; margin: 0 auto; padding: calc(var(--space-4) + env(safe-area-inset-top, 0px)) var(--page-gutter) var(--space-6); display: flex; flex-direction: column; gap: var(--content-gap); }
-.header { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
-.logo { display: inline-flex; }
-.avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); }
-.hero { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: var(--space-1); width: 100%; min-width: 0; overflow: hidden; padding: clamp(16px, 2.5vw, 28px); border: 1px solid var(--color-border); border-radius: var(--r-16); background: var(--color-surface); }
+.hero, .search { width: 100%; max-width: none; }
+.hero { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; gap: var(--space-1); min-width: 0; overflow: hidden; padding: clamp(16px, 2.5vw, 28px); border: 1px solid var(--color-border); border-radius: var(--r-16); background: var(--color-surface); text-align: center; }
 .hero::before { position: absolute; z-index: -1; inset: 0; content: ''; background: var(--brand-pattern-home) center / 200px; opacity: .16; pointer-events: none; }
-.hero h1 { max-width: 28ch; font-size: clamp(22px, 3.8vw, 32px); line-height: 1.2; text-wrap: balance; }
+.hero h1 { width: 100%; max-width: 100%; font-size: clamp(22px, 3.8vw, 32px); line-height: 1.2; text-wrap: balance; }
+.hero p { max-width: 100%; font-size: clamp(16px, 1.5vw, 20px); line-height: 1.45; }
 .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 .nearby { display: flex; flex-direction: column; gap: var(--space-3); }
 .sectionHead { display: flex; align-items: center; justify-content: space-between; }
@@ -12,10 +11,6 @@
 .list { display: flex; flex-direction: column; gap: var(--space-3); }
 @media (min-width: 1024px) {
   .page { max-width: 1040px; padding: clamp(32px, 4dvh, 48px) var(--page-gutter) var(--space-12); gap: var(--content-gap); }
-  .logo { display: none; }
-  .header { justify-content: flex-end; min-height: 0; position: absolute; top: var(--space-6); right: var(--space-10); }
-  .hero { max-width: 640px; }
-  .search { max-width: 640px; }
   .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

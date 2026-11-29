@@ -1,7 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import Icon from '../components/icons/Icon.jsx';
 import KpiCard from '../components/KpiCard.jsx';
-import Logo from '../components/Logo.jsx';
 import SearchBar from '../components/SearchBar.jsx';
 import StationCard from '../components/StationCard.jsx';
 import { useStations } from '../context/StationsContext.jsx';
@@ -26,11 +24,6 @@ export default function Home() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <span className={styles.logo}><Logo height={24} /></span>
-        <Link to="/profil" className={styles.avatar} aria-label="Profil"><Icon name="person" size={22} /></Link>
-      </header>
-
       <section className={styles.hero}>
         <h1 className="type-h-xl">Trouvez facilement les bornes de recharge en Tunisie</h1>
         <p className="type-body-m text-muted">Localisez · Trouvez · Rechargez</p>
@@ -55,7 +48,6 @@ export default function Home() {
           ))}
         </ul>
       </section>
-      <p className="type-body-s text-subtle">Conçu et développé par Aymen Ben Saad</p>
     </div>
   );
 }
