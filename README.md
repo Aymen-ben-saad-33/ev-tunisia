@@ -2,6 +2,9 @@
 
 Application web de localisation des bornes de recharge pour voitures électriques en Tunisie.
 
+- **Dépôt GitHub :** https://github.com/Aymen-ben-saad-33/ev-tunisia
+- **Site en ligne :** https://aymen-ben-saad-33.github.io/ev-tunisia/
+
 ## Auteur
 
 Aymen Ben Saad
