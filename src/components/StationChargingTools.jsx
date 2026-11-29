@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Button from './Button.jsx';
 import Icon from './icons/Icon.jsx';
 import { calculateChargeEstimate } from '../utils/charging.js';
@@ -29,9 +29,17 @@ export default function StationChargingTools({ station }) {
   const [selectedPower, setSelectedPower] = useState(
     powerOptions.length === 1 ? String(powerOptions[0]) : ''
   );
-  const [reservationDateTime, setReservationDateTime] = useState('');
-  const [reservationDraft, setReservationDraft] = useState('');
-  const [reservationError, setReservationError] = useState('');
+  const reservationStorageKey = `ev-tunisia:virtual-reservation:${station.id}`;
+  const [reservationStatus, setReservationStatus] = useState('idle');
+
+  useEffect(() => {
+    try {
+      setReservationStatus(window.localStorage.getItem(reservationStorageKey) ? 'reserved' : 'idle');
+    } catch (error) {
+      console.warn('Impossible de lire la réservation virtuelle enregistrée.', error);
+      setReservationStatus('error');
+    }
+  }, [reservationStorageKey]);
 
   const capacityValue = parseNumber(batteryCapacity);
   const currentSocValue = parseNumber(currentSoc);
@@ -58,22 +66,14 @@ export default function StationChargingTools({ station }) {
     })
     : null;
 
-  const prepareReservationDraft = (event) => {
-    event.preventDefault();
-    const requestedDate = new Date(reservationDateTime);
-    if (!reservationDateTime || !Number.isFinite(requestedDate.getTime())) {
-      setReservationError('Choisissez une date et une heure valides.');
-      setReservationDraft('');
-      return;
+  const saveVirtualReservation = () => {
+    try {
+      window.localStorage.setItem(reservationStorageKey, new Date().toISOString());
+      setReservationStatus('reserved');
+    } catch (error) {
+      console.warn('Impossible d’enregistrer la réservation virtuelle.', error);
+      setReservationStatus('error');
     }
-
-    const duration = estimate?.timeMinutes == null
-      ? 'à préciser avec l’opérateur'
-      : formatDuration(estimate.timeMinutes);
-    setReservationError('');
-    setReservationDraft(
-      `Bonjour, je souhaite demander une réservation pour ${station.name} le ${requestedDate.toLocaleString('fr-FR')}. Durée indicative : ${duration}. Merci de confirmer la disponibilité, les conditions d’accès et le tarif.`
-    );
   };
 
   return (
@@ -172,38 +172,24 @@ export default function StationChargingTools({ station }) {
       )}
 
       <div className={styles.reservation}>
-        <h3 className="type-label-m">Préparer une demande de réservation</h3>
-        <p className="type-body-s text-muted">
-          Cette application ne peut pas vérifier les disponibilités ni confirmer une réservation. Le brouillon n’est pas envoyé : transmettez-le vous-même à l’opérateur.
-        </p>
-        <form className={styles.reservationForm} onSubmit={prepareReservationDraft}>
-          <label className={`${styles.field} type-label-s`}>
-            Date et heure souhaitées
-            <input
-              type="datetime-local"
-              required
-              value={reservationDateTime}
-              onChange={(event) => {
-                setReservationDateTime(event.target.value);
-                setReservationDraft('');
-                setReservationError('');
-              }}
-            />
-          </label>
-          <Button type="submit" variant="secondary" icon="info" block>Générer le brouillon</Button>
-        </form>
-        {reservationError && <p className={`${styles.validation} type-body-s`} role="alert">{reservationError}</p>}
-        {reservationDraft && (
-          <label className={`${styles.field} type-label-s`}>
-            Brouillon non envoyé
-            <textarea className={styles.draft} readOnly rows="4" value={reservationDraft} />
-          </label>
-        )}
-        {station.source.url && (
-          <a className={`${styles.sourceLink} type-label-s`} href={station.source.url} target="_blank" rel="noopener noreferrer">
-            Consulter la source de la fiche
-          </a>
-        )}
+        <Button
+          variant="secondary"
+          block
+          disabled={reservationStatus === 'reserved'}
+          onClick={saveVirtualReservation}
+          aria-label={reservationStatus === 'reserved'
+            ? 'Réservation virtuelle enregistrée dans ce navigateur, non transmise à l’opérateur'
+            : reservationStatus === 'error'
+              ? 'Réessayer l’enregistrement de la réservation virtuelle'
+              : 'Enregistrer une réservation virtuelle'}
+          title="Réservation virtuelle locale uniquement; elle n’est pas transmise à l’opérateur."
+        >
+          {reservationStatus === 'reserved'
+            ? 'Réservation virtuelle enregistrée'
+            : reservationStatus === 'error'
+              ? 'Réessayer la réservation'
+              : 'Réservation'}
+        </Button>
       </div>
     </section>
   );
