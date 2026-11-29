@@ -36,7 +36,7 @@ export default function StationChargingTools({ station }) {
     try {
       setReservationStatus(window.localStorage.getItem(reservationStorageKey) ? 'reserved' : 'idle');
     } catch (error) {
-      console.warn('Impossible de lire la réservation virtuelle enregistrée.', error);
+      console.warn('Impossible de lire la réservation enregistrée localement.', error);
       setReservationStatus('error');
     }
   }, [reservationStorageKey]);
@@ -71,7 +71,7 @@ export default function StationChargingTools({ station }) {
       window.localStorage.setItem(reservationStorageKey, new Date().toISOString());
       setReservationStatus('reserved');
     } catch (error) {
-      console.warn('Impossible d’enregistrer la réservation virtuelle.', error);
+      console.warn('Impossible d’enregistrer la réservation localement.', error);
       setReservationStatus('error');
     }
   };
@@ -178,14 +178,14 @@ export default function StationChargingTools({ station }) {
           disabled={reservationStatus === 'reserved'}
           onClick={saveVirtualReservation}
           aria-label={reservationStatus === 'reserved'
-            ? 'Réservation virtuelle enregistrée dans ce navigateur, non transmise à l’opérateur'
+            ? 'Réservation enregistrée dans ce navigateur, non transmise à l’opérateur'
             : reservationStatus === 'error'
-              ? 'Réessayer l’enregistrement de la réservation virtuelle'
-              : 'Enregistrer une réservation virtuelle'}
-          title="Réservation virtuelle locale uniquement; elle n’est pas transmise à l’opérateur."
+              ? 'Réessayer l’enregistrement de la réservation'
+              : 'Enregistrer la réservation'}
+          title="Enregistrée localement uniquement; elle n’est pas transmise à l’opérateur."
         >
           {reservationStatus === 'reserved'
-            ? 'Réservation virtuelle enregistrée'
+            ? 'Réservation enregistrée'
             : reservationStatus === 'error'
               ? 'Réessayer la réservation'
               : 'Réservation'}
