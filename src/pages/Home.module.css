@@ -3,6 +3,7 @@
 .logo { display: inline-flex; }
 .avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); }
 .hero { display: flex; flex-direction: column; gap: var(--space-1); }
+.hero h1 { max-width: 28ch; font-size: clamp(24px, 4vw, 28px); line-height: 1.2; text-wrap: balance; }
 .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 .nearby { display: flex; flex-direction: column; gap: var(--space-3); }
 .sectionHead { display: flex; align-items: center; justify-content: space-between; }
