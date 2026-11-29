@@ -3,7 +3,6 @@ import L from 'leaflet';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { CircleMarker, MapContainer, Marker, TileLayer, ZoomControl, useMap } from 'react-leaflet';
 import Pin, { PIN_SIZES } from './Pin.jsx';
-import styles from './StationMap.module.css';
 
 const TUNISIA_CENTER = [34.0, 9.5];
 const TUNISIA_BOUNDS = [[29.0, 6.0], [39.0, 13.5]];
@@ -73,11 +72,6 @@ export default function StationMap({ stations, selectedId, onSelect, userLocatio
         )}
         <FlyToSelected station={selected} offsetY={offsetY} />
       </MapContainer>
-      <div className={`${styles.legend} type-body-s`} aria-label="Légende de la carte">
-        <span className={styles.item}><span className={`${styles.swatch} ${styles.ac}`} />AC</span>
-        <span className={styles.item}><span className={`${styles.swatch} ${styles.fast}`} />DC / Mixte</span>
-        <span className={styles.item}><span className={`${styles.swatch} ${styles.selected}`} />Sélectionnée</span>
-      </div>
     </>
   );
 }
