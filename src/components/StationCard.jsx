@@ -26,9 +26,9 @@ export default function StationCard({ station, to, onSelect, selected = false })
             <span className={styles.metaItem}><Icon name="info" size={16} />{formatAccess(access)}</span>
           )}
         </span>
-      </span>
-      <span className={styles.typeBadge}>
-        <TypeBadge chargerType={chargerType} hasLocation={mapReady} />
+        <span className={styles.typeBadge}>
+          <TypeBadge chargerType={chargerType} hasLocation={mapReady} />
+        </span>
       </span>
     </>
   );
