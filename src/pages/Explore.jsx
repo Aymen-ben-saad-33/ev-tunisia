@@ -65,7 +65,7 @@ export default function Explore({ mode }) {
   }, [map, setUserLocation]);
 
   const total = filteredStations.length;
-  const summary = plural(total, 'station', 'stations');
+  const summary = plural(total, 'fiche', 'fiches');
 
   const controls = (
     <>

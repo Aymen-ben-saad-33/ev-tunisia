@@ -1,0 +1,1109 @@
+{
+  "type": "FeatureCollection",
+  "name": "tunisia_ev_charging_map_ready",
+  "attribution": "Positions issues d'Open Charge Map: (c) Open Charge Map Contributors, licence CC BY 4.0, https://openchargemap.org. Autres donnees: sources citees par fiche.",
+  "generated_on": "2026-11-29",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.8301351,
+          37.2603063
+        ]
+      },
+      "properties": {
+        "station_id": "TN-001",
+        "station_name": "TotalEnergies Bizerte RN11",
+        "operator": "TotalEnergies",
+        "locality": "Bizerte",
+        "governorate": "Bizerte",
+        "charger_type": "AC",
+        "power_kw": [
+          22
+        ],
+        "connector_types": [
+          "Type 2"
+        ],
+        "charging_point_count": 2,
+        "access": "public_operator_listed",
+        "coordinates_source": "TotalEnergies Google Maps pin",
+        "confidence": "high_for_pin_medium_for_technical_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": null,
+        "record_origin": "initial_inventory",
+        "source_url": "https://services.totalenergies.tn/reseau-de-bornes-de-recharges-electriques",
+        "last_checked": "2026-11-12",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=37.2603063%2C9.8301351&travelmode=driving",
+        "caveats": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.2657944,
+          36.8491697
+        ]
+      },
+      "properties": {
+        "station_id": "TN-002",
+        "station_name": "TotalEnergies Jardins du Lac",
+        "operator": "TotalEnergies",
+        "locality": "Tunis",
+        "governorate": "Tunis",
+        "charger_type": "AC",
+        "power_kw": [
+          22
+        ],
+        "connector_types": [
+          "Type 2"
+        ],
+        "charging_point_count": 2,
+        "access": "public_operator_listed",
+        "coordinates_source": "TotalEnergies Google Maps pin",
+        "confidence": "high_for_pin_medium_for_technical_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": "OCM-175677",
+        "record_origin": "initial_inventory",
+        "source_url": "https://services.totalenergies.tn/reseau-de-bornes-de-recharges-electriques",
+        "last_checked": "2026-11-12",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.8491697%2C10.2657944&travelmode=driving",
+        "caveats": [
+          "Recoupement Open Charge Map OCM-175677: ecart de position 12 m. OCM: 1 x Type 2 7 kW AC + 2 x CCS 60 kW DC (3 emplacements). Confirme la divergence avec le tableau operateur (AC 22 kW)."
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.4970249,
+          36.6016549
+        ]
+      },
+      "properties": {
+        "station_id": "TN-003",
+        "station_name": "TotalEnergies Grombalia A1",
+        "operator": "TotalEnergies",
+        "locality": "Grombalia",
+        "governorate": "Nabeul",
+        "charger_type": "MIXED",
+        "power_kw": [
+          50,
+          11
+        ],
+        "connector_types": [
+          "CCS2",
+          "Type 2"
+        ],
+        "charging_point_count": 2,
+        "access": "public_operator_listed",
+        "coordinates_source": "TotalEnergies Google Maps pin",
+        "confidence": "high_for_pin_medium_for_technical_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": "OCM-175675",
+        "record_origin": "initial_inventory",
+        "source_url": "https://services.totalenergies.tn/reseau-de-bornes-de-recharges-electriques",
+        "last_checked": "2026-11-12",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.6016549%2C10.4970249&travelmode=driving",
+        "caveats": [
+          "Recoupement Open Charge Map OCM-175675: ecart de position 2463 m. OCM: 1 emplacement, CCS 50 kW + CHAdeMO 50 kW (DC).",
+          "ATTENTION: ecart de 2463 m entre le pin TotalEnergies et OCM; verifier sur place avant publication."
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.6124038,
+          35.5680472
+        ]
+      },
+      "properties": {
+        "station_id": "TN-004",
+        "station_name": "TotalEnergies Borjine A1",
+        "operator": "TotalEnergies",
+        "locality": "El Borjine",
+        "governorate": "Sousse",
+        "charger_type": "DC",
+        "power_kw": [
+          50
+        ],
+        "connector_types": [
+          "CCS2"
+        ],
+        "charging_point_count": 1,
+        "access": "public_operator_listed",
+        "coordinates_source": "TotalEnergies Google Maps pin",
+        "confidence": "high_for_pin_medium_for_technical_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": "OCM-175673",
+        "record_origin": "initial_inventory",
+        "source_url": "https://services.totalenergies.tn/reseau-de-bornes-de-recharges-electriques",
+        "last_checked": "2026-11-12",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=35.5680472%2C10.6124038&travelmode=driving",
+        "caveats": [
+          "Recoupement Open Charge Map OCM-175673: ecart de position 34 m. OCM: 2 emplacements, Type 2 22 kW x2 + CCS 50 kW + CHAdeMO 50 kW."
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.652064,
+          35.2573431
+        ]
+      },
+      "properties": {
+        "station_id": "TN-005",
+        "station_name": "TotalEnergies El Jem A1",
+        "operator": "TotalEnergies",
+        "locality": "El Jem",
+        "governorate": "Mahdia",
+        "charger_type": "DC",
+        "power_kw": [
+          50
+        ],
+        "connector_types": [
+          "CCS2"
+        ],
+        "charging_point_count": 1,
+        "access": "public_operator_listed",
+        "coordinates_source": "TotalEnergies Google Maps pin",
+        "confidence": "high_for_pin_medium_for_technical_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": "OCM-175672",
+        "record_origin": "initial_inventory",
+        "source_url": "https://services.totalenergies.tn/reseau-de-bornes-de-recharges-electriques",
+        "last_checked": "2026-11-12",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=35.2573431%2C10.652064&travelmode=driving",
+        "caveats": [
+          "Recoupement Open Charge Map OCM-175672: ecart de position 15 m. OCM: 2 emplacements, Type 2 22 kW + CCS 50 kW + CHAdeMO."
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.6221662,
+          35.8403812
+        ]
+      },
+      "properties": {
+        "station_id": "TN-006",
+        "station_name": "TotalEnergies Sousse I",
+        "operator": "TotalEnergies",
+        "locality": "Sousse",
+        "governorate": "Sousse",
+        "charger_type": "AC",
+        "power_kw": [
+          22
+        ],
+        "connector_types": [
+          "Type 2"
+        ],
+        "charging_point_count": 2,
+        "access": "public_operator_listed",
+        "coordinates_source": "TotalEnergies Google Maps pin",
+        "confidence": "high_for_pin_medium_for_technical_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": "OCM-189069",
+        "record_origin": "initial_inventory",
+        "source_url": "https://services.totalenergies.tn/reseau-de-bornes-de-recharges-electriques",
+        "last_checked": "2026-11-12",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=35.8403812%2C10.6221662&travelmode=driving",
+        "caveats": [
+          "Recoupement Open Charge Map OCM-189069: ecart de position 13 m. OCM: 2 x Type 2 22 kW AC (coherent avec l'operateur)."
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.1715909,
+          33.9978154
+        ]
+      },
+      "properties": {
+        "station_id": "TN-007",
+        "station_name": "TotalEnergies Hamet Jerid",
+        "operator": "TotalEnergies",
+        "locality": "Hamet Jerid",
+        "governorate": "Tozeur",
+        "charger_type": "AC",
+        "power_kw": [
+          22
+        ],
+        "connector_types": [
+          "Type 2"
+        ],
+        "charging_point_count": 2,
+        "access": "public_operator_listed",
+        "coordinates_source": "TotalEnergies Google Maps pin",
+        "confidence": "high_for_pin_medium_for_technical_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": null,
+        "record_origin": "initial_inventory",
+        "source_url": "https://services.totalenergies.tn/reseau-de-bornes-de-recharges-electriques",
+        "last_checked": "2026-11-12",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=33.9978154%2C8.1715909&travelmode=driving",
+        "caveats": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.4457442,
+          32.9280576
+        ]
+      },
+      "properties": {
+        "station_id": "TN-008",
+        "station_name": "TotalEnergies Tataouine 1",
+        "operator": "TotalEnergies",
+        "locality": "Tataouine",
+        "governorate": "Tataouine",
+        "charger_type": "AC",
+        "power_kw": [
+          22
+        ],
+        "connector_types": [
+          "Type 2"
+        ],
+        "charging_point_count": 1,
+        "access": "public_operator_listed",
+        "coordinates_source": "TotalEnergies Google Maps pin",
+        "confidence": "high_for_pin_medium_for_technical_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": null,
+        "record_origin": "initial_inventory",
+        "source_url": "https://services.totalenergies.tn/reseau-de-bornes-de-recharges-electriques",
+        "last_checked": "2026-11-12",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=32.9280576%2C10.4457442&travelmode=driving",
+        "caveats": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.7032753,
+          36.1784157
+        ]
+      },
+      "properties": {
+        "station_id": "TN-009",
+        "station_name": "TotalEnergies Le Kef",
+        "operator": "TotalEnergies",
+        "locality": "Le Kef",
+        "governorate": "Le Kef",
+        "charger_type": "AC",
+        "power_kw": [
+          22
+        ],
+        "connector_types": [
+          "Type 2"
+        ],
+        "charging_point_count": 1,
+        "access": "public_operator_listed",
+        "coordinates_source": "TotalEnergies Google Maps pin",
+        "confidence": "high_for_pin_medium_for_technical_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": null,
+        "record_origin": "initial_inventory",
+        "source_url": "https://services.totalenergies.tn/reseau-de-bornes-de-recharges-electriques",
+        "last_checked": "2026-11-12",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.1784157%2C8.7032753&travelmode=driving",
+        "caveats": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.5607524,
+          36.407621
+        ]
+      },
+      "properties": {
+        "station_id": "TN-010",
+        "station_name": "TotalEnergies Hammamet 1",
+        "operator": "TotalEnergies",
+        "locality": "Hammamet",
+        "governorate": "Nabeul",
+        "charger_type": "AC",
+        "power_kw": [
+          22
+        ],
+        "connector_types": [
+          "Type 2"
+        ],
+        "charging_point_count": 2,
+        "access": "public_operator_listed",
+        "coordinates_source": "TotalEnergies Google Maps pin",
+        "confidence": "high_for_pin_medium_for_technical_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": null,
+        "record_origin": "initial_inventory",
+        "source_url": "https://services.totalenergies.tn/reseau-de-bornes-de-recharges-electriques",
+        "last_checked": "2026-11-12",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.407621%2C10.5607524&travelmode=driving",
+        "caveats": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.075005711477388,
+          33.89577579000985
+        ]
+      },
+      "properties": {
+        "station_id": "TN-012",
+        "station_name": "TotalEnergies Gabès",
+        "operator": "TotalEnergies",
+        "locality": "Gabès",
+        "governorate": "Gabès",
+        "charger_type": "AC",
+        "power_kw": [
+          22
+        ],
+        "connector_types": [
+          "Type 2"
+        ],
+        "charging_point_count": 2,
+        "access": "public",
+        "coordinates_source": "Open Charge Map OCM-175904 (CC BY 4.0)",
+        "confidence": "medium_for_pin_medium_low_for_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": "OCM-175904",
+        "record_origin": "initial_inventory",
+        "source_url": "https://charge.tn/reseaux/totalenergies",
+        "last_checked": "2026-11-12",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=33.89577579000985%2C10.075005711477388&travelmode=driving",
+        "caveats": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.494660660603245,
+          36.58038602530614
+        ]
+      },
+      "properties": {
+        "station_id": "TN-021",
+        "station_name": "Shell Grombalia",
+        "operator": "Shell",
+        "locality": "Grombalia",
+        "governorate": "Nabeul",
+        "charger_type": "DC",
+        "power_kw": [
+          54
+        ],
+        "connector_types": [
+          "CCS2",
+          "CHAdeMO"
+        ],
+        "charging_point_count": 1,
+        "access": "public",
+        "coordinates_source": "Open Charge Map OCM-203502 (CC BY 4.0)",
+        "confidence": "medium_for_pin_medium_low_for_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": "OCM-203502",
+        "record_origin": "initial_inventory",
+        "source_url": "https://byd.tn/byd-borne-recharge",
+        "last_checked": "2026-11-12",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.58038602530614%2C10.494660660603245&travelmode=driving",
+        "caveats": [
+          "Puissance: 54 kW (Helios) vs 50 kW (OCM/presse)."
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.425836973245396,
+          36.247161607668616
+        ]
+      },
+      "properties": {
+        "station_id": "TN-022",
+        "station_name": "Shell Sidi Khalifa",
+        "operator": "Shell",
+        "locality": "Sidi Khalifa",
+        "governorate": "Nabeul",
+        "charger_type": "DC",
+        "power_kw": [
+          24
+        ],
+        "connector_types": [],
+        "charging_point_count": 1,
+        "access": "public",
+        "coordinates_source": "Open Charge Map OCM-460375 (CC BY 4.0)",
+        "confidence": "medium_for_pin_medium_low_for_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": "OCM-460375",
+        "record_origin": "initial_inventory",
+        "source_url": "https://byd.tn/byd-borne-recharge",
+        "last_checked": "2026-11-12",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.247161607668616%2C10.425836973245396&travelmode=driving",
+        "caveats": [
+          "Puissance: 24 kW DC (Helios) vs 50 kW DC (OCM)."
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.544724586897246,
+          35.9032998695984
+        ]
+      },
+      "properties": {
+        "station_id": "TN-032",
+        "station_name": "Mall of Sousse",
+        "operator": "Mall / host location",
+        "locality": "Akouda (Kalaa Kebira)",
+        "governorate": "Sousse",
+        "charger_type": "AC",
+        "power_kw": [
+          22
+        ],
+        "connector_types": [
+          "Type 2"
+        ],
+        "charging_point_count": 1,
+        "access": "public",
+        "coordinates_source": "Open Charge Map OCM-189070 (CC BY 4.0)",
+        "confidence": "medium_for_pin_medium_low_for_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": "OCM-189070",
+        "record_origin": "initial_inventory",
+        "source_url": "https://byd.tn/byd-borne-recharge",
+        "last_checked": "2026-11-12",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=35.9032998695984%2C10.544724586897246&travelmode=driving",
+        "caveats": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.764369402374655,
+          34.73209689537957
+        ]
+      },
+      "properties": {
+        "station_id": "TN-039",
+        "station_name": "Municipalité de Sfax (2 × 22 kW)",
+        "operator": "Municipalité de Sfax",
+        "locality": "Sfax",
+        "governorate": "Sfax",
+        "charger_type": "AC",
+        "power_kw": [
+          22
+        ],
+        "connector_types": [
+          "Type 2"
+        ],
+        "charging_point_count": 2,
+        "access": "public",
+        "coordinates_source": "Open Charge Map OCM-460271 (CC BY 4.0)",
+        "confidence": "medium_for_pin_medium_low_for_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": "OCM-460271",
+        "record_origin": "initial_inventory",
+        "source_url": "https://byd.tn/byd-borne-recharge",
+        "last_checked": "2026-11-12",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=34.73209689537957%2C10.764369402374655&travelmode=driving",
+        "caveats": [
+          "Le compte de 2 points pour TN-039 et TN-040 peut etre double: OCM n'affiche qu'une borne au siege."
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.764692355925376,
+          34.83899603761557
+        ]
+      },
+      "properties": {
+        "station_id": "TN-041",
+        "station_name": "TotalEnergies Sfax (RN1)",
+        "operator": "TotalEnergies",
+        "locality": "Sfax",
+        "governorate": "Sfax",
+        "charger_type": "AC",
+        "power_kw": [
+          22
+        ],
+        "connector_types": [
+          "Type 2"
+        ],
+        "charging_point_count": 2,
+        "access": "public",
+        "coordinates_source": "Open Charge Map OCM-175670 (CC BY 4.0)",
+        "confidence": "medium_for_pin_medium_for_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": "OCM-175670",
+        "record_origin": "ocm_added",
+        "source_url": "https://openchargemap.org/poi/details/175670",
+        "last_checked": "2026-11-29",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=34.83899603761557%2C10.764692355925376&travelmode=driving",
+        "caveats": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.611341261111761,
+          34.77263492260646
+        ]
+      },
+      "properties": {
+        "station_id": "TN-042",
+        "station_name": "Station repos Agareb (A1 vers Tunis)",
+        "operator": "Non precise (OCM)",
+        "locality": "Agareb",
+        "governorate": "Sfax",
+        "charger_type": "AC",
+        "power_kw": [
+          40
+        ],
+        "connector_types": [],
+        "charging_point_count": 1,
+        "access": "public",
+        "coordinates_source": "Open Charge Map OCM-460618 (CC BY 4.0)",
+        "confidence": "medium_low",
+        "possible_duplicate_of": "TN-037 / TN-038 (OLA Agareb)",
+        "ocm_ref": "OCM-460618",
+        "record_origin": "ocm_added",
+        "source_url": "https://openchargemap.org/poi/details/460618",
+        "last_checked": "2026-11-29",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=34.77263492260646%2C10.611341261111761&travelmode=driving",
+        "caveats": [
+          "OCM: 40 kW AC triphase; Helios liste 22 kW pour OLA Agareb Nord/Sud. Verifier s'il s'agit du meme site."
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.224416470214237,
+          36.73332923168846
+        ]
+      },
+      "properties": {
+        "station_id": "TN-043",
+        "station_name": "Shell A1 Tunis-Sfax (Bir El Kasaa)",
+        "operator": "Shell",
+        "locality": "El Mourouj / Bir El Kassaa",
+        "governorate": "Ben Arous",
+        "charger_type": "DC",
+        "power_kw": [
+          22
+        ],
+        "connector_types": [
+          "CCS2"
+        ],
+        "charging_point_count": 1,
+        "access": "public",
+        "coordinates_source": "Open Charge Map OCM-460463 (CC BY 4.0)",
+        "confidence": "medium_low",
+        "possible_duplicate_of": "TN-013 (Shell Sortie Sud)",
+        "ocm_ref": "OCM-460463",
+        "record_origin": "ocm_added",
+        "source_url": "https://openchargemap.org/poi/details/460463",
+        "last_checked": "2026-11-29",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.73332923168846%2C10.224416470214237&travelmode=driving",
+        "caveats": [
+          "OCM: 22 kW DC; Helios liste 24 kW DC pour Shell Sortie Sud. Correspondance probable mais non confirmee."
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.221893425115354,
+          36.7380919660895
+        ]
+      },
+      "properties": {
+        "station_id": "TN-044",
+        "station_name": "BYD Showroom (Bir El Kassaa)",
+        "operator": "BYD / Helios (showroom)",
+        "locality": "Bir El Kassaa",
+        "governorate": "Ben Arous",
+        "charger_type": "DC",
+        "power_kw": [
+          50
+        ],
+        "connector_types": [
+          "CCS2"
+        ],
+        "charging_point_count": 1,
+        "access": "public",
+        "coordinates_source": "Open Charge Map OCM-460464 (CC BY 4.0)",
+        "confidence": "medium_low",
+        "possible_duplicate_of": "TN-015 a TN-018 (Helios - BYD)",
+        "ocm_ref": "OCM-460464",
+        "record_origin": "ocm_added",
+        "source_url": "https://openchargemap.org/poi/details/460464",
+        "last_checked": "2026-11-29",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.7380919660895%2C10.221893425115354&travelmode=driving",
+        "caveats": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.202283722250968,
+          36.82897587111563
+        ]
+      },
+      "properties": {
+        "station_id": "TN-045",
+        "station_name": "Showroom MG (Charguia 1)",
+        "operator": "MG (showroom)",
+        "locality": "Charguia 1",
+        "governorate": "Tunis",
+        "charger_type": "DC",
+        "power_kw": [],
+        "connector_types": [
+          "CCS2"
+        ],
+        "charging_point_count": null,
+        "access": "membership_required",
+        "coordinates_source": "Open Charge Map OCM-460465 (CC BY 4.0)",
+        "confidence": "medium_for_pin_medium_for_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": "OCM-460465",
+        "record_origin": "ocm_added",
+        "source_url": "https://openchargemap.org/poi/details/460465",
+        "last_checked": "2026-11-29",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.82897587111563%2C10.202283722250968&travelmode=driving",
+        "caveats": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.308513248096688,
+          36.8700651377041
+        ]
+      },
+      "properties": {
+        "station_id": "TN-046",
+        "station_name": "MG MAXI La Marsa",
+        "operator": "MG Maxi",
+        "locality": "La Marsa",
+        "governorate": "Tunis",
+        "charger_type": "DC",
+        "power_kw": [
+          60
+        ],
+        "connector_types": [
+          "CCS2"
+        ],
+        "charging_point_count": 2,
+        "access": "public",
+        "coordinates_source": "Open Charge Map OCM-462507 (CC BY 4.0)",
+        "confidence": "medium_for_pin_medium_for_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": "OCM-462507",
+        "record_origin": "ocm_added",
+        "source_url": "https://openchargemap.org/poi/details/462507",
+        "last_checked": "2026-11-29",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.8700651377041%2C10.308513248096688&travelmode=driving",
+        "caveats": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.222202845933111,
+          36.83451992305517
+        ]
+      },
+      "properties": {
+        "station_id": "TN-047",
+        "station_name": "Station AGIL (Autoroute Marsa GP9)",
+        "operator": "AGIL (selon intitule OCM)",
+        "locality": "Tunis",
+        "governorate": "Tunis",
+        "charger_type": "AC",
+        "power_kw": [
+          22
+        ],
+        "connector_types": [
+          "Type 2"
+        ],
+        "charging_point_count": 1,
+        "access": "public",
+        "coordinates_source": "Open Charge Map OCM-305758 (CC BY 4.0)",
+        "confidence": "medium_low",
+        "possible_duplicate_of": "TN-019 (AGIL Lac)",
+        "ocm_ref": "OCM-305758",
+        "record_origin": "ocm_added",
+        "source_url": "https://openchargemap.org/poi/details/305758",
+        "last_checked": "2026-11-29",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.83451992305517%2C10.222202845933111&travelmode=driving",
+        "caveats": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.289099465199797,
+          36.81835117530487
+        ]
+      },
+      "properties": {
+        "station_id": "TN-048",
+        "station_name": "Audi Ennakl La Goulette",
+        "operator": "Ennakl (concession Audi)",
+        "locality": "La Goulette",
+        "governorate": "Tunis",
+        "charger_type": "DC",
+        "power_kw": [
+          150
+        ],
+        "connector_types": [
+          "CCS2"
+        ],
+        "charging_point_count": 1,
+        "access": "customers_only",
+        "coordinates_source": "Open Charge Map OCM-203506 (CC BY 4.0)",
+        "confidence": "medium_for_pin_medium_for_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": "OCM-203506",
+        "record_origin": "ocm_added",
+        "source_url": "https://openchargemap.org/poi/details/203506",
+        "last_checked": "2026-11-29",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.81835117530487%2C10.289099465199797&travelmode=driving",
+        "caveats": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.823100786747887,
+          35.74515159828809
+        ]
+      },
+      "properties": {
+        "station_id": "TN-049",
+        "station_name": "KIA Monastir",
+        "operator": "Kia (concession)",
+        "locality": "Monastir",
+        "governorate": "Monastir",
+        "charger_type": "DC",
+        "power_kw": [
+          60
+        ],
+        "connector_types": [
+          "CCS2"
+        ],
+        "charging_point_count": 1,
+        "access": "private_notice_required",
+        "coordinates_source": "Open Charge Map OCM-460269 (CC BY 4.0)",
+        "confidence": "medium_for_pin_medium_for_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": "OCM-460269",
+        "record_origin": "ocm_added",
+        "source_url": "https://openchargemap.org/poi/details/460269",
+        "last_checked": "2026-11-29",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=35.74515159828809%2C10.823100786747887&travelmode=driving",
+        "caveats": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.248846620979407,
+          36.835465815665515
+        ]
+      },
+      "properties": {
+        "station_id": "TN-050",
+        "station_name": "Movenpick Hotel du Lac Tunis",
+        "operator": "Hotel (Movenpick)",
+        "locality": "Les Berges du Lac",
+        "governorate": "Tunis",
+        "charger_type": "AC",
+        "power_kw": [
+          22
+        ],
+        "connector_types": [
+          "Type 2"
+        ],
+        "charging_point_count": 2,
+        "access": "customers_only",
+        "coordinates_source": "Open Charge Map OCM-146626 (CC BY 4.0)",
+        "confidence": "medium_for_pin_medium_for_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": "OCM-146626",
+        "record_origin": "ocm_added",
+        "source_url": "https://openchargemap.org/poi/details/146626",
+        "last_checked": "2026-11-29",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.835465815665515%2C10.248846620979407&travelmode=driving",
+        "caveats": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.627171499128508,
+          35.84295963608389
+        ]
+      },
+      "properties": {
+        "station_id": "TN-051",
+        "station_name": "Movenpick Resort & Marine Spa Sousse",
+        "operator": "Hotel (Movenpick)",
+        "locality": "Sousse",
+        "governorate": "Sousse",
+        "charger_type": "AC",
+        "power_kw": [
+          22
+        ],
+        "connector_types": [
+          "Type 2"
+        ],
+        "charging_point_count": 1,
+        "access": "customers_only",
+        "coordinates_source": "Open Charge Map OCM-146627 (CC BY 4.0)",
+        "confidence": "medium_for_pin_medium_for_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": "OCM-146627",
+        "record_origin": "ocm_added",
+        "source_url": "https://openchargemap.org/poi/details/146627",
+        "last_checked": "2026-11-29",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=35.84295963608389%2C10.627171499128508&travelmode=driving",
+        "caveats": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.75765409526366,
+          34.730106652106244
+        ]
+      },
+      "properties": {
+        "station_id": "TN-052",
+        "station_name": "Movenpick Hotel Sfax",
+        "operator": "Hotel (Movenpick)",
+        "locality": "Sfax",
+        "governorate": "Sfax",
+        "charger_type": "AC",
+        "power_kw": [],
+        "connector_types": [
+          "Type 2"
+        ],
+        "charging_point_count": null,
+        "access": "customers_only",
+        "coordinates_source": "Open Charge Map OCM-146628 (CC BY 4.0)",
+        "confidence": "medium_for_pin_medium_for_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": "OCM-146628",
+        "record_origin": "ocm_added",
+        "source_url": "https://openchargemap.org/poi/details/146628",
+        "last_checked": "2026-11-29",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=34.730106652106244%2C10.75765409526366&travelmode=driving",
+        "caveats": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.677037952439548,
+          36.42473905753083
+        ]
+      },
+      "properties": {
+        "station_id": "TN-053",
+        "station_name": "Magic Life Manar (1)",
+        "operator": "Hotel (Magic Life Manar)",
+        "locality": "Mrezga (Hammamet)",
+        "governorate": "Nabeul",
+        "charger_type": "AC",
+        "power_kw": [
+          22
+        ],
+        "connector_types": [
+          "Type 2"
+        ],
+        "charging_point_count": 1,
+        "access": "membership_required",
+        "coordinates_source": "Open Charge Map OCM-290070 (CC BY 4.0)",
+        "confidence": "medium_for_pin_medium_for_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": "OCM-290070",
+        "record_origin": "ocm_added",
+        "source_url": "https://openchargemap.org/poi/details/290070",
+        "last_checked": "2026-11-29",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.42473905753083%2C10.677037952439548&travelmode=driving",
+        "caveats": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.678364889433482,
+          36.42479567842595
+        ]
+      },
+      "properties": {
+        "station_id": "TN-054",
+        "station_name": "Magic Life Manar (2)",
+        "operator": "Hotel (Magic Life Manar)",
+        "locality": "Mrezga (Hammamet)",
+        "governorate": "Nabeul",
+        "charger_type": "AC",
+        "power_kw": [
+          22
+        ],
+        "connector_types": [
+          "Type 2"
+        ],
+        "charging_point_count": 1,
+        "access": "membership_required",
+        "coordinates_source": "Open Charge Map OCM-290071 (CC BY 4.0)",
+        "confidence": "medium_for_pin_medium_for_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": "OCM-290071",
+        "record_origin": "ocm_added",
+        "source_url": "https://openchargemap.org/poi/details/290071",
+        "last_checked": "2026-11-29",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.42479567842595%2C10.678364889433482&travelmode=driving",
+        "caveats": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.857744315970422,
+          36.559696119539936
+        ]
+      },
+      "properties": {
+        "station_id": "TN-055",
+        "station_name": "Africa Jade Thalasso Hotel Korba",
+        "operator": "Hotel",
+        "locality": "Korba",
+        "governorate": "Nabeul",
+        "charger_type": "AC",
+        "power_kw": [
+          11
+        ],
+        "connector_types": [
+          "Type 2"
+        ],
+        "charging_point_count": 1,
+        "access": "membership_required",
+        "coordinates_source": "Open Charge Map OCM-312495 (CC BY 4.0)",
+        "confidence": "medium_for_pin_medium_for_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": "OCM-312495",
+        "record_origin": "ocm_added",
+        "source_url": "https://openchargemap.org/poi/details/312495",
+        "last_checked": "2026-11-29",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.559696119539936%2C10.857744315970422&travelmode=driving",
+        "caveats": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.79228058463707,
+          36.954322589774534
+        ]
+      },
+      "properties": {
+        "station_id": "TN-056",
+        "station_name": "La Cigale Tabarka Hotel",
+        "operator": "Hotel (La Cigale)",
+        "locality": "Tabarka",
+        "governorate": "Jendouba",
+        "charger_type": "AC",
+        "power_kw": [
+          11
+        ],
+        "connector_types": [
+          "Type 2"
+        ],
+        "charging_point_count": 2,
+        "access": "customers_only",
+        "coordinates_source": "Open Charge Map OCM-191372 (CC BY 4.0)",
+        "confidence": "medium_for_pin_medium_for_specs",
+        "possible_duplicate_of": null,
+        "ocm_ref": "OCM-191372",
+        "record_origin": "ocm_added",
+        "source_url": "https://openchargemap.org/poi/details/191372",
+        "last_checked": "2026-11-29",
+        "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.954322589774534%2C8.79228058463707&travelmode=driving",
+        "caveats": []
+      }
+    }
+  ]
+}

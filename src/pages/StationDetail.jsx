@@ -4,7 +4,7 @@ import EmptyState from '../components/EmptyState.jsx';
 import Icon from '../components/icons/Icon.jsx';
 import TypeBadge from '../components/TypeBadge.jsx';
 import { useStations } from '../context/StationsContext.jsx';
-import { formatConnectors, formatDate, formatDistance, formatPower } from '../utils/format.js';
+import { formatAccess, formatConnectors, formatDate, formatDistance, formatPower } from '../utils/format.js';
 import { directionsUrl } from '../utils/geo.js';
 import styles from './StationDetail.module.css';
 
@@ -30,7 +30,9 @@ export default function StationDetail() {
     { icon: 'power', label: 'Connecteurs', value: formatConnectors(station.connectors) },
     { icon: 'ev_station', label: 'Points de charge', value: station.chargingPoints == null ? 'Non précisé' : String(station.chargingPoints) },
   ];
-  const hasConflict = /conflict/i.test(station.notes || '');
+  const sourceNotes = [station.notes, ...station.conflictsOrCaveats].filter(Boolean);
+  const hasConflict = /conflict|discrep|diverg|écart|ecart|\bvs\b/i.test(sourceNotes.join(' '));
+  const hasPossibleDuplicate = Boolean(station.possibleDuplicateOf);
   const showOnMap = () => { focusStation(station.id); navigate('/carte'); };
 
   return (
@@ -51,10 +53,10 @@ export default function StationDetail() {
               {station.distanceKm != null ? ` · ${formatDistance(station.distanceKm)}` : ''}
             </p>
           </div>
-          <TypeBadge chargerType={station.chargerType} hasLocation={station.hasLocation} />
+          <TypeBadge chargerType={station.chargerType} hasLocation={station.mapReady} />
         </header>
 
-        {!station.hasLocation && (
+        {!station.mapReady && (
           <p className={`${styles.positionNotice} type-body-s`} role="status">
             Position GPS non vérifiée, cette station n'est pas affichée sur la carte.
           </p>
@@ -63,7 +65,14 @@ export default function StationDetail() {
         {hasConflict && (
           <aside className={`${styles.warning} type-body-s`} role="note">
             <Icon name="warning" size={20} />
-            <span>Conflit de données non résolu : les informations publiées sont divergentes.</span>
+            <span>Réserve ou divergence signalée par la source : vérifiez les notes ci-dessous.</span>
+          </aside>
+        )}
+
+        {hasPossibleDuplicate && (
+          <aside className={`${styles.warning} type-body-s`} role="note">
+            <Icon name="warning" size={20} />
+            <span>Doublon possible avec la ou les fiches {station.possibleDuplicateOf}.</span>
           </aside>
         )}
 
@@ -81,6 +90,10 @@ export default function StationDetail() {
           <p className="type-body-m"><strong>Opérateur :</strong> {station.operator}</p>
           <p className="type-body-m"><strong>Localité :</strong> {station.locality}</p>
           <p className="type-body-m"><strong>Gouvernorat :</strong> {station.governorate}</p>
+          <p className="type-body-m"><strong>Accès :</strong> {formatAccess(station.access)}</p>
+          {station.coordinatesSource && (
+            <p className="type-body-m"><strong>Source des coordonnées :</strong> {station.coordinatesSource}</p>
+          )}
           <p className="type-body-m">
             <strong>Source :</strong>{' '}
             <a href={station.source.url} target="_blank" rel="noopener noreferrer">{station.source.name}</a>
@@ -88,10 +101,12 @@ export default function StationDetail() {
           <p className="type-body-m"><strong>Dernière vérification :</strong> {formatDate(station.lastChecked)}</p>
         </section>
 
-        {station.notes && (
+        {sourceNotes.length > 0 && (
           <section className={styles.about}>
-            <h2 className="type-h-m">Notes de la source</h2>
-            <p className="type-body-m text-muted">{station.notes}</p>
+            <h2 className="type-h-m">Notes et réserves des sources</h2>
+            <div>
+              {sourceNotes.map((note) => <p key={note} className="type-body-m text-muted">{note}</p>)}
+            </div>
           </section>
         )}
 
@@ -103,7 +118,7 @@ export default function StationDetail() {
         </section>
       </div>
 
-      {station.hasLocation && (
+      {station.mapReady && (
         <div className={styles.cta}>
           <div className={styles.ctaInner}>
             {directionsUrl(station) && (

@@ -1,11 +1,14 @@
 import { useOutletContext } from 'react-router-dom';
 import Icon from '../components/icons/Icon.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
+import { useStations } from '../context/StationsContext.jsx';
+import { locatedCount, totalStations } from '../utils/stats.js';
 import styles from './Profile.module.css';
 
 /** Profil et informations sur le projet. */
 export default function Profile() {
   const { theme, onToggleTheme } = useOutletContext();
+  const { stations } = useStations();
 
   return (
     <div className={styles.page}>
@@ -27,7 +30,7 @@ export default function Profile() {
       <section className={styles.card}>
         <h2 className="type-h-m">À propos de l’application</h2>
         <p className="type-body-m text-muted">
-          EV Tunisia présente un inventaire initial de 40 fiches. Seules les stations avec coordonnées GPS vérifiées sont affichées sur la carte.
+          EV Tunisia présente {totalStations(stations)} fiches, dont {locatedCount(stations)} disposent d’une position incluse dans la carte. Les coordonnées ne sont pas toutes vérifiées sur le terrain.
         </p>
         <p className="type-body-m text-muted">
           Les informations opérationnelles en temps réel ne sont pas fournies par cette source.

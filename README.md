@@ -13,16 +13,22 @@ Aymen Ben Saad
 
 ## Source des données
 
-L'application utilise l'inventaire initial du dossier [`tunisia_ev_charging_dataset`](./tunisia_ev_charging_dataset), extrait le 12 novembre 2026. La source principale comprend 40 fiches : 13 TotalEnergies, 11 Shell, 6 BYD / Helios, ainsi que des références AGIL, OLA Energy, charge.tn, des municipalités et des lieux partenaires.
+L'application utilise la mise à jour du 29 novembre 2026 dans [`tunisia_ev_charging_dataset`](./tunisia_ev_charging_dataset) :
 
-Seules 10 fiches disposent de coordonnées GPS exploitables et sont affichées sur la carte. Les 30 autres restent dans la liste sans position inventée. L'inventaire n'est pas exhaustif; les connecteurs vides sont non communiqués et certains détails techniques, dont la fiche Jardins du Lac (TN-002), restent à confirmer auprès des sources. Le dataset ne fournit pas de disponibilité en temps réel, de tarifs, d'horaires ni d'adresses complètes.
+- `tunisia_ev_charging_inventory_updated.json` : inventaire détaillé de 66 fiches (40 fiches initiales, 16 entrées Open Charge Map et 10 pistes documentées par la presse / Electromaps).
+- `tunisia_ev_charging_inventory_updated.csv` : export tabulaire des mêmes fiches.
+- `tunisia_ev_charging_map_ready.geojson` : 31 positions retenues pour les marqueurs. Les 35 fiches sans coordonnées restent dans la liste et ne sont jamais placées artificiellement sur la carte.
 
-Sources : [TotalEnergies](https://services.totalenergies.tn/reseau-de-bornes-de-recharges-electriques), [BYD / Helios](https://byd.tn/byd-borne-recharge), [charge.tn](https://charge.tn/reseaux) et autres sources documentées dans les fiches.
+Les 66 fiches ne représentent pas 66 stations publiques uniques et confirmées : certaines sont des pistes à géolocaliser, certains accès sont réservés (clients, adhérents ou sur autorisation) et des doublons sont possibles. La précision des positions et des caractéristiques n'a pas toujours été vérifiée sur le terrain; les sources et réserves sont indiquées dans les fiches. Les positions Open Charge Map sont attribuées à Open Charge Map Contributors sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+Sources principales : [TotalEnergies](https://services.totalenergies.tn/reseau-de-bornes-de-recharges-electriques), [BYD / Helios](https://byd.tn/byd-borne-recharge), [charge.tn](https://charge.tn/reseaux), [Open Charge Map](https://openchargemap.org), [ANME](https://anme.anme.com.tn/fr/actualites/mise-en-place-de-deux-bornes-de-recharge-pour-vehicules-electriques-sfax) et [Electromaps](https://www.electromaps.com/en/charging-stations/tunisia).
+
+Le dataset ne fournit pas de disponibilité en temps réel, de tarifs, d'horaires ni d'adresses complètes.
 
 ## Fonctionnalités
 
-- Carte interactive Leaflet : seules les stations avec coordonnées GPS vérifiées ont un marqueur.
-- Liste des 40 fiches, recherche accent-insensible et filtres par type, puissance, opérateur, gouvernorat et présence sur la carte.
+- Carte interactive Leaflet : seuls les 31 identifiants du GeoJSON prêt pour la carte ont un marqueur; les coordonnées ne sont pas toutes vérifiées sur le terrain.
+- Liste des 66 fiches, recherche accent-insensible et filtres par type, puissance, opérateur, gouvernorat et présence dans le GeoJSON de la carte.
 - Détails issus des sources, avec limites explicites, notes, connecteurs et date de vérification.
 - Statistiques de l'inventaire et couverture GPS.
 - Géolocalisation et distances calculées uniquement pour les stations avec GPS.
@@ -51,14 +57,14 @@ Les couleurs, la typographie, les rayons, les espacements et les thèmes clair/s
 
 | Module | Fichier | Méthode | Rôle |
 |---|---|---|---|
-| Données | `src/data/normalizeStations.js` | `map()` | normalise les fiches du JSON source |
-| Carte | `src/components/StationMap.jsx` | `filter()` + `map()` | n'affiche que les fiches avec GPS |
+| Données | `src/data/normalizeStations.js` | `map()` | normalise le JSON mis à jour et les identifiants GeoJSON |
+| Carte | `src/components/StationMap.jsx` | `filter()` + `map()` | n'affiche que les fiches du GeoJSON prêt pour la carte |
 | Liste | `src/pages/Explore.jsx` | `filteredStations.map()` | rend les fiches filtrées |
 | Recherche | `src/utils/filters.js` | `filter()` | recherche multi-champs et filtres |
 | Options | `src/utils/filters.js` | `map()` + `Set` | produit les listes d'opérateurs et gouvernorats |
 | Statistiques | `src/utils/stats.js` | `filter()` + `reduce()` + `map()` | calcule couverture, puissances, types et répartitions |
 | Distances | `src/context/StationsContext.jsx` | `map()` | calcule la distance uniquement pour une station géolocalisée |
-| Vérifications | `scripts/check.mjs` | `filter()` | vérifie les volumes et résultats d'acceptation à partir du JSON |
+| Vérifications | `scripts/check.mjs` | `filter()` | vérifie le JSON, les marqueurs GeoJSON et les résultats de recherche |
 
 ## Structure
 

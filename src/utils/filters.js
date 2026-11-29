@@ -23,8 +23,8 @@ export function filterStations(stations, {
     .filter((station) => operator === 'all' || station.operator === operator)
     // .filter() n°5 : gouvernorat
     .filter((station) => governorate === 'all' || station.governorate === governorate)
-    // .filter() n°6 : fiches avec coordonnées GPS vérifiées uniquement
-    .filter((station) => !locatedOnly || station.hasLocation);
+    // .filter() n°6 : fiches présentes dans le GeoJSON prêt pour la carte
+    .filter((station) => !locatedOnly || station.mapReady);
 }
 
 /** Liste des opérateurs sans doublon : .map() puis Set. */

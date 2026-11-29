@@ -43,11 +43,11 @@ export default function StationMap({ stations, selectedId, onSelect, userLocatio
         style={{ width: '100%', height: '100%' }}
       >
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Certaines positions : <a href="https://openchargemap.org" target="_blank" rel="noopener noreferrer">Open Charge Map Contributors</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>)'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <ZoomControl position="topright" />
-        {stations.filter((station) => station.hasLocation).map((station) => {
+        {stations.filter((station) => station.mapReady).map((station) => {
           const type = station.id === selectedId
             ? 'selected'
             : station.chargerType === 'AC'

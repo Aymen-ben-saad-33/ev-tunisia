@@ -15,14 +15,14 @@ export default function Home() {
 
   // Indicateurs calculés automatiquement avec reduce() / filter() (voir utils/stats.js)
   const kpis = [
-    { icon: 'ev_station', value: String(totalStations(stations)), label: 'stations recensées' },
+    { icon: 'ev_station', value: String(totalStations(stations)), label: 'fiches recensées' },
     { icon: 'location_on', value: String(locatedCount(stations)), label: 'localisées sur la carte' },
     { icon: 'bolt', value: String(fastCount(stations)), label: 'en courant continu (DC/mixte)' },
     { icon: 'power', value: formatKw(maxPower(stations)), label: 'puissance max' },
   ];
 
   // Seules les stations ayant des coordonnées peuvent être triées par distance.
-  const nearby = stationsWithDistance.filter((station) => station.hasLocation).slice(0, 2);
+  const nearby = stationsWithDistance.filter((station) => station.mapReady).slice(0, 2);
 
   return (
     <div className={styles.page}>

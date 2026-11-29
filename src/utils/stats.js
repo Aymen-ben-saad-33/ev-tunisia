@@ -2,8 +2,8 @@
 
 export const totalStations = (stations) => stations.length;
 
-/** filter() : fiches disposant de coordonnées GPS. */
-export const locatedCount = (stations) => stations.filter((station) => station.hasLocation).length;
+/** filter() : fiches incluses dans le GeoJSON prêt pour la carte. */
+export const locatedCount = (stations) => stations.filter((station) => station.mapReady).length;
 
 /** filter() : bornes à courant continu, seules ou mixtes. */
 export const fastCount = (stations) =>

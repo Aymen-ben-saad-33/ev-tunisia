@@ -48,7 +48,7 @@ export function StationsProvider({ children }) {
   const stationsWithDistance = useMemo(
     () => stations.map((station) => ({
       ...station,
-      distanceKm: userLocation && station.hasLocation ? distanceKm(userLocation, station) : null,
+      distanceKm: userLocation && station.mapReady ? distanceKm(userLocation, station) : null,
     })),
     [userLocation]
   );

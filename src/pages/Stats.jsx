@@ -13,7 +13,7 @@ export default function Stats() {
   const total = totalStations(stations);
   const located = locatedCount(stations);
   const kpis = [
-    { icon: 'ev_station', value: String(total), label: 'stations recensées' },
+    { icon: 'ev_station', value: String(total), label: 'fiches recensées' },
     { icon: 'location_on', value: String(located), label: 'localisées sur la carte' },
     { icon: 'bolt', value: String(fastCount(stations)), label: 'en courant continu (DC/mixte)' },
     { icon: 'power', value: formatKw(maxPower(stations)), label: 'puissance max' },
@@ -37,9 +37,9 @@ export default function Stats() {
       </section>
 
       <div className={styles.charts}>
-        <BarChartCard title="Stations par gouvernorat" rows={governorateRows} unit="stations" />
-        <BarChartCard title="Répartition par type" rows={typeRows} unit="stations" />
-        <BarChartCard title="Répartition par opérateur" rows={operatorRows} unit="stations" />
+        <BarChartCard title="Fiches par gouvernorat" rows={governorateRows} unit="fiches" />
+        <BarChartCard title="Répartition par type" rows={typeRows} unit="fiches" />
+        <BarChartCard title="Répartition par opérateur" rows={operatorRows} unit="fiches" />
         <CoverageCard located={located} total={total} percent={coveragePercent(stations)} />
       </div>
     </div>
