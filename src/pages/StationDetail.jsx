@@ -2,6 +2,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import Button from '../components/Button.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import Icon from '../components/icons/Icon.jsx';
+import StationChargingTools from '../components/StationChargingTools.jsx';
 import TypeBadge from '../components/TypeBadge.jsx';
 import { useStations } from '../context/StationsContext.jsx';
 import { formatAccess, formatConnectors, formatDate, formatDistance, formatPower } from '../utils/format.js';
@@ -100,6 +101,8 @@ export default function StationDetail() {
           </p>
           <p className="type-body-m"><strong>Dernière vérification :</strong> {formatDate(station.lastChecked)}</p>
         </section>
+
+        <StationChargingTools key={station.id} station={station} />
 
         {sourceNotes.length > 0 && (
           <section className={styles.about}>

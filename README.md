@@ -24,12 +24,14 @@ Les 31 fiches ne représentent pas nécessairement 31 stations publiques uniques
 Sources principales : [TotalEnergies](https://services.totalenergies.tn/reseau-de-bornes-de-recharges-electriques), [BYD / Helios](https://byd.tn/byd-borne-recharge), [charge.tn](https://charge.tn/reseaux), [Open Charge Map](https://openchargemap.org), [ANME](https://anme.anme.com.tn/fr/actualites/mise-en-place-de-deux-bornes-de-recharge-pour-vehicules-electriques-sfax) et [Electromaps](https://www.electromaps.com/en/charging-stations/tunisia).
 
 Le dataset ne fournit pas de disponibilité en temps réel, de tarifs, d'horaires ni d'adresses complètes.
+Les puissances multiples d'une fiche sont affichées séparément et ne sont pas additionnées; les filtres utilisent la puissance publiée maximale.
 
 ## Fonctionnalités
 
 - Carte interactive Leaflet : les 31 fiches conservées dans l'inventaire ont chacune un marqueur; les coordonnées ne sont pas toutes vérifiées sur le terrain.
 - Liste des 31 fiches, recherche accent-insensible et filtres par type, puissance, opérateur et gouvernorat.
 - Détails issus des sources, avec limites explicites, notes, connecteurs et date de vérification.
+- Estimation de l'énergie, du coût (tarif indicatif modifiable de 0,60 TND/kWh) et de la durée; les demandes de réservation restent des brouillons non transmis.
 - Statistiques de l'inventaire et couverture GPS.
 - Géolocalisation et distances calculées uniquement pour les stations avec GPS.
 - Interface responsive et états vides.

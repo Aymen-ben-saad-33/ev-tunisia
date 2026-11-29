@@ -10,6 +10,7 @@ const POWER_OPTIONS = [
   { value: 0, label: 'Toutes' },
   { value: 22, label: '≥ 22 kW' },
   { value: 50, label: '≥ 50 kW' },
+  { value: 100, label: '≥ 100 kW' },
 ];
 
 /** Bottom sheet modale des filtres avancés (Échap pour fermer, focus piégé dans la fenêtre). */

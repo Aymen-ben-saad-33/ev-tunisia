@@ -7,7 +7,7 @@ const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
 
 export const formatKw = (kw) => `${kw} kW`;
 export const formatPower = (powers) => (
-  powers?.length ? powers.map((power) => formatKw(power)).join(' + ') : 'Non précisée'
+  powers?.length ? powers.map((power) => formatKw(power)).join(' · ') : 'Non précisée'
 );
 export const formatConnectors = (connectors) => (
   connectors?.length ? connectors.join(' · ') : 'Non communiqués'

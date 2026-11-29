@@ -23,11 +23,11 @@ Navigation à 4 onglets : **Accueil · Carte/Liste · Statistiques · Profil**. 
 
 La mise à jour du 29 novembre 2026 contient 31 fiches avec coordonnées, correspondant aux identifiants du GeoJSON prêt pour la carte. Les fiches sans coordonnées de l'inventaire d'origine ont été exclues du JSON et du CSV; aucune coordonnée manquante n'est remplacée par une position approximative. Les données ne représentent pas nécessairement 31 stations publiques uniques et confirmées. Les accès restreints, les doublons possibles, les connecteurs non publiés et les divergences connues sont explicités dans les fiches. Les positions Open Charge Map sont attribuées sous CC BY 4.0.
 
-Le dataset ne fournit ni état opérationnel en temps réel, ni tarif, ni horaires, ni adresse complète. L'interface ne déduit ni ne fabrique ces données.
+Le dataset ne fournit ni état opérationnel en temps réel, ni tarif, ni horaires, ni adresse complète. L'estimateur utilise un tarif indicatif modifiable de 0,60 TND/kWh et les paramètres saisis pour calculer une énergie, un coût indicatif et une durée théorique. Les puissances publiées d'une même fiche restent distinctes et ne sont pas additionnées. Aucune disponibilité n'est présumée et aucune réservation n'est envoyée ou confirmée; l'application peut seulement préparer un brouillon à transmettre à l'opérateur.
 
 ## 5. Écrans
 
-Accueil · Carte · Liste · Détail d'une station · Filtres avancés · Statistiques · États vides · Profil.
+Accueil · Carte · Liste · Détail d'une station avec estimateur et brouillon de demande · Filtres avancés · Statistiques · États vides · Profil.
 
 ## 6. Design system
 
