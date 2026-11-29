@@ -15,7 +15,7 @@ const CONTENT = {
     art: [noResultsLight, noResultsDark],
   },
   offline: {
-    title: 'Connexion indisponible',
+    title: 'Connexion interrompue',
     message: 'Impossible de charger les bornes pour le moment. Vérifiez votre connexion Internet.',
     action: 'Réessayer',
     icon: 'power_off',

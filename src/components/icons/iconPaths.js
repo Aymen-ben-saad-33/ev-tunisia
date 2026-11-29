@@ -111,7 +111,6 @@ export const iconLabelsFr = {
   power_off: "Hors service",
   battery_charging_full: "En charge",
   speed: "Puissance (kW)",
-  schedule: "Horaires",
   search: "Rechercher",
   filter_list: "Filtrer",
   tune: "Filtres avancés",

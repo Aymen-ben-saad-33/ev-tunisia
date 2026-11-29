@@ -63,7 +63,7 @@ export default function StationDetail() {
         {hasConflict && (
           <aside className={`${styles.warning} type-body-s`} role="note">
             <Icon name="warning" size={20} />
-            <span>Conflit de données non résolu : les informations disponibles sont divergentes.</span>
+            <span>Conflit de données non résolu : les informations publiées sont divergentes.</span>
           </aside>
         )}
 

@@ -46,7 +46,7 @@ export default function Explore({ mode }) {
 
   // « Ma position » : géolocalisation, avec gestion du refus
   const locate = useCallback(() => {
-    if (!navigator.geolocation) { setNotice("La géolocalisation n'est pas disponible sur cet appareil."); return; }
+    if (!navigator.geolocation) { setNotice("La géolocalisation n'est pas prise en charge par cet appareil."); return; }
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {

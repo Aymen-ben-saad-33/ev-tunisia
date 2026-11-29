@@ -1,7 +1,7 @@
 import Icon from '../components/icons/Icon.jsx';
 import styles from './Profile.module.css';
 
-/** Profil : simple placeholder. */
+/** Profil et informations sur le projet. */
 export default function Profile() {
   return (
     <div className={styles.page}>
@@ -13,9 +13,12 @@ export default function Profile() {
         </div>
       </header>
       <section className={styles.card}>
-        <h2 className="type-h-m">Bientôt disponible</h2>
+        <h2 className="type-h-m">À propos de l’application</h2>
         <p className="type-body-m text-muted">
-          Le compte utilisateur, les bornes favorites et l'historique de recharge arrivent dans une prochaine version.
+          EV Tunisia présente un inventaire initial de 40 fiches. Seules les stations avec coordonnées GPS vérifiées sont affichées sur la carte.
+        </p>
+        <p className="type-body-m text-muted">
+          Les informations opérationnelles en temps réel ne sont pas fournies par cette source.
         </p>
       </section>
       <section className={styles.card}>
