@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import EmptyState from '../components/EmptyState.jsx';
-import DataNotice from '../components/DataNotice.jsx';
 import FilterChips from '../components/FilterChips.jsx';
 import Icon from '../components/icons/Icon.jsx';
 import SearchBar from '../components/SearchBar.jsx';
@@ -120,7 +119,6 @@ export default function Explore({ mode }) {
             <h1 className="type-h-l">Bornes de recharge</h1>
             <p className="type-body-s text-muted" aria-live="polite">{summary}</p>
           </header>
-          <DataNotice />
           {controls}
           <div className={styles.panelList}>{list}</div>
         </section>
@@ -140,7 +138,6 @@ export default function Explore({ mode }) {
         {mapArea}
         <div className={styles.topOverlay}>
           {controls}
-          <DataNotice />
           {noticeEl}
         </div>
       </div>
@@ -157,7 +154,6 @@ export default function Explore({ mode }) {
         </div>
         <ViewToggle current="list" />
       </header>
-      <DataNotice />
       {controls}
       {list}
     </div>

@@ -1,6 +1,5 @@
 import BarChartCard from '../components/BarChartCard.jsx';
 import CoverageCard from '../components/CoverageCard.jsx';
-import DataNotice from '../components/DataNotice.jsx';
 import KpiCard from '../components/KpiCard.jsx';
 import { useStations } from '../context/StationsContext.jsx';
 import { formatKw } from '../utils/format.js';
@@ -37,8 +36,6 @@ export default function Stats() {
       <section aria-label="Chiffres clés" className={styles.kpis}>
         {kpis.map((k) => <KpiCard key={k.label} {...k} />)}
       </section>
-
-      <DataNotice />
 
       <div className={styles.charts}>
         <BarChartCard title="Stations par gouvernorat" rows={governorateRows} unit="stations" />
