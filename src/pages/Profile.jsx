@@ -30,10 +30,10 @@ export default function Profile() {
       <section className={styles.card}>
         <h2 className="type-h-m">À propos de l’application</h2>
         <p className="type-body-m text-muted">
-          EV Tunisia présente {totalStations(stations)} fiches, dont {locatedCount(stations)} disposent d’une position incluse dans la carte. Les coordonnées ne sont pas toutes vérifiées sur le terrain.
+          EV Tunisia aide à consulter les bornes de recharge recensées en Tunisie et à repérer celles dont la position est disponible. L’inventaire contient {totalStations(stations)} fiches, dont {locatedCount(stations)} affichables sur la carte.
         </p>
         <p className="type-body-m text-muted">
-          Les informations opérationnelles en temps réel ne sont pas fournies par cette source.
+          Les informations proviennent des sources indiquées sur chaque fiche. La disponibilité en temps réel, les horaires et les tarifs ne sont pas renseignés dans cet inventaire; vérifiez ces détails auprès de l’opérateur avant votre déplacement.
         </p>
       </section>
       <section className={styles.card}>

@@ -1,6 +1,6 @@
 import Icon from './icons/Icon.jsx';
 
-export default function ThemeToggle({ theme, onToggle, className = '', compact = false }) {
+export default function ThemeToggle({ theme, onToggle, className = '' }) {
   const isDark = theme === 'dark';
   const targetTheme = isDark ? 'clair' : 'sombre';
 
@@ -14,7 +14,7 @@ export default function ThemeToggle({ theme, onToggle, className = '', compact =
       title={`Activer le mode ${targetTheme}`}
     >
       <Icon name={isDark ? 'light_mode' : 'dark_mode'} size={20} />
-      <span>{compact ? 'Thème' : `Mode ${targetTheme}`}</span>
+      <span>Mode {targetTheme}</span>
     </button>
   );
 }

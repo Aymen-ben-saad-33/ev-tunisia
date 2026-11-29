@@ -17,7 +17,6 @@
   --ev-ink-400: #949494;
   --ev-ink-300: #C4C4C4;
   --ev-ink-200: #E2E5E3;
-  --ev-ink-100: #F3F5F4;
   --ev-ink-50: #F9FAFA;
   --ev-white: #FFFFFF;
 
@@ -29,18 +28,13 @@
   --ev-text-primary: var(--ev-ink-900);
   --ev-text-secondary: var(--ev-ink-600);
   --ev-text-accent: var(--ev-green-deep);
-  --ev-on-accent: var(--ev-ink-950);
 
   /* Status */
-  --ev-status-available: #16A34A;
-  --ev-status-charging: #0284C7;
-  --ev-status-warning: #D97706;
   --ev-status-fault: #DC2626;
 
   /* Typography */
   --ev-font-display: 'Inter Display', 'Inter', 'Noto Sans Display', system-ui, -apple-system, sans-serif;
   --ev-font-sans: 'Inter', 'Noto Sans', system-ui, -apple-system, sans-serif;
-  --ev-font-mono: 'JetBrains Mono', 'Noto Sans Mono', ui-monospace, monospace;
 
   /* Spacing & Radius */
   --ev-radius-sm: 6px;

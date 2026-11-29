@@ -25,8 +25,8 @@ export default function StationCard({ station, to, onSelect, selected = false })
           {access !== 'public_operator_listed' && access !== 'public' && (
             <span className={styles.metaItem}><Icon name="info" size={16} />{formatAccess(access)}</span>
           )}
+          <TypeBadge chargerType={chargerType} hasLocation={mapReady} />
         </span>
-        <TypeBadge chargerType={chargerType} hasLocation={mapReady} />
       </span>
     </>
   );

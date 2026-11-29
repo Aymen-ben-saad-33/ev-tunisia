@@ -1,8 +1,6 @@
 :root {
   --font-display: var(--ev-font-display);
   --font-sans: var(--ev-font-sans);
-  --font-mono: var(--ev-font-mono);
-
   --space-1: var(--ev-space-1);
   --space-2: var(--ev-space-2);
   --space-3: var(--ev-space-3);
@@ -10,7 +8,6 @@
   --space-5: 20px;
   --space-6: var(--ev-space-6);
   --space-8: var(--ev-space-8);
-  --space-10: 40px;
   --space-12: var(--ev-space-12);
 
   --r-8: var(--ev-radius-sm);
@@ -47,14 +44,11 @@
   --color-on-accent: var(--ev-green-dark);
   --color-link: var(--ev-green-deep);
   --color-focus-ring: var(--ev-green-deep);
-  --color-danger: var(--ev-status-fault);
   --color-danger-text: #9D2325;
   --color-warning-text: #755000;
   --color-info-text: #1557A3;
-  --color-available-dot: var(--ev-status-available);
   --color-available-text: var(--ev-green-deep);
   --color-available-bg: var(--ev-green-tint);
-  --color-busy-dot: var(--ev-status-warning);
   --color-busy-text: #755000;
   --color-busy-bg: #FFF0D8;
   --color-offline-dot: var(--ev-status-fault);
@@ -65,10 +59,7 @@
   --color-map-pin-selected: var(--ev-ink-900);
 
   --chart-surface: var(--ev-surface-elevated);
-  --chart-grid: var(--ev-border);
   --chart-axis: var(--ev-ink-300);
-  --chart-text: var(--ev-text-primary);
-  --chart-text-muted: var(--ev-text-secondary);
   --chart-2: #2A78D6;
   --chart-ordinal-1: #084C26;
   --chart-ordinal-2: #0D7A3E;
