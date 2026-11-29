@@ -70,11 +70,9 @@ export default function StationDetail() {
         <ul className={styles.tiles} aria-label="Caractéristiques techniques">
           {tiles.map((tile) => (
             <li key={tile.label} className={styles.tile}>
-              <span className={styles.tileLabel}>
-                <span className={styles.tileIcon}><Icon name={tile.icon} size={18} /></span>
-                <span className="type-body-s text-muted">{tile.label}</span>
-              </span>
-              <span className="type-label-m">{tile.value}</span>
+              <span className={styles.tileIcon}><Icon name={tile.icon} size={18} /></span>
+              <span className={`${styles.tileName} type-body-s text-muted`}>{tile.label}</span>
+              <span className={`${styles.tileValue} type-label-m`}>{tile.value}</span>
             </li>
           ))}
         </ul>
