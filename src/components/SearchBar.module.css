@@ -1,0 +1,16 @@
+.bar {
+  display: flex; align-items: center; gap: var(--space-2);
+  min-height: 56px; padding: 0 var(--space-2) 0 var(--space-4);
+  background: var(--color-surface); border: 1px solid var(--color-input);
+  border-radius: var(--r-16); box-shadow: var(--shadow-sm);
+}
+.bar:focus-within { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }
+.icon { flex: none; color: var(--color-text-subtle); }
+.input { flex: 1; min-width: 0; height: 44px; border: 0; outline: 0; background: transparent; font-size: 14px; line-height: 20px; color: var(--color-text); }
+.input::placeholder { color: var(--color-text-subtle); opacity: 1; }
+.input::-webkit-search-cancel-button { display: none; }
+.iconBtn, .filterBtn { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--r-12); background: transparent; color: var(--color-text-muted); }
+.iconBtn:hover { background: var(--color-bg-subtle); }
+.filterBtn { background: var(--color-accent); color: var(--color-on-accent); }
+.filterBtn:hover { background: var(--color-available-bg); }
+.count { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center; border-radius: var(--r-24); border: 2px solid var(--color-surface); background: var(--color-primary); color: var(--color-on-primary); font-size: 11px; line-height: 1; font-weight: 700; }

@@ -1,0 +1,2 @@
+.row { flex: none; display: flex; gap: var(--space-2); overflow-x: auto; padding: 4px 2px; margin: -4px -2px; scrollbar-width: none; }
+.row::-webkit-scrollbar { display: none; }

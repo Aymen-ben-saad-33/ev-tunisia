@@ -5,25 +5,24 @@ import Logo from '../components/Logo.jsx';
 import SearchBar from '../components/SearchBar.jsx';
 import StationCard from '../components/StationCard.jsx';
 import { useStations } from '../context/StationsContext.jsx';
-import { formatKw, formatTnd } from '../utils/format.js';
-import { availableCount, averagePrice, totalPowerKw, totalStations } from '../utils/stats.js';
+import { formatKw } from '../utils/format.js';
+import { fastCount, locatedCount, maxPower, totalStations } from '../utils/stats.js';
 import styles from './Home.module.css';
 
 export default function Home() {
   const navigate = useNavigate();
-  const { stations, stationsWithDistance, userLocation, query, setQuery, openSheet, activeFilterCount } = useStations();
+  const { stations, stationsWithDistance, query, setQuery, openSheet, activeFilterCount } = useStations();
 
   // Indicateurs calculés automatiquement avec reduce() / filter() (voir utils/stats.js)
   const kpis = [
-    { icon: 'ev_station', value: String(totalStations(stations)), label: 'Bornes en Tunisie' },
-    { icon: 'bolt', value: formatKw(totalPowerKw(stations)), label: 'Puissance totale' },
-    { icon: 'check_circle', value: String(availableCount(stations)), label: 'Bornes disponibles' },
-    { icon: 'payments', value: formatTnd(averagePrice(stations)), label: 'Prix moyen par kWh' },
+    { icon: 'ev_station', value: String(totalStations(stations)), label: 'stations recensées' },
+    { icon: 'location_on', value: String(locatedCount(stations)), label: 'localisées sur la carte' },
+    { icon: 'bolt', value: String(fastCount(stations)), label: 'en courant continu (DC/mixte)' },
+    { icon: 'power', value: formatKw(maxPower(stations)), label: 'puissance max' },
   ];
 
-  // Bornes à proximité : les plus proches si la position est connue, sinon les premières disponibles
-  const available = stationsWithDistance.filter((s) => s.available);
-  const nearby = (userLocation ? [...available].sort((a, b) => a.distanceKm - b.distanceKm) : available).slice(0, 2);
+  // Seules les stations ayant des coordonnées peuvent être triées par distance.
+  const nearby = stationsWithDistance.filter((station) => station.hasLocation).slice(0, 2);
 
   return (
     <div className={styles.page}>

@@ -1,0 +1,6 @@
+.group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: var(--r-24); white-space: nowrap; }
+.ac { background: color-mix(in srgb, var(--chart-2) 12%, var(--color-surface)); color: var(--chart-2); }
+.dc, .mixed { background: var(--color-accent); color: var(--color-on-accent); }
+.unknown, .position { background: var(--color-bg-subtle); color: var(--color-text-muted); }
+.position { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: var(--r-24); white-space: nowrap; }

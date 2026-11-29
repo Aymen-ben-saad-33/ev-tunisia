@@ -1,0 +1,13 @@
+.chip {
+  position: relative; flex: none;
+  padding: 8px var(--space-4); border-radius: var(--r-24);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface); color: var(--color-text);
+  font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap;
+  transition: background var(--duration-fast) var(--ease-out);
+}
+/* zone tactile de 44 px sans agrandir la pastille */
+.chip::after { content: ''; position: absolute; inset: -4px 0; }
+.chip:hover { background: var(--color-bg-subtle); }
+.selected { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
+.selected:hover { background: var(--color-primary-hover); }

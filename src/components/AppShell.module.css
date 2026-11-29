@@ -1,0 +1,4 @@
+.shell { display: flex; min-height: 100dvh; }
+.main { flex: 1; min-width: 0; padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); }
+.noNav { padding-bottom: 0; }
+@media (min-width: 1024px) { .main { padding-bottom: 0; } }

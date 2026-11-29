@@ -1,7 +1,6 @@
 # EV Tunisia ⚡
 
-Application web de **localisation et de gestion des bornes de recharge pour voitures électriques en Tunisie**.
-Projet « Ds – Projet » · module *Maîtriser le développement d'applications informatiques : Programmation Avancée*.
+Application web de localisation des bornes de recharge pour voitures électriques en Tunisie.
 
 ## Auteur
 
@@ -9,95 +8,62 @@ Aymen Ben Saad
 
 > Localisez · Trouvez · Rechargez
 
-| Accueil | Liste | Filtres | Détail | Statistiques | État vide |
-|---|---|---|---|---|---|
-| ![Accueil](docs/screenshots/accueil.png) | ![Liste](docs/screenshots/liste.png) | ![Filtres](docs/screenshots/filtres.png) | ![Détail](docs/screenshots/detail.png) | ![Statistiques](docs/screenshots/statistiques.png) | ![État vide](docs/screenshots/etat-vide.png) |
+## Source des données
 
-Version desktop (deux panneaux) : ![Desktop](docs/screenshots/desktop-carte.png)
+L'application utilise l'inventaire initial du dossier [`tunisia_ev_charging_dataset`](./tunisia_ev_charging_dataset), extrait le 12 novembre 2026. La source principale comprend 40 fiches : 13 TotalEnergies, 11 Shell, 6 BYD / Helios, ainsi que des références AGIL, OLA Energy, charge.tn, des municipalités et des lieux partenaires.
+
+Seules 10 fiches disposent de coordonnées GPS exploitables et sont affichées sur la carte. Les 30 autres restent dans la liste sans position inventée. L'inventaire n'est pas exhaustif; les connecteurs vides sont non communiqués et certains détails techniques, dont la fiche Jardins du Lac (TN-002), restent à confirmer auprès des sources. Le dataset ne fournit pas de disponibilité en temps réel, de tarifs, d'horaires ni d'adresses complètes.
+
+Sources : [TotalEnergies](https://services.totalenergies.tn/reseau-de-bornes-de-recharges-electriques), [BYD / Helios](https://byd.tn/byd-borne-recharge), [charge.tn](https://charge.tn/reseaux) et autres sources documentées dans les fiches.
 
 ## Fonctionnalités
 
-- Carte interactive de la Tunisie (Leaflet / OpenStreetMap) avec un marqueur par borne (vert = disponible, rouge = indisponible, foncé = sélectionnée)
-- Liste des bornes et page de détail (puissance, prix, connecteurs, horaires, adresse)
-- Recherche par nom ou par ville (insensible à la casse et aux accents)
-- Filtres : disponibilité, puissance minimale (≥ 22 / 50 / 100 kW), ville
-- Statistiques du réseau calculées automatiquement (nombre de bornes, puissance totale, disponibles, prix moyen, puissance par ville)
-- Bouton « Ma position » (géolocalisation, refus géré) et lien « Itinéraire » vers Google Maps
-- États vides : aucun résultat, connexion indisponible
-- Responsive : mobile first, deux panneaux à partir de 1024 px, thème clair/sombre automatique (tokens du brand pack)
-- Accessibilité : HTML sémantique, focus visible, zones tactiles de 44 px, fenêtre de filtres utilisable au clavier (Échap pour fermer)
+- Carte interactive Leaflet : seules les stations avec coordonnées GPS vérifiées ont un marqueur.
+- Liste des 40 fiches, recherche accent-insensible et filtres par type, puissance, opérateur, gouvernorat et présence sur la carte.
+- Détails issus des sources, avec limites explicites, notes, connecteurs et date de vérification.
+- Statistiques de l'inventaire et couverture GPS.
+- Géolocalisation et distances calculées uniquement pour les stations avec GPS.
+- Interface responsive et états vides.
 
 ## Lancer le projet
 
 ```bash
-npm install
-npm run dev        # http://localhost:5173
-npm run build      # build de production dans dist/
-npm run preview    # prévisualiser le build
-npm run check      # vérifie les calculs (map / filter / reduce) : 10 bornes, 488 kW, 6 disponibles, 0,60 TND
+npm ci
+npm run dev
+npm run check
+npm run build
 ```
 
-Prérequis : Node.js 18 ou plus. La carte a besoin d'Internet pour charger les tuiles OpenStreetMap.
+Prérequis : Node.js 20 ou plus. La carte nécessite une connexion Internet pour charger les tuiles OpenStreetMap.
 
 ## Stack
 
-Vite + React 18 (JavaScript) · react-router-dom v6 (`HashRouter`, compatible GitHub Pages) · Leaflet + react-leaflet ·
-@fontsource/inter · CSS pur avec variables (`tokens.css` du brand pack) + CSS Modules. Aucune autre bibliothèque.
+Vite + React 18 (JavaScript) · React Router · Leaflet + react-leaflet · CSS Modules et tokens du brand pack. Aucune bibliothèque ajoutée.
 
 ## Où sont utilisées `map()`, `filter()` et `reduce()`
 
 | Module | Fichier | Méthode | Rôle |
 |---|---|---|---|
-| Cartographique | `src/components/StationMap.jsx` | `stations.map()` | un marqueur Leaflet par borne |
-| Bornes | `src/pages/Explore.jsx` | `filteredStations.map()` | génère les `StationCard` de la liste |
-| Bornes | `src/pages/Home.jsx` | `kpis.map()`, `filter()` | cartes KPI, bornes disponibles à proximité |
-| Bornes | `src/pages/StationDetail.jsx` | `tiles.map()` | tuiles Puissance / Prix / Connecteurs / Horaires |
-| Recherche | `src/utils/filters.js` | **`filter()`** ×4 | nom ou ville, disponibilité, puissance, ville |
-| Recherche | `src/utils/filters.js` | `map()` | liste des villes (`getCities`) |
-| Recherche | `src/components/FilterSheet.jsx`, `FilterChips.jsx` | `map()` | chips et boutons radio des filtres |
-| Statistique | `src/utils/stats.js` | **`reduce()`** | puissance totale, prix moyen, puissance par ville, maximum |
-| Statistique | `src/utils/stats.js` | `filter()` | nombre de bornes disponibles |
-| Statistique | `src/utils/stats.js` | `map()` + `sort()` | classement des villes par puissance |
-| Statistique | `src/components/BarChartCard.jsx` | `rows.map()` | barres du graphique |
-| État global | `src/context/StationsContext.jsx` | `map()`, `filter()` | ajoute la distance à chaque borne, applique les filtres |
+| Données | `src/data/normalizeStations.js` | `map()` | normalise les fiches du JSON source |
+| Carte | `src/components/StationMap.jsx` | `filter()` + `map()` | n'affiche que les fiches avec GPS |
+| Liste | `src/pages/Explore.jsx` | `filteredStations.map()` | rend les fiches filtrées |
+| Recherche | `src/utils/filters.js` | `filter()` | recherche multi-champs et filtres |
+| Options | `src/utils/filters.js` | `map()` + `Set` | produit les listes d'opérateurs et gouvernorats |
+| Statistiques | `src/utils/stats.js` | `filter()` + `reduce()` + `map()` | calcule couverture, puissances, types et répartitions |
+| Distances | `src/context/StationsContext.jsx` | `map()` | calcule la distance uniquement pour une station géolocalisée |
+| Vérifications | `scripts/check.mjs` | `filter()` | vérifie les volumes et résultats d'acceptation à partir du JSON |
 
 ## Structure
 
-```
+```text
 src/
-├── App.jsx, main.jsx            routes et point d'entrée
-├── context/StationsContext.jsx  état partagé (recherche, filtres, borne sélectionnée, position)
-├── data/stations.js             10 bornes (données d'exemple)
-├── utils/                       filters.js · stats.js · format.js · geo.js (fonctions pures)
-├── hooks/                       useMediaQuery · useOnline
-├── pages/                       Home · Explore (carte + liste) · StationDetail · Stats · Profile
-├── components/                  AppShell, BottomNav, SideNav, SearchBar, StationCard, StationMap, Pin,
-│                                FilterSheet, FilterChips, KpiCard, BarChartCard, AvailabilityCard, EmptyState…
-├── components/icons/            Icon.jsx + iconPaths.js (brand pack)
-├── assets/                      logos et illustrations des états vides (brand pack)
-└── styles/                      tokens.css (brand pack) · base.css
-scripts/check.mjs                vérifications d'acceptation
-docs/conception.md               document de conception UX/UI
+├── data/                       inventaire JSON et normalisation
+├── utils/                      filtres, statistiques, formats et géographie
+├── context/                    filtres partagés, sélection et position
+├── pages/                      Accueil, Carte/Liste, Détail, Statistiques, Profil
+└── components/                 navigation, filtres, cartes, graphiques et états
+scripts/check.mjs               vérifications d'acceptation
+docs/conception.md              document de conception UX/UI
 ```
 
-## Design
-
-Maquettes et design system dans Figma : https://www.figma.com/design/1MVfpmXGWQsJSbnppOSodE
-Couleurs, typographie (Inter), icônes et logos viennent du brand pack EV Tunisia v1.0.
-Règle d'accessibilité : jamais de texte blanc sur le vert `#40E182` (contraste 1,71:1), on utilise `#252525`.
-
-## Notes
-
-- Les données sont **fictives** (coordonnées GPS approximatives). À grande échelle, les marqueurs d'une même ville se chevauchent : zoomez ou sélectionnez une borne dans la liste.
-- Déploiement GitHub Pages : `npm run build`, puis publier le dossier `dist/` (le `HashRouter` et `base: './'` évitent les erreurs 404).
-
-## Git
-
-```bash
-git init
-git add .
-git commit -m "feat: application EV Tunisia (React, Leaflet, map/filter/reduce)"
-git branch -M main
-git remote add origin https://github.com/<utilisateur>/ev-tunisia.git
-git push -u origin main
-```
+Le projet est sous licence MIT; voir [LICENSE](./LICENSE).

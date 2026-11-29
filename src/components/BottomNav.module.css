@@ -1,0 +1,13 @@
+.nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-sticky);
+  height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); padding-top: var(--space-2);
+  background: var(--color-surface); border-top: 1px solid var(--color-border);
+}
+.list { display: flex; max-width: 640px; margin: 0 auto; padding: 0 var(--space-2); }
+.item { flex: 1; }
+.link { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 52px; text-decoration: none; color: var(--color-text-subtle); }
+.pill { display: grid; place-items: center; width: 64px; height: 32px; border-radius: var(--r-24); transition: background var(--duration-fast) var(--ease-out); }
+.link:hover .pill { background: var(--color-bg-subtle); }
+.active { color: var(--color-text); }
+.active .pill, .active:hover .pill { background: var(--color-accent); color: var(--color-on-accent); }
+@media (min-width: 1024px) { .nav { display: none; } }
