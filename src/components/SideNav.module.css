@@ -12,4 +12,7 @@
 .link { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; padding: 0 var(--space-3); border-radius: var(--r-12); text-decoration: none; color: var(--color-text-muted); }
 .link:hover { background: var(--color-bg-subtle); color: var(--color-text); }
 .active, .active:hover { background: var(--color-accent); color: var(--color-on-accent); }
+.themeToggle { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; padding: 0 var(--space-3); border: 0; border-radius: var(--r-12); background: transparent; color: var(--color-text-muted); text-align: left; cursor: pointer; }
+.themeToggle:hover { background: var(--color-bg-subtle); color: var(--color-text); }
+.themeToggle:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
 .foot { margin-top: auto; padding: 0 var(--space-3); }

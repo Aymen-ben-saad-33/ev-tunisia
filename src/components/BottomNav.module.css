@@ -10,4 +10,7 @@
 .link:hover .pill { background: var(--color-bg-subtle); }
 .active { color: var(--color-text); }
 .active .pill, .active:hover .pill { background: var(--color-accent); color: var(--color-on-accent); }
+.themeButton { display: flex; width: 100%; min-height: 52px; flex-direction: column; align-items: center; gap: 4px; border: 0; background: transparent; color: var(--color-text-subtle); cursor: pointer; }
+.themeButton:hover { color: var(--color-text); }
+.themeButton:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: -2px; border-radius: var(--r-12); }
 @media (min-width: 1024px) { .nav { display: none; } }

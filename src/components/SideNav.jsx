@@ -1,11 +1,12 @@
 import { Link, useLocation } from 'react-router-dom';
 import Icon from './icons/Icon.jsx';
 import Logo from './Logo.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
 import { SIDE_ITEMS } from './navItems.js';
 import styles from './SideNav.module.css';
 
 /** Navigation latérale (affichée à partir de 1024 px, à la place de la BottomNav). */
-export default function SideNav() {
+export default function SideNav({ theme, onToggleTheme }) {
   const { pathname } = useLocation();
   return (
     <aside className={styles.side}>
@@ -25,6 +26,11 @@ export default function SideNav() {
           })}
         </ul>
       </nav>
+      <ThemeToggle
+        theme={theme}
+        onToggle={onToggleTheme}
+        className={`${styles.themeToggle} type-label-m`}
+      />
       <p className={`${styles.foot} type-body-s text-subtle`}>
         Localisez · Trouvez · Rechargez
         <br />

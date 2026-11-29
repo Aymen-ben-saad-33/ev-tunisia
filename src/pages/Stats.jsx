@@ -30,7 +30,6 @@ export default function Stats() {
           <h1 className="type-h-l">Statistiques</h1>
           <p className="type-body-s text-muted">Réseau de recharge · Tunisie</p>
         </div>
-        <span className={`${styles.tag} type-label-s`} title="Indicateurs calculés avec reduce()">reduce()</span>
       </header>
 
       <section aria-label="Chiffres clés" className={styles.kpis}>
