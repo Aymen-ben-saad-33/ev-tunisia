@@ -20,6 +20,7 @@ const sourceMapReadyIds = source.stations
   .filter((station) => station.map_ready)
   .map((station) => station.station_id)
   .sort();
+const inventoryIds = source.stations.map((station) => station.station_id).sort();
 const geoJsonIds = [...mapReadyIds].sort();
 const mapCoordinatesMatch = map.features.every((feature) => {
   const station = source.stations.find((item) => item.station_id === feature.properties.station_id);
@@ -28,33 +29,33 @@ const mapCoordinatesMatch = map.features.every((feature) => {
     && station.longitude === feature.geometry.coordinates[0];
 });
 
-eq('métadonnées : 66 fiches', source.metadata.record_count, 66);
-eq('66 fiches recensées', totalStations(stations), 66);
+eq('métadonnées : 31 fiches', source.metadata.record_count, 31);
+eq('métadonnées : 31 fiches avec coordonnées', source.metadata.records_with_coordinates, 31);
+eq('métadonnées : aucune fiche sans coordonnées', source.metadata.records_without_coordinates, 0);
+eq('31 fiches recensées', totalStations(stations), 31);
 eq('31 fiches incluses dans le GeoJSON', locatedCount(stations), 31);
-eq('carte : exactement 31 fiches cartographiables', filterStations(stations, { locatedOnly: true }).length, 31);
+eq('toutes les fiches ont une position GPS', stations.every((station) => station.hasLocation), true);
 eq('GeoJSON : 31 identifiants uniques', mapReadyIds.size, 31);
 eq('GeoJSON et champ map_ready concordent', geoJsonIds, sourceMapReadyIds);
+eq('inventaire et GeoJSON contiennent les mêmes identifiants', inventoryIds, geoJsonIds);
 eq('coordonnées GeoJSON identiques à l’inventaire', mapCoordinatesMatch, true);
 eq('normalisation autonome du champ map_ready', normalizedFromInventoryFlag.filter((station) => station.mapReady).length, 31);
-eq('35 fiches sans coordonnées GPS', stations.filter((station) => !station.hasLocation).length, 35);
-eq('13 fiches DC/mixte', fastCount(stations), 13);
+eq('aucune fiche sans coordonnées GPS', stations.filter((station) => !station.hasLocation).length, 0);
+eq('11 fiches DC/mixte', fastCount(stations), 11);
 eq('puissance maximale 150 kW', maxPower(stations), 150);
-eq('sfax -> 13', filterStations(stations, { query: 'sfax' }).length, 13);
-eq('shell -> 12', filterStations(stations, { query: 'shell' }).length, 12);
-eq('gabes -> 3', filterStations(stations, { query: 'gabes' }).length, 3);
-eq('sousse -> 7', filterStations(stations, { query: 'sousse' }).length, 7);
-eq('tunis -> 16', filterStations(stations, { query: 'tunis' }).length, 16);
-eq('DC/mixte -> 13', filterStations(stations, { type: 'DC' }).length + filterStations(stations, { type: 'MIXED' }).length, 13);
-eq('DC/mixte cartographiées -> 11', filterStations(stations, { type: 'DC', locatedOnly: true }).length + filterStations(stations, { type: 'MIXED', locatedOnly: true }).length, 11);
-eq('puissance >= 50 kW -> 9', filterStations(stations, { minPower: 50 }).length, 9);
-eq('puissance >= 50 kW cartographiées -> 8', filterStations(stations, { minPower: 50, locatedOnly: true }).length, 8);
-eq('TotalEnergies -> 14', filterStations(stations, { operator: 'TotalEnergies' }).length, 14);
+eq('sfax -> 5', filterStations(stations, { query: 'sfax' }).length, 5);
+eq('shell -> 3', filterStations(stations, { query: 'shell' }).length, 3);
+eq('gabes -> 1', filterStations(stations, { query: 'gabes' }).length, 1);
+eq('sousse -> 4', filterStations(stations, { query: 'sousse' }).length, 4);
+eq('tunis -> 8', filterStations(stations, { query: 'tunis' }).length, 8);
+eq('DC/mixte -> 11', filterStations(stations, { type: 'DC' }).length + filterStations(stations, { type: 'MIXED' }).length, 11);
+eq('puissance >= 50 kW -> 8', filterStations(stations, { minPower: 50 }).length, 8);
+eq('TotalEnergies -> 12', filterStations(stations, { operator: 'TotalEnergies' }).length, 12);
 eq('connecteurs inconnus', formatConnectors([]), 'Non communiqués');
 eq('puissances multiples', formatPower([50, 11]), '50 kW + 11 kW');
 eq('date française', formatDate('2026-11-29'), '29 novembre 2026');
 eq('accès adhérent explicite', formatAccess('membership_required'), 'Adhérents uniquement');
 eq('accès non précisé explicite', formatAccess('unknown'), 'À confirmer');
-eq('gouvernorat manquant normalisé', stations.find((station) => station.id === 'TN-064')?.governorate, 'Non précisé');
 
 if (failed) {
   console.error(`\n${failed} vérification(s) en échec`);

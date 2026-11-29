@@ -11,7 +11,6 @@ const initialState = {
   minPower: 0,
   operator: 'all',
   governorate: 'all',
-  locatedOnly: false,
   selectedId: null,
 };
 
@@ -22,7 +21,6 @@ function reducer(state, action) {
     case 'minPower': return { ...state, minPower: action.value };
     case 'operator': return { ...state, operator: action.value };
     case 'governorate': return { ...state, governorate: action.value };
-    case 'locatedOnly': return { ...state, locatedOnly: action.value };
     case 'select': return { ...state, selectedId: action.id };
     case 'reset': return { ...initialState, selectedId: state.selectedId };
     // Afficher une borne sur la carte : on retire les filtres pour être sûr qu'elle soit visible
@@ -35,11 +33,11 @@ export function StationsProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, initialState);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [userLocation, setUserLocation] = useState(null);
-  const { query, type, minPower, operator, governorate, locatedOnly, selectedId } = state;
+  const { query, type, minPower, operator, governorate, selectedId } = state;
 
   const filters = useMemo(
-    () => ({ query, type, minPower, operator, governorate, locatedOnly }),
-    [query, type, minPower, operator, governorate, locatedOnly]
+    () => ({ query, type, minPower, operator, governorate }),
+    [query, type, minPower, operator, governorate]
   );
   const operators = useMemo(() => getOperators(stations), []);
   const governorates = useMemo(() => getGovernorates(stations), []);
@@ -71,7 +69,6 @@ export function StationsProvider({ children }) {
   const setMinPower = useCallback((value) => dispatch({ type: 'minPower', value }), []);
   const setOperator = useCallback((value) => dispatch({ type: 'operator', value }), []);
   const setGovernorate = useCallback((value) => dispatch({ type: 'governorate', value }), []);
-  const setLocatedOnly = useCallback((value) => dispatch({ type: 'locatedOnly', value }), []);
   const resetFilters = useCallback(() => dispatch({ type: 'reset' }), []);
   const select = useCallback((id) => dispatch({ type: 'select', id }), []);
   const focusStation = useCallback((id) => dispatch({ type: 'focus', id }), []);
@@ -83,11 +80,11 @@ export function StationsProvider({ children }) {
       stations, operators, governorates, stationsWithDistance, filters, ...filters,
       filteredStations, selectedId, selectedStation,
       activeFilterCount: countActiveFilters(filters),
-      setQuery, setType, setMinPower, setOperator, setGovernorate, setLocatedOnly, resetFilters, select, focusStation,
+      setQuery, setType, setMinPower, setOperator, setGovernorate, resetFilters, select, focusStation,
       sheetOpen, openSheet, closeSheet, userLocation, setUserLocation,
     }),
     [operators, governorates, stationsWithDistance, filters, filteredStations, selectedId, selectedStation, setQuery, setType,
-      setMinPower, setOperator, setGovernorate, setLocatedOnly, resetFilters, select, focusStation, sheetOpen, openSheet,
+      setMinPower, setOperator, setGovernorate, resetFilters, select, focusStation, sheetOpen, openSheet,
       closeSheet, userLocation]
   );
 

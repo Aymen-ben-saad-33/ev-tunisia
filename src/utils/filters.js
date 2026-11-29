@@ -8,7 +8,6 @@ export function filterStations(stations, {
   minPower = 0,
   operator = 'all',
   governorate = 'all',
-  locatedOnly = false,
 } = {}) {
   const q = normalize(query);
   return stations
@@ -22,9 +21,7 @@ export function filterStations(stations, {
     // .filter() n°4 : opérateur
     .filter((station) => operator === 'all' || station.operator === operator)
     // .filter() n°5 : gouvernorat
-    .filter((station) => governorate === 'all' || station.governorate === governorate)
-    // .filter() n°6 : fiches présentes dans le GeoJSON prêt pour la carte
-    .filter((station) => !locatedOnly || station.mapReady);
+    .filter((station) => governorate === 'all' || station.governorate === governorate);
 }
 
 /** Liste des opérateurs sans doublon : .map() puis Set. */
@@ -36,5 +33,5 @@ export const getGovernorates = (stations) =>
   [...new Set(stations.map((station) => station.governorate))].sort((a, b) => a.localeCompare(b, 'fr'));
 
 /** Nombre de filtres actifs (hors recherche texte). */
-export const countActiveFilters = ({ type, minPower, operator, governorate, locatedOnly }) =>
-  [type !== 'all', minPower > 0, operator !== 'all', governorate !== 'all', locatedOnly].filter(Boolean).length;
+export const countActiveFilters = ({ type, minPower, operator, governorate }) =>
+  [type !== 'all', minPower > 0, operator !== 'all', governorate !== 'all'].filter(Boolean).length;

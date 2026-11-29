@@ -17,13 +17,6 @@
 .group { display: flex; flex-direction: column; gap: var(--space-3); border: 0; padding: 0; margin: 0; min-width: 0; }
 .group legend { padding: 0; margin-bottom: var(--space-3); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.locationToggle { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; cursor: pointer; }
-.locationToggle input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.switch { position: relative; flex: none; width: 44px; height: 24px; border-radius: 24px; background: var(--color-border-strong); transition: background var(--duration-fast) var(--ease-out); }
-.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--color-surface); transition: transform var(--duration-fast) var(--ease-out); }
-.locationToggle input:checked + .switch { background: var(--color-primary); }
-.locationToggle input:checked + .switch::after { transform: translateX(20px); }
-.locationToggle input:focus-visible + .switch { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }
 .radios { display: flex; flex-direction: column; }
 .radio { position: relative; display: flex; align-items: center; gap: var(--space-3); min-height: 44px; cursor: pointer; }
 .radio input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }

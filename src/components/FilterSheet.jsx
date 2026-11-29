@@ -16,7 +16,7 @@ const POWER_OPTIONS = [
 export default function FilterSheet() {
   const {
     sheetOpen, closeSheet, type, setType, minPower, setMinPower, operator, setOperator,
-    governorate, setGovernorate, locatedOnly, setLocatedOnly, operators, governorates,
+    governorate, setGovernorate, operators, governorates,
     resetFilters, filteredStations,
   } = useStations();
   const dialogRef = useRef(null);
@@ -105,11 +105,6 @@ export default function FilterSheet() {
             </div>
           </section>
 
-          <label className={`${styles.locationToggle} type-body-m`}>
-            <input type="checkbox" checked={locatedOnly} onChange={(event) => setLocatedOnly(event.target.checked)} />
-            <span className={styles.switch} aria-hidden="true" />
-            Localisées sur la carte uniquement
-          </label>
         </div>
 
         <div className={styles.actions}>
