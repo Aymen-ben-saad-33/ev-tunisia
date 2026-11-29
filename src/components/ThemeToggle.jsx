@@ -10,6 +10,7 @@ export default function ThemeToggle({ theme, onToggle, className = '', compact =
       className={className}
       onClick={onToggle}
       aria-label={`Activer le mode ${targetTheme}`}
+      aria-pressed={isDark}
       title={`Activer le mode ${targetTheme}`}
     >
       <Icon name={isDark ? 'light_mode' : 'dark_mode'} size={20} />

@@ -1,11 +1,10 @@
 import { Link, useLocation } from 'react-router-dom';
 import Icon from './icons/Icon.jsx';
-import ThemeToggle from './ThemeToggle.jsx';
 import { TAB_ITEMS } from './navItems.js';
 import styles from './BottomNav.module.css';
 
-/** Navigation mobile avec les onglets principaux et le basculement de thème. */
-export default function BottomNav({ theme, onToggleTheme }) {
+/** Navigation mobile : 4 onglets principaux. */
+export default function BottomNav() {
   const { pathname } = useLocation();
   return (
     <nav className={styles.nav} aria-label="Navigation principale">
@@ -21,14 +20,6 @@ export default function BottomNav({ theme, onToggleTheme }) {
             </li>
           );
         })}
-        <li className={styles.item}>
-          <ThemeToggle
-            theme={theme}
-            onToggle={onToggleTheme}
-            compact
-            className={styles.themeButton}
-          />
-        </li>
       </ul>
     </nav>
   );

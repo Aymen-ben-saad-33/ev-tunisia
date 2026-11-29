@@ -1,8 +1,12 @@
+import { useOutletContext } from 'react-router-dom';
 import Icon from '../components/icons/Icon.jsx';
+import ThemeToggle from '../components/ThemeToggle.jsx';
 import styles from './Profile.module.css';
 
 /** Profil et informations sur le projet. */
 export default function Profile() {
+  const { theme, onToggleTheme } = useOutletContext();
+
   return (
     <div className={styles.page}>
       <header className={styles.header}>
@@ -24,6 +28,14 @@ export default function Profile() {
       <section className={styles.card}>
         <h2 className="type-h-m">Auteur</h2>
         <p className="type-body-m text-muted">Aymen Ben Saad</p>
+      </section>
+      <section className={styles.card}>
+        <h2 className="type-h-m">Apparence</h2>
+        <ThemeToggle
+          theme={theme}
+          onToggle={onToggleTheme}
+          className={`${styles.themeToggle} type-label-m`}
+        />
       </section>
     </div>
   );

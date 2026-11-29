@@ -36,11 +36,11 @@ export default function AppShell() {
 
   return (
     <div className={styles.shell}>
-      <SideNav theme={theme} onToggleTheme={toggleTheme} />
+      <SideNav />
       <main className={`${styles.main} ${hideNav ? styles.noNav : ''}`}>
-        <Outlet />
+        <Outlet context={{ theme, onToggleTheme: toggleTheme }} />
       </main>
-      {!hideNav && <BottomNav theme={theme} onToggleTheme={toggleTheme} />}
+      {!hideNav && <BottomNav />}
       <FilterSheet />
     </div>
   );
