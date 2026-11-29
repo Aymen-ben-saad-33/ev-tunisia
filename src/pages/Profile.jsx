@@ -35,7 +35,7 @@ export default function Profile() {
         <p className="type-body-m text-muted">
           Les informations proviennent des sources indiquées sur chaque fiche. La disponibilité en temps réel, les horaires et les tarifs ne sont pas renseignés dans cet inventaire; vérifiez ces détails auprès de l’opérateur avant votre déplacement.
         </p>
-        <p className="type-body-m text-muted"><strong>Auteur :</strong> Aymen Ben Saad</p>
+        <p className="type-body-m text-muted"><strong>Développeur :</strong> Aymen Ben Saad</p>
       </section>
     </div>
   );

@@ -3,21 +3,24 @@ import KpiCard from '../components/KpiCard.jsx';
 import Logo from '../components/Logo.jsx';
 import SearchBar from '../components/SearchBar.jsx';
 import StationCard from '../components/StationCard.jsx';
+import Icon from '../components/icons/Icon.jsx';
 import { useStations } from '../context/StationsContext.jsx';
-import { formatKw } from '../utils/format.js';
-import { fastCount, locatedCount, maxPower, totalStations } from '../utils/stats.js';
+import { filterStations } from '../utils/filters.js';
+import { countByType } from '../utils/stats.js';
 import styles from './Home.module.css';
 
 export default function Home() {
   const navigate = useNavigate();
   const { stations, stationsWithDistance, query, setQuery, openSheet, activeFilterCount } = useStations();
 
-  // Indicateurs calculés automatiquement avec reduce() / filter() (voir utils/stats.js)
+  // Répartition par type et seuil de puissance calculés depuis l'inventaire.
+  const typeCounts = Object.fromEntries(countByType(stations).map(({ type, count }) => [type, count]));
+  const highPowerCount = filterStations(stations, { minPower: 50 }).length;
   const kpis = [
-    { icon: 'ev_station', value: String(totalStations(stations)), label: 'fiches recensées' },
-    { icon: 'location_on', value: String(locatedCount(stations)), label: 'localisées sur la carte' },
-    { icon: 'bolt', value: String(fastCount(stations)), label: 'en courant continu (DC/mixte)' },
-    { icon: 'power', value: formatKw(maxPower(stations)), label: 'puissance max' },
+    { icon: 'power', value: String(typeCounts.AC ?? 0), label: 'bornes AC' },
+    { icon: 'bolt', value: String(typeCounts.DC ?? 0), label: 'bornes DC' },
+    { icon: 'ev_station', value: String(typeCounts.MIXED ?? 0), label: 'bornes mixtes' },
+    { icon: 'speed', value: String(highPowerCount), label: 'puissance max ≥ 50 kW' },
   ];
 
   // Seules les stations ayant des coordonnées peuvent être triées par distance.
@@ -38,9 +41,16 @@ export default function Home() {
         <SearchBar value={query} onChange={setQuery} onSubmit={() => navigate('/bornes')} onOpenFilters={openSheet} filterCount={activeFilterCount} />
       </div>
 
-      <section aria-label="Chiffres clés du réseau" className={styles.kpis}>
+      <section aria-label="Répartition des bornes par type et puissance" className={styles.kpis}>
         {kpis.map((k) => <KpiCard key={k.label} {...k} />)}
       </section>
+
+      <div className={styles.dataNote}>
+        <Icon name="info" size={16} />
+        <p className="type-body-s text-muted">
+          La disponibilité en temps réel n’est pas publiée : impossible de confirmer quelles bornes sont en service ou en panne. Vérifiez leur état auprès de l’opérateur.
+        </p>
+      </div>
 
       <section aria-labelledby="nearby-title" className={styles.nearby}>
         <div className={styles.sectionHead}>
