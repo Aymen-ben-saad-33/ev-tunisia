@@ -6,7 +6,6 @@ import SearchBar from '../components/SearchBar.jsx';
 import StationCard from '../components/StationCard.jsx';
 import StationMap from '../components/StationMap.jsx';
 import StationSheet from '../components/StationSheet.jsx';
-import ViewToggle from '../components/ViewToggle.jsx';
 import { useStations } from '../context/StationsContext.jsx';
 import useMediaQuery from '../hooks/useMediaQuery.js';
 import useOnline from '../hooks/useOnline.js';
@@ -154,7 +153,6 @@ export default function Explore({ mode }) {
           <h1 className="type-h-l">Bornes</h1>
           <p className="type-body-s text-muted" aria-live="polite">{summary}</p>
         </div>
-        <ViewToggle current="list" />
       </header>
       {controls}
       {list}
