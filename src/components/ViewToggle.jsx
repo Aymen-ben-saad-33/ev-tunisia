@@ -6,7 +6,7 @@ import styles from './ViewToggle.module.css';
 export default function ViewToggle({ current }) {
   const items = [
     { id: 'map', to: '/carte', label: 'Carte', icon: 'map' },
-    { id: 'list', to: '/bornes', label: 'Liste', icon: 'filter_list' },
+    { id: 'list', to: '/bornes', label: 'Liste', icon: 'ev_station' },
   ];
   return (
     <nav className={styles.toggle} aria-label="Mode d'affichage">

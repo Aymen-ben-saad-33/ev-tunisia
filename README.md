@@ -43,6 +43,10 @@ Prérequis : Node.js 20 ou plus. La carte nécessite une connexion Internet pour
 
 Vite + React 18 (JavaScript) · React Router · Leaflet + react-leaflet · CSS Modules et tokens du brand pack. Aucune bibliothèque ajoutée.
 
+## Identité visuelle
+
+Les couleurs, la typographie, les rayons, les espacements et les thèmes clair/sombre proviennent des tokens v1.0 du brand pack, repris dans `src/styles/tokens.css`; `src/styles/app-tokens.css` relie ces tokens aux composants existants. Les logos, icônes Material Outlined, motifs, états vides, favicons et icônes PWA utilisent les ressources correspondantes du pack. Les icônes Material sont accompagnées de leur licence Apache 2.0 dans `src/assets/brand/icons/LICENSE-APACHE-2.0.txt`.
+
 ## Où sont utilisées `map()`, `filter()` et `reduce()`
 
 | Module | Fichier | Méthode | Rôle |

@@ -1,16 +1,5 @@
 /* Styles globaux : reset, typographie (échelle du design system), focus, layout.
    Les couleurs viennent uniquement de tokens.css. */
-:root {
-  /* Rayons du design system Figma */
-  --r-8: 8px;
-  --r-12: 12px;
-  --r-16: 16px;
-  --r-24: 24px;
-  /* Layout */
-  --nav-h: 84px;
-  --side-w: 248px;
-}
-
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
@@ -38,9 +27,9 @@ a { color: var(--color-link); }
 }
 
 /* Échelle typographique (Inter) */
-.type-h-xl    { font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -0.01em; }
-.type-h-l     { font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.005em; }
-.type-h-m     { font-size: 18px; line-height: 24px; font-weight: 600; }
+.type-h-xl    { font-family: var(--font-display); font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -0.01em; }
+.type-h-l     { font-family: var(--font-display); font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.005em; }
+.type-h-m     { font-family: var(--font-display); font-size: 18px; line-height: 24px; font-weight: 600; }
 .type-body-l  { font-size: 16px; line-height: 24px; font-weight: 400; }
 .type-body-m  { font-size: 14px; line-height: 20px; font-weight: 400; }
 .type-body-s  { font-size: 12px; line-height: 16px; font-weight: 400; }

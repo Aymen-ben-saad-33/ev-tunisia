@@ -1,0 +1,152 @@
+:root {
+  --font-display: var(--ev-font-display);
+  --font-sans: var(--ev-font-sans);
+  --font-mono: var(--ev-font-mono);
+
+  --space-1: var(--ev-space-1);
+  --space-2: var(--ev-space-2);
+  --space-3: var(--ev-space-3);
+  --space-4: var(--ev-space-4);
+  --space-5: 20px;
+  --space-6: var(--ev-space-6);
+  --space-8: var(--ev-space-8);
+  --space-10: 40px;
+  --space-12: var(--ev-space-12);
+
+  --r-8: var(--ev-radius-sm);
+  --r-12: var(--ev-radius-md);
+  --r-16: var(--ev-radius-lg);
+  --r-24: var(--ev-radius-full);
+  --shadow-sm: 0 1px 2px rgba(37, 37, 37, .06), 0 1px 1px rgba(37, 37, 37, .04);
+  --shadow-md: 0 4px 12px rgba(37, 37, 37, .08), 0 2px 4px rgba(37, 37, 37, .04);
+  --shadow-lg: 0 12px 32px rgba(37, 37, 37, .12), 0 4px 8px rgba(37, 37, 37, .06);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --nav-h: 84px;
+  --side-w: 248px;
+  --z-map-controls: 500;
+  --z-sticky: 1100;
+  --z-modal: 1300;
+
+  --color-bg: var(--ev-bg);
+  --color-bg-subtle: var(--ev-surface);
+  --color-surface: var(--ev-surface-elevated);
+  --color-border: var(--ev-border);
+  --color-border-strong: var(--ev-ink-300);
+  --color-input: var(--ev-ink-400);
+  --color-text: var(--ev-text-primary);
+  --color-text-muted: var(--ev-text-secondary);
+  --color-text-subtle: var(--ev-ink-500);
+  --color-text-inverse: var(--ev-white);
+  --color-primary: var(--ev-green);
+  --color-primary-hover: var(--ev-green-hover);
+  --color-primary-active: var(--ev-green-active);
+  --color-on-primary: var(--ev-ink-900);
+  --color-accent: var(--ev-green-tint);
+  --color-on-accent: var(--ev-green-dark);
+  --color-link: var(--ev-green-deep);
+  --color-focus-ring: var(--ev-green-deep);
+  --color-danger: var(--ev-status-fault);
+  --color-danger-text: #9D2325;
+  --color-warning-text: #755000;
+  --color-info-text: #1557A3;
+  --color-available-dot: var(--ev-status-available);
+  --color-available-text: var(--ev-green-deep);
+  --color-available-bg: var(--ev-green-tint);
+  --color-busy-dot: var(--ev-status-warning);
+  --color-busy-text: #755000;
+  --color-busy-bg: #FFF0D8;
+  --color-offline-dot: var(--ev-status-fault);
+  --color-offline-text: #9D2325;
+  --color-offline-bg: #FFEDEB;
+  --color-unknown-dot: var(--ev-ink-500);
+  --color-unknown-text: var(--ev-ink-600);
+  --color-map-pin-selected: var(--ev-ink-900);
+
+  --chart-surface: var(--ev-surface-elevated);
+  --chart-grid: var(--ev-border);
+  --chart-axis: var(--ev-ink-300);
+  --chart-text: var(--ev-text-primary);
+  --chart-text-muted: var(--ev-text-secondary);
+  --chart-2: #2A78D6;
+  --chart-ordinal-1: #084C26;
+  --chart-ordinal-2: #0D7A3E;
+  --chart-ordinal-3: #16A34A;
+  --chart-ordinal-4: #40E182;
+  --chart-ordinal-5: #7EEBA9;
+  --chart-ordinal-6: #C7F6DA;
+
+  --ev-amber-100: #FFF0D8;
+  --ev-blue-500: #2A78D6;
+  --brand-pattern-home: url('../assets/brand/patterns/pattern-bolt-grid-light.svg');
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --color-border-strong: var(--ev-ink-600);
+    --color-input: #707070;
+    --color-text-subtle: var(--ev-ink-400);
+    --color-text-inverse: var(--ev-ink-900);
+    --color-on-accent: var(--ev-green);
+    --color-link: var(--ev-green);
+    --color-focus-ring: var(--ev-green);
+    --color-danger-text: #F4A69F;
+    --color-warning-text: #FFCF82;
+    --color-info-text: #9BC1F2;
+    --color-available-text: var(--ev-green);
+    --color-available-bg: #132B1E;
+    --color-busy-text: #FFCF82;
+    --color-busy-bg: #433923;
+    --color-offline-dot: #E5484D;
+    --color-offline-text: #F4A69F;
+    --color-offline-bg: #442B2B;
+    --color-unknown-text: var(--ev-ink-300);
+    --color-map-pin-selected: var(--ev-ink-950);
+    --chart-axis: var(--ev-ink-700);
+    --chart-2: #3987E5;
+    --chart-ordinal-1: #C7F6DA;
+    --chart-ordinal-2: #7EEBA9;
+    --chart-ordinal-3: #40E182;
+    --chart-ordinal-4: #16A34A;
+    --chart-ordinal-5: #0D7A3E;
+    --chart-ordinal-6: #084C26;
+    --ev-blue-500: #3987E5;
+    --brand-pattern-home: url('../assets/brand/patterns/pattern-bolt-grid-dark.svg');
+  }
+}
+
+:root[data-theme="dark"],
+.dark {
+  color-scheme: dark;
+  --color-border-strong: var(--ev-ink-600);
+  --color-input: #707070;
+  --color-text-subtle: var(--ev-ink-400);
+  --color-text-inverse: var(--ev-ink-900);
+  --color-on-accent: var(--ev-green);
+  --color-link: var(--ev-green);
+  --color-focus-ring: var(--ev-green);
+  --color-danger-text: #F4A69F;
+  --color-warning-text: #FFCF82;
+  --color-info-text: #9BC1F2;
+  --color-available-text: var(--ev-green);
+  --color-available-bg: #132B1E;
+  --color-busy-text: #FFCF82;
+  --color-busy-bg: #433923;
+  --color-offline-dot: #E5484D;
+  --color-offline-text: #F4A69F;
+  --color-offline-bg: #442B2B;
+  --color-unknown-text: var(--ev-ink-300);
+  --color-map-pin-selected: var(--ev-ink-950);
+  --chart-axis: var(--ev-ink-700);
+  --chart-2: #3987E5;
+  --chart-ordinal-1: #C7F6DA;
+  --chart-ordinal-2: #7EEBA9;
+  --chart-ordinal-3: #40E182;
+  --chart-ordinal-4: #16A34A;
+  --chart-ordinal-5: #0D7A3E;
+  --chart-ordinal-6: #084C26;
+  --ev-blue-500: #3987E5;
+  --brand-pattern-home: url('../assets/brand/patterns/pattern-bolt-grid-dark.svg');
+}

@@ -4,12 +4,12 @@
   "description": "Localisez · Trouvez · Rechargez — les bornes de recharge pour voitures électriques en Tunisie.",
   "lang": "fr",
   "dir": "ltr",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "theme_color": "#252525",
-  "background_color": "#252525",
+  "theme_color": "#40E182",
+  "background_color": "#262626",
   "icons": [
     {
       "src": "icons/icon-192.png",

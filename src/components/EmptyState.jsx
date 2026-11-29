@@ -31,9 +31,9 @@ export default function EmptyState({ variant = 'no-results', onAction, compact =
       {compact ? (
         <span className={`${styles.iconBox} ${variant === 'offline' ? styles.iconOffline : ''}`}><Icon name={c.icon} size={28} /></span>
       ) : (
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcSet={c.art[1]} />
-          <img className={styles.art} src={c.art[0]} alt="" width="480" height="360" />
+        <picture className={styles.artPicture}>
+          <img className={`${styles.art} ${styles.artLight}`} src={c.art[0]} alt="" width="320" height="210" />
+          <img className={`${styles.art} ${styles.artDark}`} src={c.art[1]} alt="" aria-hidden="true" width="320" height="210" />
         </picture>
       )}
       <h2 className={compact ? 'type-label-m' : 'type-h-m'}>{title ?? c.title}</h2>
