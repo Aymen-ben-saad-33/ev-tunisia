@@ -14,8 +14,8 @@ export default function StationCard({ station, to, onSelect, selected = false })
   const body = (
     <>
       <span className={styles.iconBox}><Icon name="ev_station" size={28} /></span>
+      <span className={`${styles.title} type-label-m`}>{name}</span>
       <span className={styles.info}>
-        <span className="type-label-m">{name}</span>
         <span className="type-body-s text-muted">
           {locality} · {governorate}{distanceKm != null ? ` · ${formatDistance(distanceKm)}` : ''}
         </span>
@@ -32,7 +32,7 @@ export default function StationCard({ station, to, onSelect, selected = false })
       </span>
     </>
   );
-  const cls = `${styles.card} ${selected ? styles.selected : ''}`;
+  const cls = `${styles.card} ${selected ? styles.selected : ''} ${!mapReady ? styles.cardNoLocation : ''}`;
   if (to) return <Link to={to} className={cls}>{body}</Link>;
   return <button type="button" className={cls} onClick={onSelect} aria-pressed={selected}>{body}</button>;
 }
