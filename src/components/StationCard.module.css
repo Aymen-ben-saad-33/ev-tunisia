@@ -13,4 +13,4 @@
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--space-3); }
 .metaItem { display: inline-flex; min-width: 0; align-items: center; gap: 4px; overflow-wrap: anywhere; }
 .metaItem > span { color: var(--color-text-subtle); }
-.typeBadge { align-self: flex-end; max-width: 100%; }
+.typeBadge { align-self: center; flex: none; max-width: 100%; }
