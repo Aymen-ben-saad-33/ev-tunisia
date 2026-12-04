@@ -9,7 +9,7 @@
   padding: var(--space-2) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
   background: var(--color-surface); border: 1px solid var(--ev-border); border-bottom: 0;
   border-radius: var(--ev-radius-md) var(--ev-radius-md) 0 0;
-  animation: rise var(--duration-base) var(--ease-out);
+  animation: ev-sheet-rise var(--duration-base) var(--ease-out);
 }
 .handle { align-self: center; width: 40px; height: 4px; border-radius: 2px; background: var(--color-border-strong); }
 .head { display: flex; align-items: center; justify-content: space-between; }
@@ -28,7 +28,6 @@
 .radio input:checked + .mark::after { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: var(--color-on-primary); }
 .radio input:focus-visible + .mark { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }
 .actions { display: flex; gap: var(--space-3); }
-@keyframes rise { from { transform: translateY(32px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (min-width: 1024px) {
   .backdrop { align-items: center; }
   .sheet { border-radius: var(--ev-radius-md); max-width: 480px; border-bottom: 1px solid var(--ev-border); }

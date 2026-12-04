@@ -74,12 +74,10 @@
 .results {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--ev-space-2);
-  margin: 0;
-  padding: var(--ev-space-3);
-  border: 1px solid var(--ev-border);
-  border-radius: var(--ev-radius-sm);
-  background: var(--ev-surface);
+  gap: var(--ev-space-3);
+  margin: var(--space-1) 0 0;
+  padding: var(--space-3) 0 0;
+  border-top: 1px solid var(--ev-border);
 }
 .result {
   display: flex;
@@ -91,7 +89,7 @@
 .result dt { min-width: 0; color: var(--ev-text-secondary); }
 .result dd { flex: none; min-width: 0; margin: 0; }
 .resultAmount { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
-.resultValue:global(.type-label-m) { color: var(--ev-green); font-size: 16px; font-weight: 700; line-height: 1.4; }
+.resultValue:global(.type-label-m) { color: var(--color-link); font-size: 16px; font-weight: 700; line-height: 1.4; font-variant-numeric: tabular-nums; }
 .resultUnit { color: var(--ev-text-secondary); font-size: 12px; font-weight: 500; }
 .resultUnavailable { color: var(--ev-text-secondary); white-space: nowrap; }
 .validation { margin: 0; color: var(--ev-status-warning); }

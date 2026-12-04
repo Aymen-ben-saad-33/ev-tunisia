@@ -13,7 +13,7 @@ export default function TypeBadge({ chargerType, hasLocation = true, showLocatio
   return (
     <span className={styles.group}>
       <span className={`${styles.badge} ${styles[type.style]} type-label-s`}>
-        <Icon name={type.icon} size={20} />
+        <Icon name={type.icon} size={16} />
         {type.label}
       </span>
       {showLocationStatus && !hasLocation && <span className={`${styles.position} type-label-s`}>Position non vérifiée</span>}

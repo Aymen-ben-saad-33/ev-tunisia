@@ -99,8 +99,8 @@ export default function StationSheet({ station, onClose, onDirections }) {
           <TypeBadge chargerType={chargerType} hasLocation={station.mapReady} />
         </div>
         <ul className={`${styles.meta} type-body-m text-muted`}>
-          <li><Icon name="bolt" size={20} />{formatPower(powerKw)}</li>
-          <li><Icon name="power" size={20} />{formatConnectors(connectors)}</li>
+          <li><Icon name="bolt" size={16} />{formatPower(powerKw)}</li>
+          <li><Icon name="power" size={16} />{formatConnectors(connectors)}</li>
           <li><AccessBadge access={access} /></li>
         </ul>
         <div className={styles.actions}>

@@ -59,21 +59,28 @@ export default function Icon({ name, size = 24, className, ...rest }) {
       />
     );
   }
-  const d = iconPaths[name];
-  if (!d) return null;
+  const shape = iconPaths[name];
+  if (!shape) return null;
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 -960 960 960"
+      viewBox="0 0 24 24"
       width={size}
       height={size}
-      fill="currentColor"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
       className={className}
       aria-hidden="true"
       focusable="false"
       {...rest}
     >
-      <path d={d} />
+      {shape.circles?.map((circle) => (
+        <circle key={`${circle.cx}-${circle.cy}-${circle.r}`} cx={circle.cx} cy={circle.cy} r={circle.r} />
+      ))}
+      {shape.paths?.map((d) => <path key={d} d={d} />)}
     </svg>
   );
 }

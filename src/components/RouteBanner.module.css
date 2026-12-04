@@ -9,7 +9,7 @@
   border: 1px solid var(--ev-border);
   border-bottom: 0;
   border-radius: var(--ev-radius-md) var(--ev-radius-md) 0 0;
-  animation: rise var(--duration-base) var(--ease-out);
+  animation: ev-sheet-rise var(--duration-base) var(--ease-out);
 }
 .head {
   display: flex;
@@ -78,7 +78,6 @@
   flex-wrap: wrap;
   gap: var(--space-2);
 }
-@keyframes rise { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 @media (min-width: 1024px) {
   .banner {

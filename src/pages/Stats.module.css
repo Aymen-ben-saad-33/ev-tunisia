@@ -16,7 +16,6 @@
   gap: var(--ev-space-4);
 }
 .header h1 { margin: 0; text-wrap: balance; }
-.eyebrow { margin: 0 0 var(--ev-space-2); color: var(--ev-text-secondary); text-transform: uppercase; }
 .subtitle { margin: var(--ev-space-2) 0 0; color: var(--ev-text-secondary); }
 .inventoryNote { max-width: 70ch; margin: var(--ev-space-2) 0 0; color: var(--ev-text-secondary); }
 .totalBadge {
@@ -29,7 +28,7 @@
   border-radius: var(--ev-radius-md);
   background: var(--ev-surface);
 }
-.totalBadge strong { color: var(--ev-green); }
+.totalBadge strong { color: var(--color-link); }
 .totalBadge span { font-weight: 600; }
 .insights { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ev-space-4); }
 .card {
@@ -43,14 +42,13 @@
   background: var(--ev-surface);
 }
 .cardHeading { display: flex; flex-direction: column; gap: var(--ev-space-1); }
-.cardHeading .eyebrow { margin-bottom: var(--ev-space-1); }
 .cardHeading h2, .takeaway h2 { margin: 0; }
 .cardHeading > p:last-child { margin: 0; color: var(--ev-text-secondary); }
 .geographyChart { display: flex; flex-direction: column; gap: var(--ev-space-3); }
 .geoRow { display: flex; flex-direction: column; gap: 6px; }
 .geoLabel { display: flex; justify-content: space-between; gap: var(--ev-space-2); }
 .geoLabel span { font-weight: 600; }
-.geoLabel strong { color: var(--ev-text-secondary); font-weight: 600; white-space: nowrap; }
+.geoLabel strong { color: var(--ev-text-secondary); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .geoTrack, .powerTrack { display: flex; width: 100%; overflow: hidden; border-radius: var(--ev-radius-full); background: var(--ev-ink-300); }
 .geoTrack { height: 8px; }
 .geoTrack span { display: block; min-width: 3px; border-radius: inherit; background: var(--ev-green); }
@@ -75,7 +73,7 @@
 .accessKeyclients { background: var(--ev-green-active); }
 .accessKeyrestricted { background: var(--ev-green-dark); }
 .accessKeyunknown { background: var(--ev-green-tint); }
-.legendRow span, .legendRow strong, .legendRow small { color: var(--ev-text-secondary); }
+.legendRow span, .legendRow strong, .legendRow small { color: var(--ev-text-secondary); font-variant-numeric: tabular-nums; }
 .legendRow[data-access="public"] span, .legendRow[data-access="public"] strong, .legendRow[data-access="public"] small { color: var(--ev-green-deep); }
 [data-theme="dark"] .legendRow[data-access="public"] span,
 [data-theme="dark"] .legendRow[data-access="public"] strong,
@@ -87,28 +85,28 @@
 .unknownPowerSegment { display: block; height: 100%; background: var(--ev-ink-300); }
 .powerLegend { display: flex; flex-direction: column; gap: var(--ev-space-2); }
 .powerLegend > div { display: flex; align-items: center; gap: var(--ev-space-2); color: var(--ev-text-secondary); }
-.powerLegend strong { margin-left: auto; color: var(--ev-text-primary); }
+.powerLegend strong { margin-left: auto; color: var(--ev-text-primary); font-variant-numeric: tabular-nums; }
 .fastKey { background: var(--ev-green); }
 .standardKey { background: var(--ev-ink-500); }
 .unknownPowerKey { background: var(--ev-ink-300); }
 .secondaryInsights { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ev-space-4); }
 .operatorChart { display: flex; flex-direction: column; gap: var(--ev-space-3); }
 .operatorRow .geoLabel span { overflow-wrap: anywhere; }
-.connectorList, .sourceList { display: flex; flex-wrap: wrap; gap: var(--ev-space-2); margin: 0; padding: 0; list-style: none; }
-.connectorBadge {
-  display: grid;
-  grid-template-columns: auto auto;
+.connectorList { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.connectorRow {
+  display: flex;
   align-items: baseline;
-  column-gap: var(--ev-space-2);
-  min-width: 108px;
-  padding: var(--ev-space-3);
-  border: 1px solid var(--ev-border);
-  border-radius: var(--ev-radius-md);
-  background: var(--ev-surface-elevated);
+  justify-content: space-between;
+  gap: var(--ev-space-3);
+  padding-block: var(--ev-space-3);
+  border-bottom: 1px solid var(--ev-border);
 }
-.connectorBadge span { font-weight: 700; }
-.connectorBadge strong { color: var(--ev-green); }
-.connectorBadge small { grid-column: 1 / -1; color: var(--ev-text-secondary); }
+.connectorRow:first-child { padding-top: 0; }
+.connectorRow:last-child { padding-bottom: 0; border-bottom: 0; }
+.connectorMeta { display: inline-flex; align-items: baseline; gap: var(--ev-space-1); font-variant-numeric: tabular-nums; }
+.connectorMeta strong { color: var(--color-link); }
+.connectorMeta small { color: var(--ev-text-secondary); }
+.sourceList { display: flex; flex-wrap: wrap; gap: var(--ev-space-2); margin: 0; padding: 0; list-style: none; }
 .sourcesCard { gap: var(--ev-space-3); }
 .sourceIntro { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ev-space-4); }
 .updateDate { flex: none; margin: 0; color: var(--ev-text-secondary); text-align: right; }
@@ -116,20 +114,17 @@
 .sourceList li { padding: var(--ev-space-2) var(--ev-space-3); border: 1px solid var(--ev-border); border-radius: var(--ev-radius-sm); color: var(--ev-text-primary); }
 .sourceList span { color: var(--ev-text-secondary); }
 .takeaway {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: var(--ev-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ev-space-2);
   padding: var(--ev-space-4);
   border: 1px solid var(--ev-border);
-  border-left: 4px solid var(--ev-green);
+  border-left: 3px solid var(--color-link);
   border-radius: var(--ev-radius-md);
   background: var(--ev-surface);
 }
-.takeawayMark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--ev-radius-sm); background: var(--ev-green); color: var(--ev-on-accent); font-weight: 800; }
-.takeaway .eyebrow { margin-bottom: var(--ev-space-1); }
-.takeaway h2 { max-width: 50ch; }
-.takeaway p:last-child { max-width: 75ch; margin: var(--ev-space-2) 0 0; color: var(--ev-text-secondary); }
+.takeaway h2 { max-width: 56ch; }
+.takeaway p:last-child { max-width: 72ch; margin: 0; color: var(--ev-text-secondary); }
 
 @media (max-width: 520px) {
   .header { align-items: flex-start; flex-direction: column; }

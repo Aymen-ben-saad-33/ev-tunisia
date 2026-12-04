@@ -23,8 +23,8 @@ function StationCard({ station, to, onSelect, selected = false }) {
           {locality} · {governorate}{distanceKm != null ? ` · ${formatDistance(distanceKm)}` : ''}
         </span>
         <span className={styles.meta}>
-          <span className={`${styles.metaItem} type-body-s`}><Icon name="bolt" size={20} />{formatPower(powerKw)}</span>
-          <span className={`${styles.metaItem} type-body-s`}><Icon name="power" size={20} />{formatConnectors(connectors)}</span>
+          <span className={`${styles.metaItem} type-body-s`}><Icon name="bolt" size={16} />{formatPower(powerKw)}</span>
+          <span className={`${styles.metaItem} type-body-s`}><Icon name="power" size={16} />{formatConnectors(connectors)}</span>
           <AccessBadge access={access} />
         </span>
       </span>

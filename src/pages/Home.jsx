@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import Button from '../components/Button.jsx';
 import KpiCard from '../components/KpiCard.jsx';
 import Logo from '../components/Logo.jsx';
 import SearchBar from '../components/SearchBar.jsx';
@@ -25,19 +26,23 @@ export default function Home() {
   return (
     <div className={styles.page}>
       <header className={styles.mobileHeader}>
-        <Logo height={44} />
+        <Logo height={40} />
       </header>
 
       <section className={styles.hero} aria-labelledby="home-title">
         <div className={styles.heroContent}>
-          <p className={`${styles.eyebrow} type-label-s`}>Recharge électrique · Tunisie</p>
           <h1 id="home-title" className="type-h-xl">Trouvez votre borne de recharge en Tunisie.</h1>
-          <p className={`${styles.heroSubtitle} type-body-m text-muted`}>
+          <p className={`${styles.heroSubtitle} type-body-l text-muted`}>
             Un inventaire indépendant et transparent pour préparer vos trajets en véhicule électrique.
           </p>
-          <Link to="/carte" className={`${styles.primaryCta} type-label-m`}>
-            Explorer la carte interactive
-          </Link>
+          <div className={styles.heroActions}>
+            <Button as={Link} to="/carte" icon="map">
+              Explorer la carte
+            </Button>
+            <Button as={Link} to="/bornes" variant="secondary">
+              Voir les {stations.length} bornes
+            </Button>
+          </div>
         </div>
       </section>
 
@@ -52,9 +57,9 @@ export default function Home() {
       <section aria-labelledby="steps-title" className={styles.contentSection}>
         <h2 id="steps-title" className="type-h-m">Comment trouver une borne</h2>
         <ol className={styles.steps}>
-          <li><strong className="type-label-m">Recherchez</strong><span className="type-body-m">par ville, localité, gouvernorat ou opérateur.</span></li>
-          <li><strong className="type-label-m">Comparez</strong><span className="type-body-m">puissance, connecteurs, accès et sources sur chaque borne.</span></li>
-          <li><strong className="type-label-m">Vérifiez</strong><span className="type-body-m">auprès de l’opérateur les informations qui peuvent évoluer.</span></li>
+          <li><strong className="type-label-m">Recherchez</strong><span className="type-body-m text-muted">par ville, localité, gouvernorat ou opérateur.</span></li>
+          <li><strong className="type-label-m">Comparez</strong><span className="type-body-m text-muted">puissance, connecteurs, accès et temps de charge estimé.</span></li>
+          <li><strong className="type-label-m">Vérifiez</strong><span className="type-body-m text-muted">auprès de l’opérateur les informations qui peuvent évoluer.</span></li>
         </ol>
       </section>
     </div>

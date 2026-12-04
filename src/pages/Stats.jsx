@@ -73,7 +73,6 @@ export default function Stats() {
     <div className={styles.page}>
       <header className={styles.header}>
         <div>
-          <p className={`${styles.eyebrow} type-label-s`}>Mobilité électrique · Tunisie</p>
           <h1 className="type-h-l">L’inventaire en un coup d’œil</h1>
           <p className={`${styles.subtitle} type-body-m`}>Stations recensées, accès indiqué et puissances publiées.</p>
           <p className={`${styles.inventoryNote} type-body-s`} role="note">
@@ -89,7 +88,6 @@ export default function Stats() {
       <section className={styles.insights} aria-label="Comprendre le réseau de recharge">
         <article className={styles.card} aria-labelledby="geography-title">
           <div className={styles.cardHeading}>
-            <p className={`${styles.eyebrow} type-label-s`}>Où recharger</p>
             <h2 id="geography-title" className="type-h-m">Répartition par gouvernorat</h2>
             <p className="type-body-s">Les cinq zones qui regroupent le plus de stations.</p>
           </div>
@@ -119,7 +117,6 @@ export default function Stats() {
 
         <article className={styles.card} aria-labelledby="access-title">
           <div className={styles.cardHeading}>
-            <p className={`${styles.eyebrow} type-label-s`}>Avant de partir</p>
             <h2 id="access-title" className="type-h-m">Disponibilité & accès</h2>
             <p className="type-body-s">Les conditions d’accès indiquées par les opérateurs.</p>
           </div>
@@ -167,7 +164,6 @@ export default function Stats() {
 
         <article className={`${styles.card} ${styles.powerCard}`} aria-labelledby="power-title">
           <div className={styles.cardHeading}>
-            <p className={`${styles.eyebrow} type-label-s`}>Quelle puissance</p>
             <h2 id="power-title" className="type-h-m">Recharge rapide ou standard</h2>
             <p className="type-body-s">{fast} bornes rapides (≥ 50 kW) sur {total} stations.</p>
           </div>
@@ -196,7 +192,6 @@ export default function Stats() {
       <section className={styles.secondaryInsights} aria-label="Opérateurs, prises et sources">
         <article className={styles.card} aria-labelledby="operators-title">
           <div className={styles.cardHeading}>
-            <p className={`${styles.eyebrow} type-label-s`}>Qui gère le réseau</p>
             <h2 id="operators-title" className="type-h-m">Les opérateurs</h2>
             <p className="type-body-s">Les principaux noms associés aux stations répertoriées.</p>
           </div>
@@ -224,17 +219,18 @@ export default function Stats() {
 
         <article className={styles.card} aria-labelledby="connectors-title">
           <div className={styles.cardHeading}>
-            <p className={`${styles.eyebrow} type-label-s`}>Votre véhicule est-il compatible ?</p>
             <h2 id="connectors-title" className="type-h-m">Types de prises</h2>
             <p className="type-body-s">Connecteurs explicitement indiqués pour les stations.</p>
           </div>
           {connectors.length > 0 ? (
             <ul className={styles.connectorList} aria-label="Types de prises disponibles">
               {connectors.map(([connector, count]) => (
-                <li className={styles.connectorBadge} key={connector}>
+                <li className={styles.connectorRow} key={connector}>
                   <span className="type-label-m">{connector}</span>
-                  <strong className="type-kpi">{count}</strong>
-                  <small className="type-body-s">{count > 1 ? 'stations' : 'station'}</small>
+                  <span className={styles.connectorMeta}>
+                    <strong className="type-label-m">{count}</strong>
+                    <small className="type-body-s">{count > 1 ? 'stations' : 'station'}</small>
+                  </span>
                 </li>
               ))}
             </ul>
@@ -247,7 +243,6 @@ export default function Stats() {
         <article className={`${styles.card} ${styles.sourcesCard}`} aria-labelledby="sources-title">
           <div className={styles.sourceIntro}>
             <div className={styles.cardHeading}>
-              <p className={`${styles.eyebrow} type-label-s`}>Clarté des sources</p>
               <h2 id="sources-title" className="type-h-m">Transparence & sources</h2>
               <p className="type-body-s">Données agrégées à partir de sources communautaires et officielles.</p>
             </div>
@@ -263,14 +258,10 @@ export default function Stats() {
       </section>
 
       <aside className={styles.takeaway} aria-labelledby="takeaway-title">
-        <span className={`${styles.takeawayMark} type-label-s`} aria-hidden="true">01</span>
-        <div>
-          <p className={`${styles.eyebrow} type-label-s`}>À retenir</p>
-          <h2 id="takeaway-title" className="type-h-m">Un réseau cartographié, mais des trajets à préparer.</h2>
-          <p className="type-body-m">
-            {total} bornes de recharge sont répertoriées; {percentage(publicAccess, total)}% indiquent un accès public et {operatorCount} noms de gestionnaires ou de lieux d’accueil sont identifiés. {connectors.length} types de prises sont recensés, mais seules {fast} bornes atteignent au moins 50 kW. L’inventaire a été actualisé le {updateDate} depuis des sources communautaires et officielles. Vérifiez l’accès, le câble compatible et les modalités de paiement avant le départ.
-          </p>
-        </div>
+        <h2 id="takeaway-title" className="type-h-m">À retenir : un réseau cartographié, mais des trajets à préparer.</h2>
+        <p className="type-body-m">
+          {total} bornes de recharge sont répertoriées; {percentage(publicAccess, total)}% indiquent un accès public et {operatorCount} noms de gestionnaires ou de lieux d’accueil sont identifiés. {connectors.length} types de prises sont recensés, mais seules {fast} bornes atteignent au moins 50 kW. L’inventaire a été actualisé le {updateDate} depuis des sources communautaires et officielles. Vérifiez l’accès, le câble compatible et les modalités de paiement avant le départ.
+        </p>
       </aside>
     </div>
   );

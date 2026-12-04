@@ -176,10 +176,10 @@ export default function StationDetail({ modal = false }) {
           <ul className={styles.tiles} aria-label="Caractéristiques de la station">
             {specs.map((spec) => (
               <li key={spec.label} className={styles.tile}>
-                <Icon name={spec.icon} size={20} className={styles.tileIcon} />
+                <Icon name={spec.icon} size={16} className={styles.tileIcon} />
                 <span className={styles.specCopy}>
-                  <span className={`${styles.specLabel} type-label-s`}>{spec.label}</span>
-                  <strong className="type-body-m">{spec.value}</strong>
+                  <span className={`${styles.specLabel} type-body-s`}>{spec.label}</span>
+                  <strong className="type-label-m">{spec.value}</strong>
                 </span>
               </li>
             ))}
