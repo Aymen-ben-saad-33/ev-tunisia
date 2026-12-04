@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import Icon from './icons/Icon.jsx';
-import { TAB_ITEMS } from './navItems.js';
+import { NAV_ITEMS } from './navItems.js';
 import styles from './BottomNav.module.css';
 
 /** Navigation mobile : 5 onglets principaux. */
@@ -9,7 +9,7 @@ export default function BottomNav() {
   return (
     <nav className={styles.nav} aria-label="Navigation principale">
       <ul className={styles.list}>
-        {TAB_ITEMS.map((item) => {
+        {NAV_ITEMS.map((item) => {
           const active = item.isActive(pathname);
           return (
             <li key={item.to} className={styles.item}>

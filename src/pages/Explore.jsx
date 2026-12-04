@@ -143,7 +143,7 @@ export default function Explore({ mode }) {
       <div className={styles.mapScreen}>
         <h1 className="visually-hidden">Carte des bornes de recharge</h1>
         {mapArea}
-        <div className={`${styles.topOverlay} ${styles.mobileOverlay}`}>
+        <div className={styles.topOverlay}>
           {controls}
           {noticeEl}
         </div>

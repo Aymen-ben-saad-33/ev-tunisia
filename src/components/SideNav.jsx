@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import Icon from './icons/Icon.jsx';
 import Logo from './Logo.jsx';
-import { SIDE_ITEMS } from './navItems.js';
+import { NAV_ITEMS } from './navItems.js';
 import styles from './SideNav.module.css';
 
 /** Navigation latérale (affichée à partir de 1024 px, à la place de la BottomNav). */
@@ -12,7 +12,7 @@ export default function SideNav() {
       <Link to="/" className={styles.logo} aria-label="EV Tunisia — Accueil"><Logo height={28} /></Link>
       <nav aria-label="Navigation principale">
         <ul className={styles.list}>
-          {SIDE_ITEMS.map((item) => {
+          {NAV_ITEMS.map((item) => {
             const active = item.isActive(pathname);
             return (
               <li key={item.to}>

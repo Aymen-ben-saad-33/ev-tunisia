@@ -74,35 +74,33 @@ function SelectableMarker({ station, icon, selected, onSelect }) {
 export default function StationMap({ stations, selectedId, onSelect, userLocation, onMap, offsetY = 0 }) {
   const selected = stations.find((s) => s.id === selectedId) ?? null;
   return (
-    <>
-      <MapContainer
-        ref={onMap}
-        center={TUNISIA_CENTER}
-        zoom={6}
-        minZoom={5}
-        maxBounds={TUNISIA_BOUNDS}
-        maxBoundsViscosity={0.8}
-        zoomControl={false}
-        style={{ width: '100%', height: '100%' }}
-      >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Certaines positions : <a href="https://openchargemap.org" target="_blank" rel="noopener noreferrer">Open Charge Map Contributors</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>)'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
-        <ZoomControl position="topright" />
-        {stations.filter((station) => station.mapReady).map((station) => {
-          const type = station.id === selectedId
-            ? 'selected'
-            : PUBLIC_ACCESS.has(station.access)
-              ? 'public'
-              : 'restricted';
-          return <SelectableMarker key={station.id} station={station} icon={ICONS[type]} selected={type === 'selected'} onSelect={onSelect} />;
-        })}
-        {userLocation && (
-          <CircleMarker center={[userLocation.lat, userLocation.lng]} radius={8} pathOptions={{ className: 'user-location' }} />
-        )}
-        <FlyToSelected station={selected} offsetY={offsetY} />
-      </MapContainer>
-    </>
+    <MapContainer
+      ref={onMap}
+      center={TUNISIA_CENTER}
+      zoom={6}
+      minZoom={5}
+      maxBounds={TUNISIA_BOUNDS}
+      maxBoundsViscosity={0.8}
+      zoomControl={false}
+      style={{ width: '100%', height: '100%' }}
+    >
+      <TileLayer
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Certaines positions : <a href="https://openchargemap.org" target="_blank" rel="noopener noreferrer">Open Charge Map Contributors</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>)'
+        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+      />
+      <ZoomControl position="topright" />
+      {stations.filter((station) => station.mapReady).map((station) => {
+        const type = station.id === selectedId
+          ? 'selected'
+          : PUBLIC_ACCESS.has(station.access)
+            ? 'public'
+            : 'restricted';
+        return <SelectableMarker key={station.id} station={station} icon={ICONS[type]} selected={type === 'selected'} onSelect={onSelect} />;
+      })}
+      {userLocation && (
+        <CircleMarker center={[userLocation.lat, userLocation.lng]} radius={8} pathOptions={{ className: 'user-location' }} />
+      )}
+      <FlyToSelected station={selected} offsetY={offsetY} />
+    </MapContainer>
   );
 }

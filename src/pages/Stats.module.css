@@ -79,10 +79,7 @@
 .legendRow[data-access="public"] span, .legendRow[data-access="public"] strong, .legendRow[data-access="public"] small { color: var(--ev-green-deep); }
 [data-theme="dark"] .legendRow[data-access="public"] span,
 [data-theme="dark"] .legendRow[data-access="public"] strong,
-[data-theme="dark"] .legendRow[data-access="public"] small,
-.dark .legendRow[data-access="public"] span,
-.dark .legendRow[data-access="public"] strong,
-.dark .legendRow[data-access="public"] small { color: var(--ev-green); }
+[data-theme="dark"] .legendRow[data-access="public"] small { color: var(--ev-green); }
 .disclaimer { margin: 0; padding-top: var(--ev-space-3); border-top: 1px solid var(--ev-border); color: var(--ev-text-secondary); }
 .powerTrack { height: 14px; }
 .fastSegment { display: block; height: 100%; background: var(--ev-green); }

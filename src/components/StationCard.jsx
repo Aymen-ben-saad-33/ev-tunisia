@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import Icon from './icons/Icon.jsx';
 import TypeBadge from './TypeBadge.jsx';
 import AccessBadge from './AccessBadge.jsx';
-import { formatDistance, formatPower } from '../shared/utils/format.js';
+import { formatConnectors, formatDistance, formatPower } from '../shared/utils/format.js';
 import styles from './StationCard.module.css';
 
 /**
@@ -24,7 +24,7 @@ function StationCard({ station, to, onSelect, selected = false }) {
         </span>
         <span className={styles.meta}>
           <span className={`${styles.metaItem} type-body-s`}><Icon name="bolt" size={20} />{formatPower(powerKw)}</span>
-          <span className={`${styles.metaItem} type-body-s`}><Icon name="power" size={20} />{connectors.length ? connectors.join(' · ') : 'Non communiqués'}</span>
+          <span className={`${styles.metaItem} type-body-s`}><Icon name="power" size={20} />{formatConnectors(connectors)}</span>
           <AccessBadge access={access} />
         </span>
       </span>
@@ -33,7 +33,7 @@ function StationCard({ station, to, onSelect, selected = false }) {
       </span>
     </>
   );
-  const cls = `${styles.card} ${selected ? styles.selected : ''} ${!mapReady ? styles.cardNoLocation : ''}`;
+  const cls = `${styles.card} ${selected ? styles.selected : ''}`;
   if (to) return <Link to={to} state={{ backgroundLocation: location }} className={cls}>{body}</Link>;
   return <button type="button" className={cls} onClick={() => onSelect(station.id)} aria-pressed={selected}>{body}</button>;
 }

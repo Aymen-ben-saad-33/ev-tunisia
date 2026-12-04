@@ -1,4 +1,4 @@
-export const normalize = (text = '') =>
+const normalize = (text = '') =>
   String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
 export function filterStations(stations, {

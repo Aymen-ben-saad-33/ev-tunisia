@@ -75,7 +75,7 @@ export function StationsProvider({ children }) {
 
   const value = useMemo(
     () => ({
-      stations, operators, governorates, stationsWithDistance, filters, ...filters,
+      stations, operators, governorates, stationsWithDistance, ...filters,
       filteredStations, selectedId, selectedStation,
       activeFilterCount: countActiveFilters(filters),
       setQuery, setType, setMinPower, setOperator, setGovernorate, setAccess, resetFilters, select, focusStation,
