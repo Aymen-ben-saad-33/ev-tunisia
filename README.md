@@ -59,26 +59,33 @@ Les couleurs, la typographie, les rayons, les espacements et les thèmes clair/s
 
 | Module | Fichier | Méthode | Rôle |
 |---|---|---|---|
-| Données | `src/data/normalizeStations.js` | `map()` | normalise le JSON filtré et les identifiants GeoJSON |
-| Carte | `src/components/StationMap.jsx` | `filter()` + `map()` | n'affiche que les fiches cartographiables |
+| Données | `src/features/bornes/services/stationsRepository.js` | `map()` + `Set` | charge l’inventaire et les identifiants GeoJSON |
+| Normalisation | `src/features/bornes/domain/normalizeStations.js` | `map()` | construit les fiches utilisées par l’application |
+| Carte | `src/components/StationMap.jsx` | `filter()` + `map()` | affiche les fiches cartographiables |
 | Liste | `src/pages/Explore.jsx` | `filteredStations.map()` | rend les fiches filtrées |
-| Recherche | `src/utils/filters.js` | `filter()` | recherche multi-champs et filtres |
-| Options | `src/utils/filters.js` | `map()` + `Set` | produit les listes d'opérateurs et gouvernorats |
-| Statistiques | `src/utils/stats.js` | `filter()` + `reduce()` + `map()` | calcule couverture, puissances, types et répartitions |
-| Distances | `src/context/StationsContext.jsx` | `map()` | calcule la distance uniquement pour une station géolocalisée |
-| Vérifications | `scripts/check.mjs` | `filter()` | vérifie le JSON, les marqueurs GeoJSON et les résultats de recherche |
+| Recherche et filtres | `src/features/bornes/domain/filters.js` | `filter()` + `map()` | recherche multi-champs, filtres et options |
+| Distances | `src/features/bornes/context/StationsProvider.jsx` | `map()` | calcule les distances GPS et trie les résultats proches |
+| Statistiques | `src/features/statistiques/domain/kpis.js` | `filter()` + `reduce()` + `map()` | calcule les comptages sur l’inventaire |
+| Vérifications | `scripts/check.mjs` | assertions | vérifie l’inventaire, le GeoJSON et les règles métier |
 
 ## Structure
 
 ```text
 src/
-├── data/                       inventaire JSON et normalisation
-├── utils/                      filtres, statistiques, formats et géographie
-├── context/                    filtres partagés, sélection et position
-├── pages/                      Accueil, Carte/Liste, Détail, Statistiques, Profil
-└── components/                 navigation, filtres, cartes, graphiques et états
-scripts/check.mjs               vérifications d'acceptation
-docs/conception.md              document de conception UX/UI
+├── app/providers/               raccordement des providers à l’application
+├── assets/                      icônes, logos et états vides
+├── components/                  navigation et composants partagés
+├── features/
+│   ├── bornes/                  données, filtres, géolocalisation et calcul de recharge
+│   └── statistiques/            indicateurs et divulgation de l’inventaire
+├── hooks/                       hooks d’interface partagés
+├── pages/                       Accueil, Carte/Liste, Détail, Statistiques, Profil
+├── shared/utils/                formatage réutilisable
+└── styles/                      tokens, thèmes et styles globaux
+src/App.jsx                       routes et chargement différé des pages
+src/main.jsx                      entrée React, routeur et provider
+scripts/check.mjs                 vérifications déterministes de l’inventaire et du domaine
+docs/architecture/                diagrammes d’architecture
 ```
 
 Le projet est sous licence MIT; voir [LICENSE](./LICENSE).

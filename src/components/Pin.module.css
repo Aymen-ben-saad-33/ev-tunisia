@@ -1,5 +1,23 @@
-.pin { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 3px solid var(--color-surface); box-shadow: var(--shadow-md); box-sizing: border-box; }
-.ac { background: var(--chart-2); color: var(--color-text-inverse); }
-.fast { background: var(--color-primary); color: #252525; }
-.unknown { background: var(--color-unknown-dot); color: var(--color-text-inverse); }
-.selected { background: var(--color-map-pin-selected); color: var(--color-primary); }
+.pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--ev-surface-elevated);
+  border-radius: var(--ev-radius-full);
+  box-sizing: border-box;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+.public { background: var(--ev-green); color: var(--ev-ink-900); }
+.restricted { background: var(--ev-ink-500); color: var(--ev-white); }
+.selected {
+  transform: scale(1.16);
+  background: var(--ev-ink-900);
+  color: var(--ev-white);
+}
+:global([data-theme="dark"]) .selected,
+:global(.dark) .selected {
+  background: var(--ev-white);
+  color: var(--ev-ink-900);
+}

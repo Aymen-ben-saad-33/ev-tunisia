@@ -1,0 +1,44 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--ev-radius-sm);
+  white-space: nowrap;
+}
+
+.badge.public {
+  background-color: var(--ev-green-tint) !important;
+  color: var(--ev-green-deep) !important;
+}
+
+.badge.clients,
+.badge.restricted {
+  background-color: var(--ev-ink-100) !important;
+  color: var(--ev-ink-700) !important;
+}
+
+.badge.unknown {
+  background-color: var(--ev-ink-100);
+  color: var(--ev-text-secondary);
+}
+
+:global([data-theme="dark"]) .badge.public,
+:global(.dark) .badge.public {
+  background-color: var(--ev-green-dark) !important;
+  color: var(--ev-green) !important;
+}
+
+:global([data-theme="dark"]) .badge.clients,
+:global([data-theme="dark"]) .badge.restricted,
+:global(.dark) .badge.clients,
+:global(.dark) .badge.restricted {
+  background-color: var(--ev-ink-700) !important;
+  color: var(--ev-ink-200) !important;
+}
+
+:global([data-theme="dark"]) .badge.unknown,
+:global(.dark) .badge.unknown {
+  background-color: var(--ev-ink-700);
+  color: var(--ev-ink-300);
+}

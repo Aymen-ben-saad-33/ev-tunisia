@@ -29,11 +29,11 @@ export default function EmptyState({ variant = 'no-results', onAction, compact =
   return (
     <section className={`${styles.state} ${compact ? styles.compact : ''}`} aria-live="polite">
       {compact ? (
-        <span className={`${styles.iconBox} ${variant === 'offline' ? styles.iconOffline : ''}`}><Icon name={c.icon} size={28} /></span>
+        <span className={`${styles.iconBox} ${variant === 'offline' ? styles.iconOffline : ''}`}><Icon name={c.icon} size={24} /></span>
       ) : (
         <picture className={styles.artPicture}>
-          <img className={`${styles.art} ${styles.artLight}`} src={c.art[0]} alt="" width="320" height="210" />
-          <img className={`${styles.art} ${styles.artDark}`} src={c.art[1]} alt="" aria-hidden="true" width="320" height="210" />
+          <img className={`${styles.art} ${styles.artLight}`} src={c.art[0]} alt="" width="320" height="210" loading="lazy" decoding="async" />
+          <img className={`${styles.art} ${styles.artDark}`} src={c.art[1]} alt="" aria-hidden="true" width="320" height="210" loading="lazy" decoding="async" />
         </picture>
       )}
       <h2 className={compact ? 'type-label-m' : 'type-h-m'}>{title ?? c.title}</h2>

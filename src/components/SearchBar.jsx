@@ -6,9 +6,9 @@ export default function SearchBar({ value, onChange, onSubmit, onOpenFilters, fi
   const handleSubmit = (e) => { e.preventDefault(); onSubmit?.(value); };
   return (
     <form className={styles.bar} role="search" onSubmit={handleSubmit}>
-      <Icon name="search" size={22} className={styles.icon} />
+      <Icon name="search" size={24} className={styles.icon} />
       <input
-        className={styles.input}
+        className={`${styles.input} type-body-m`}
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -24,8 +24,8 @@ export default function SearchBar({ value, onChange, onSubmit, onOpenFilters, fi
       )}
       <button type="button" className={styles.filterBtn} onClick={onOpenFilters}
         aria-label={filterCount ? `Filtres avancés (${filterCount} actif${filterCount > 1 ? 's' : ''})` : 'Filtres avancés'}>
-        <Icon name="tune" size={22} />
-        {filterCount > 0 && <span className={styles.count} aria-hidden="true">{filterCount}</span>}
+        <Icon name="tune" size={24} />
+        {filterCount > 0 && <span className={`${styles.count} type-label-s`} aria-hidden="true">{filterCount}</span>}
       </button>
     </form>
   );

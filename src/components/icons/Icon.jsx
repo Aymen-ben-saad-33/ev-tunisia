@@ -51,9 +51,7 @@ export default function Icon({ name, size = 24, className, ...rest }) {
           height: size,
           backgroundColor: 'currentColor',
           mask: `url("${icon}") center / contain no-repeat`,
-          maskMode: 'alpha',
           WebkitMask: `url("${icon}") center / contain no-repeat`,
-          WebkitMaskMode: 'alpha',
         }}
         aria-hidden="true"
         focusable="false"

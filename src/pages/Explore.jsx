@@ -1,16 +1,17 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect } from 'react';
 import EmptyState from '../components/EmptyState.jsx';
 import FilterChips from '../components/FilterChips.jsx';
 import Icon from '../components/icons/Icon.jsx';
 import SearchBar from '../components/SearchBar.jsx';
 import StationCard from '../components/StationCard.jsx';
-import StationMap from '../components/StationMap.jsx';
 import StationSheet from '../components/StationSheet.jsx';
-import { useStations } from '../context/StationsContext.jsx';
+import { useGeolocation, useStations } from '../features/bornes/index.js';
 import useMediaQuery from '../hooks/useMediaQuery.js';
 import useOnline from '../hooks/useOnline.js';
-import { plural } from '../utils/format.js';
+import { plural } from '../shared/utils/format.js';
 import styles from './Explore.module.css';
+
+const StationMap = lazy(() => import('../components/StationMap.jsx'));
 
 /**
  * Pages /carte (mode "map") et /bornes (mode "list").
@@ -24,53 +25,42 @@ export default function Explore({ mode }) {
   } = useStations();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const online = useOnline();
-  const [map, setMap] = useState(null);
-  const [notice, setNotice] = useState('');
-  const [locating, setLocating] = useState(false);
+  const {
+    locate,
+    locating,
+    notice,
+    map,
+    setMap,
+  } = useGeolocation(setUserLocation);
 
-  // Le message d'information disparaît tout seul
-  useEffect(() => {
-    if (!notice) return undefined;
-    const t = setTimeout(() => setNotice(''), 7000);
-    return () => clearTimeout(t);
-  }, [notice]);
+  const closeSelectedStation = useCallback(() => {
+    if (selectedId == null) return;
+    const closedStationId = selectedId;
+    select(null);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const marker = [...(map?.getContainer().querySelectorAll('[data-station-id]') ?? [])]
+          .find((element) => element.dataset.stationId === closedStationId);
+        marker?.focus({ preventScroll: true });
+      });
+    });
+  }, [map, select, selectedId]);
 
   // Échap ferme la fiche de la borne sélectionnée (si la fenêtre de filtres n'est pas ouverte)
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape' && !sheetOpen && selectedId != null) select(null); };
+    const onKey = (e) => { if (e.key === 'Escape' && !sheetOpen && selectedId != null) closeSelectedStation(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [sheetOpen, selectedId, select]);
-
-  // « Ma position » : géolocalisation, avec gestion du refus
-  const locate = useCallback(() => {
-    if (!navigator.geolocation) { setNotice("La géolocalisation n'est pas prise en charge par cet appareil."); return; }
-    setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        setUserLocation(loc);
-        setLocating(false);
-        map?.flyTo([loc.lat, loc.lng], 11);
-      },
-      (err) => {
-        setLocating(false);
-        setNotice(err.code === 1
-          ? 'Localisation refusée. Autorisez-la dans les réglages du navigateur pour voir les bornes proches de vous.'
-          : 'Impossible de récupérer votre position. Réessayez dans un instant.');
-      },
-      { timeout: 10000 }
-    );
-  }, [map, setUserLocation]);
+  }, [sheetOpen, selectedId, closeSelectedStation]);
 
   const total = filteredStations.length;
-  const summary = plural(total, 'fiche', 'fiches');
+  const summary = plural(total, 'borne de recharge', 'bornes de recharge');
 
   const controls = (
-    <>
+    <div className={styles.controls}>
       <SearchBar value={query} onChange={setQuery} onOpenFilters={openSheet} filterCount={activeFilterCount} />
       <FilterChips />
-    </>
+    </div>
   );
 
   // Liste des bornes (.map) ou état vide
@@ -79,7 +69,7 @@ export default function Explore({ mode }) {
       {filteredStations.map((s) => (
         <li key={s.id}>
           {isDesktop
-            ? <StationCard station={s} selected={s.id === selectedId} onSelect={() => select(s.id)} />
+            ? <StationCard station={s} selected={s.id === selectedId} onSelect={select} />
             : <StationCard station={s} to={`/bornes/${s.id}`} />}
         </li>
       ))}
@@ -91,13 +81,22 @@ export default function Explore({ mode }) {
   // Zone carte : carte + bouton « Ma position » + fiche de la borne sélectionnée
   const mapArea = online ? (
     <>
-      <StationMap stations={filteredStations} selectedId={selectedId} onSelect={select} userLocation={userLocation} onMap={setMap} offsetY={isDesktop ? 0 : 110} />
+      <Suspense fallback={<div className={styles.mapLoading} role="status">Chargement de la carte…</div>}>
+        <StationMap
+          stations={filteredStations}
+          selectedId={selectedId}
+          onSelect={select}
+          userLocation={userLocation}
+          onMap={setMap}
+          offsetY={isDesktop ? 0 : Math.round(window.innerHeight * 0.2)}
+        />
+      </Suspense>
       <div className={styles.bottomStack}>
-        <button type="button" className={styles.fab} onClick={locate} disabled={locating} aria-label="Ma position">
+        <button type="button" className={styles.fab} onClick={locate} disabled={locating} aria-label="Me localiser" title="Me localiser">
           <Icon name="my_location" size={24} />
         </button>
         {selectedStation ? (
-          <StationSheet station={selectedStation} onClose={() => select(null)} />
+          <StationSheet station={selectedStation} onClose={closeSelectedStation} />
         ) : total === 0 ? (
           <div className={styles.emptyWrap}><EmptyState compact variant="no-results" onAction={resetFilters} /></div>
         ) : null}
@@ -108,6 +107,12 @@ export default function Explore({ mode }) {
   );
 
   const noticeEl = notice ? <p role="status" className={`${styles.notice} type-body-s`}>{notice}</p> : null;
+  const mapControls = (
+    <div className={`${styles.topOverlay} ${styles.desktopOverlay}`}>
+      {controls}
+      {noticeEl}
+    </div>
+  );
 
   // ---------- Desktop : deux panneaux ----------
   if (isDesktop) {
@@ -124,8 +129,9 @@ export default function Explore({ mode }) {
           </section>
         )}
         <section className={styles.mapPane} aria-label="Carte des bornes">
+          {mode === 'map' && <h1 className="visually-hidden">Carte des bornes de recharge</h1>}
           {mapArea}
-          {noticeEl && <div className={styles.deskNotice}>{noticeEl}</div>}
+          {mode === 'map' ? mapControls : noticeEl && <div className={styles.deskNotice}>{noticeEl}</div>}
         </section>
       </div>
     );
@@ -137,7 +143,7 @@ export default function Explore({ mode }) {
       <div className={styles.mapScreen}>
         <h1 className="visually-hidden">Carte des bornes de recharge</h1>
         {mapArea}
-        <div className={styles.topOverlay}>
+        <div className={`${styles.topOverlay} ${styles.mobileOverlay}`}>
           {controls}
           {noticeEl}
         </div>

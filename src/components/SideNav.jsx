@@ -17,7 +17,7 @@ export default function SideNav() {
             return (
               <li key={item.to}>
                 <Link to={item.to} className={`${styles.link} ${active ? styles.active : ''} type-label-m`} aria-current={active ? 'page' : undefined}>
-                  <Icon name={item.icon} size={22} />
+                  <Icon name={item.icon} size={24} />
                   {item.label}
                 </Link>
               </li>

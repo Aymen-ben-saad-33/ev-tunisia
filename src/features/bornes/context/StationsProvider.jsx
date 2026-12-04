@@ -1,9 +1,9 @@
-import { createContext, useCallback, useContext, useMemo, useReducer, useState } from 'react';
-import stations from '../data/stations.js';
-import { countActiveFilters, filterStations, getGovernorates, getOperators } from '../utils/filters.js';
-import { distanceKm } from '../utils/geo.js';
-
-const StationsContext = createContext(null);
+import { useCallback, useMemo, useReducer, useState } from 'react';
+import stations from '../services/stationsRepository.js';
+import { countActiveFilters, filterStations, getGovernorates, getOperators } from '../domain/filters.js';
+import { distanceKm } from '../domain/distance.js';
+import { sortByDistance } from '../domain/sorting.js';
+import { StationsContext } from './StationsContext.js';
 
 const initialState = {
   query: '',
@@ -11,6 +11,7 @@ const initialState = {
   minPower: 0,
   operator: 'all',
   governorate: 'all',
+  access: 'all',
   selectedId: null,
 };
 
@@ -21,9 +22,9 @@ function reducer(state, action) {
     case 'minPower': return { ...state, minPower: action.value };
     case 'operator': return { ...state, operator: action.value };
     case 'governorate': return { ...state, governorate: action.value };
+    case 'access': return { ...state, access: action.value };
     case 'select': return { ...state, selectedId: action.id };
     case 'reset': return { ...initialState, selectedId: state.selectedId };
-    // Afficher une borne sur la carte : on retire les filtres pour être sûr qu'elle soit visible
     case 'focus': return { ...initialState, selectedId: action.id };
     default: return state;
   }
@@ -33,16 +34,15 @@ export function StationsProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, initialState);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [userLocation, setUserLocation] = useState(null);
-  const { query, type, minPower, operator, governorate, selectedId } = state;
+  const { query, type, minPower, operator, governorate, access, selectedId } = state;
 
   const filters = useMemo(
-    () => ({ query, type, minPower, operator, governorate }),
-    [query, type, minPower, operator, governorate]
+    () => ({ query, type, minPower, operator, governorate, access }),
+    [query, type, minPower, operator, governorate, access]
   );
   const operators = useMemo(() => getOperators(stations), []);
   const governorates = useMemo(() => getGovernorates(stations), []);
 
-  // Avec la position de l'utilisateur : .map() ajoute la distance à chaque borne
   const stationsWithDistance = useMemo(
     () => stations.map((station) => ({
       ...station,
@@ -51,16 +51,13 @@ export function StationsProvider({ children }) {
     [userLocation]
   );
 
-  // filteredStations = filterStations(stations, filters)
   const filteredStations = useMemo(() => {
     const result = filterStations(stationsWithDistance, filters);
-    return userLocation
-      ? [...result].sort((a, b) => (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity))
-      : result;
+    return userLocation ? sortByDistance(result) : result;
   }, [stationsWithDistance, filters, userLocation]);
 
   const selectedStation = useMemo(
-    () => filteredStations.find((s) => s.id === selectedId) ?? null,
+    () => filteredStations.find((station) => station.id === selectedId) ?? null,
     [filteredStations, selectedId]
   );
 
@@ -69,6 +66,7 @@ export function StationsProvider({ children }) {
   const setMinPower = useCallback((value) => dispatch({ type: 'minPower', value }), []);
   const setOperator = useCallback((value) => dispatch({ type: 'operator', value }), []);
   const setGovernorate = useCallback((value) => dispatch({ type: 'governorate', value }), []);
+  const setAccess = useCallback((value) => dispatch({ type: 'access', value }), []);
   const resetFilters = useCallback(() => dispatch({ type: 'reset' }), []);
   const select = useCallback((id) => dispatch({ type: 'select', id }), []);
   const focusStation = useCallback((id) => dispatch({ type: 'focus', id }), []);
@@ -80,19 +78,13 @@ export function StationsProvider({ children }) {
       stations, operators, governorates, stationsWithDistance, filters, ...filters,
       filteredStations, selectedId, selectedStation,
       activeFilterCount: countActiveFilters(filters),
-      setQuery, setType, setMinPower, setOperator, setGovernorate, resetFilters, select, focusStation,
+      setQuery, setType, setMinPower, setOperator, setGovernorate, setAccess, resetFilters, select, focusStation,
       sheetOpen, openSheet, closeSheet, userLocation, setUserLocation,
     }),
-    [operators, governorates, stationsWithDistance, filters, filteredStations, selectedId, selectedStation, setQuery, setType,
-      setMinPower, setOperator, setGovernorate, resetFilters, select, focusStation, sheetOpen, openSheet,
-      closeSheet, userLocation]
+    [operators, governorates, stationsWithDistance, filters, filteredStations, selectedId, selectedStation,
+      setQuery, setType, setMinPower, setOperator, setGovernorate, setAccess, resetFilters, select, focusStation,
+      sheetOpen, openSheet, closeSheet, userLocation]
   );
 
   return <StationsContext.Provider value={value}>{children}</StationsContext.Provider>;
-}
-
-export function useStations() {
-  const ctx = useContext(StationsContext);
-  if (!ctx) throw new Error('useStations doit être utilisé dans <StationsProvider>');
-  return ctx;
 }

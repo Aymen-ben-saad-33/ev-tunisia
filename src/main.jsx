@@ -11,14 +11,17 @@ import './styles/tokens.css';
 import './styles/app-tokens.css';
 import './styles/base.css';
 import App from './App.jsx';
-import { StationsProvider } from './context/StationsContext.jsx';
+import AppErrorBoundary from './app/AppErrorBoundary.jsx';
+import { StationsProvider } from './app/providers/StationsProvider.jsx';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <HashRouter>
-      <StationsProvider>
-        <App />
-      </StationsProvider>
-    </HashRouter>
+    <AppErrorBoundary>
+      <HashRouter>
+        <StationsProvider>
+          <App />
+        </StationsProvider>
+      </HashRouter>
+    </AppErrorBoundary>
   </React.StrictMode>
 );

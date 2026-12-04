@@ -1,18 +1,28 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { CircleMarker, MapContainer, Marker, TileLayer, ZoomControl, useMap } from 'react-leaflet';
-import Pin, { PIN_SIZES } from './Pin.jsx';
+import Pin, { PIN_TARGET_SIZE } from './Pin.jsx';
 
 const TUNISIA_CENTER = [34.0, 9.5];
 const TUNISIA_BOUNDS = [[29.0, 6.0], [39.0, 13.5]];
+const PUBLIC_ACCESS = new Set(['public', 'public_operator_listed']);
 
-// Un divIcon par type : le HTML vient du composant <Pin />
+// Un divIcon par statut d’accès : le HTML vient du composant <Pin />.
 const makeIcon = (type) => {
-  const size = PIN_SIZES[type];
-  return L.divIcon({ className: 'ev-pin', html: renderToStaticMarkup(<Pin type={type} />), iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
+  const size = PIN_TARGET_SIZE;
+  return L.divIcon({
+    className: 'ev-pin',
+    html: renderToStaticMarkup(<Pin type={type} />),
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+  });
 };
-const ICONS = { ac: makeIcon('ac'), fast: makeIcon('fast'), unknown: makeIcon('unknown'), selected: makeIcon('selected') };
+const ICONS = {
+  public: makeIcon('public'),
+  restricted: makeIcon('restricted'),
+  selected: makeIcon('selected'),
+};
 
 /** Centre la carte sur la borne sélectionnée (décalée vers le haut pour laisser la place à la bottom sheet). */
 function FlyToSelected({ station, offsetY }) {
@@ -25,6 +35,39 @@ function FlyToSelected({ station, offsetY }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [station?.id]);
   return null;
+}
+
+function SelectableMarker({ station, icon, selected, onSelect }) {
+  const markerRef = useRef(null);
+
+  useEffect(() => {
+    const element = markerRef.current?.getElement();
+    if (!element) return undefined;
+
+    element.setAttribute('aria-label', station.name);
+    element.dataset.stationId = station.id;
+    const handleKeyDown = (event) => {
+      if ((event.key !== 'Enter' && event.key !== ' ') || event.repeat) return;
+      event.preventDefault();
+      event.stopPropagation();
+      onSelect(station.id);
+    };
+
+    element.addEventListener('keydown', handleKeyDown);
+    return () => element.removeEventListener('keydown', handleKeyDown);
+  }, [icon, onSelect, station.id]);
+
+  return (
+    <Marker
+      ref={markerRef}
+      position={[station.lat, station.lng]}
+      icon={icon}
+      zIndexOffset={selected ? 1000 : 0}
+      title={station.name}
+      alt={station.name}
+      eventHandlers={{ click: () => onSelect(station.id) }}
+    />
+  );
 }
 
 /** Carte Leaflet : un marqueur par borne, générés avec .map(). */
@@ -50,22 +93,10 @@ export default function StationMap({ stations, selectedId, onSelect, userLocatio
         {stations.filter((station) => station.mapReady).map((station) => {
           const type = station.id === selectedId
             ? 'selected'
-            : station.chargerType === 'AC'
-              ? 'ac'
-              : station.chargerType === 'DC' || station.chargerType === 'MIXED'
-                ? 'fast'
-                : 'unknown';
-          return (
-            <Marker
-              key={station.id}
-              position={[station.lat, station.lng]}
-              icon={ICONS[type]}
-              zIndexOffset={type === 'selected' ? 1000 : 0}
-              title={station.name}
-              alt={station.name}
-              eventHandlers={{ click: () => onSelect(station.id) }}
-            />
-          );
+            : PUBLIC_ACCESS.has(station.access)
+              ? 'public'
+              : 'restricted';
+          return <SelectableMarker key={station.id} station={station} icon={ICONS[type]} selected={type === 'selected'} onSelect={onSelect} />;
         })}
         {userLocation && (
           <CircleMarker center={[userLocation.lat, userLocation.lng]} radius={8} pathOptions={{ className: 'user-location' }} />

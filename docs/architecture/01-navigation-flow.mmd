@@ -1,0 +1,54 @@
+flowchart TD
+    Entry["/#/"] --> Home["Home"]
+    Map["/carte"] --> ExploreMap["Explore mode=map"]
+    List["/bornes"] --> ExploreList["Explore mode=list"]
+    Detail["/bornes/:id"] --> StationDetail["StationDetail"]
+    Stats["/statistiques"] --> StatsPage["Stats"]
+    Profile["/profil"] --> ProfilePage["Profile"]
+
+    Unknown["Toute autre route"] --> Redirect["Navigate vers / (replace)"]
+    Redirect --> Entry
+
+    Shell["AppShell"] --> SideNav["SideNav (desktop)"]
+    Shell --> BottomNav["BottomNav (mobile)"]
+    Shell --> FilterModal["FilterSheet (modal partagé)"]
+    Shell --> RouteContent["Outlet"]
+    RouteContent --> Home
+    RouteContent --> ExploreMap
+    RouteContent --> ExploreList
+    RouteContent --> StationDetail
+    RouteContent --> StatsPage
+    RouteContent --> ProfilePage
+
+    SideNav --> Entry
+    SideNav --> Map
+    SideNav --> List
+    SideNav --> Stats
+    SideNav --> Profile
+    BottomNav --> Entry
+    BottomNav --> Map
+    BottomNav --> List
+    BottomNav --> Stats
+    BottomNav --> Profile
+
+    Home -->|"Recherche soumise / Voir tout"| List
+    Home -->|"Carte"| Map
+    Home -->|"Carte de borne"| Detail
+    ExploreList -->|"Carte de borne (mobile)"| Detail
+    ExploreList -->|"Sélection d'une borne (desktop)"| MapSheet["StationSheet sur la carte"]
+    ExploreMap -->|"Marqueur sélectionné"| MapSheet
+    MapSheet -->|"Détails (id)"| Detail
+    MapSheet -->|"Itinéraire"| ExternalMap["Google Maps (nouvel onglet)"]
+    StationDetail -->|"Retour navigateur; sinon /bornes"| Previous["Écran précédent ou liste"]
+    StationDetail -->|"Sur la carte: focusStation(id)"| Map
+    StationDetail -->|"Itinéraire"| ExternalMap
+
+    ExploreMap -->|"Filtres avancés"| FilterModal
+    ExploreList -->|"Filtres avancés"| FilterModal
+    FilterModal -->|"Fermer / Échap / clic fond"| ExploreState["Même route, état de filtres conservé"]
+    FilterModal -->|"Réinitialiser"| ExploreState
+
+    ProfilePage -->|"Basculer le thème"| ThemeState["État du thème dans AppShell"]
+
+    classDef route fill:#e8f1ff,stroke:#3166a8,color:#10243a
+    class Entry,Map,List,Detail,Stats,Profile,Unknown route

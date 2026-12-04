@@ -3,7 +3,7 @@ import Button from './Button.jsx';
 import Chip from './Chip.jsx';
 import Icon from './icons/Icon.jsx';
 import { TYPE_OPTIONS } from './FilterChips.jsx';
-import { useStations } from '../context/StationsContext.jsx';
+import { useStations } from '../features/bornes/index.js';
 import styles from './FilterSheet.module.css';
 
 const POWER_OPTIONS = [
@@ -13,11 +13,18 @@ const POWER_OPTIONS = [
   { value: 100, label: '≥ 100 kW' },
 ];
 
+const ACCESS_OPTIONS = [
+  { value: 'all', label: 'Tous' },
+  { value: 'public', label: 'Accès public' },
+  { value: 'clients', label: 'Réservé aux clients' },
+  { value: 'restricted', label: 'Adhésion / Autorisation' },
+];
+
 /** Bottom sheet modale des filtres avancés (Échap pour fermer, focus piégé dans la fenêtre). */
 export default function FilterSheet() {
   const {
     sheetOpen, closeSheet, type, setType, minPower, setMinPower, operator, setOperator,
-    governorate, setGovernorate, operators, governorates,
+    governorate, setGovernorate, access, setAccess, operators, governorates,
     resetFilters, filteredStations,
   } = useStations();
   const dialogRef = useRef(null);
@@ -92,6 +99,22 @@ export default function FilterSheet() {
               <Chip selected={operator === 'all'} onClick={() => setOperator('all')}>Tous</Chip>
               {operators.map((name) => (
                 <Chip key={name} selected={operator === name} onClick={() => setOperator(name)}>{name}</Chip>
+              ))}
+            </div>
+          </section>
+
+          <section className={styles.group} aria-labelledby="f-access">
+            <h3 id="f-access" className="type-label-m">Accès</h3>
+            <div className={styles.chips} role="group" aria-label="Filtrer par accès">
+              {ACCESS_OPTIONS.map((option) => (
+                <Chip
+                  key={option.value}
+                  selected={access === option.value}
+                  className={styles.accessChip}
+                  onClick={() => setAccess(option.value)}
+                >
+                  {option.label}
+                </Chip>
               ))}
             </div>
           </section>

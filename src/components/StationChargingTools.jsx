@@ -1,27 +1,28 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Button from './Button.jsx';
 import Icon from './icons/Icon.jsx';
-import { calculateChargeEstimate } from '../utils/charging.js';
-import { formatKw } from '../utils/format.js';
+import {
+  calculateChargeEstimate,
+  getChargeEstimateError,
+  shouldShowChargeCurveWarning,
+} from '../features/bornes/domain/charging.js';
+import {
+  formatDuration,
+  formatDurationValue,
+  formatEnergyValue,
+  formatKw,
+  formatTndValue,
+} from '../shared/utils/format.js';
+import { getSavedEstimation, saveEstimation } from '../features/bornes/services/reservationsRepository.js';
 import styles from './StationChargingTools.module.css';
-
-const numberFormatter = new Intl.NumberFormat('fr-TN', { maximumFractionDigits: 1 });
-const currencyFormatter = new Intl.NumberFormat('fr-TN', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
 
 const parseNumber = (value) => (value === '' ? null : Number(value));
 
-function formatDuration(minutes) {
-  const roundedMinutes = Math.ceil(minutes);
-  const hours = Math.floor(roundedMinutes / 60);
-  const remainder = roundedMinutes % 60;
-  return hours ? `${hours} h ${remainder} min` : `${remainder} min`;
-}
-
 export default function StationChargingTools({ station }) {
-  const powerOptions = [...new Set(station.powerKw.filter((power) => Number.isFinite(power) && power > 0))];
+  const powerOptions = useMemo(
+    () => [...new Set(station.powerKw.filter((power) => Number.isFinite(power) && power > 0))],
+    [station.powerKw]
+  );
   const [batteryCapacity, setBatteryCapacity] = useState('60');
   const [currentSoc, setCurrentSoc] = useState('20');
   const [targetSoc, setTargetSoc] = useState('80');
@@ -29,145 +30,190 @@ export default function StationChargingTools({ station }) {
   const [selectedPower, setSelectedPower] = useState(
     powerOptions.length === 1 ? String(powerOptions[0]) : ''
   );
-  const reservationStorageKey = `ev-tunisia:virtual-reservation:${station.id}`;
-  const [reservationStatus, setReservationStatus] = useState('idle');
+  const [saveStatus, setSaveStatus] = useState('idle');
 
   useEffect(() => {
     try {
-      setReservationStatus(window.localStorage.getItem(reservationStorageKey) ? 'reserved' : 'idle');
+      const saved = getSavedEstimation(station.id);
+      if (!saved) {
+        setSaveStatus('idle');
+        return;
+      }
+      const savedPowerIsAvailable = saved.powerKw == null || powerOptions.includes(saved.powerKw);
+      setBatteryCapacity(String(saved.batteryCapacityKWh));
+      setCurrentSoc(String(saved.currentSocPercent));
+      setTargetSoc(String(saved.targetSocPercent));
+      setRate(String(saved.rateTndPerKWh));
+      setSelectedPower(saved.powerKw == null || !savedPowerIsAvailable ? '' : String(saved.powerKw));
+      setSaveStatus(savedPowerIsAvailable ? 'saved' : 'idle');
     } catch (error) {
-      console.warn('Impossible de lire la réservation enregistrée localement.', error);
-      setReservationStatus('error');
+      console.warn('Impossible de lire l’estimation enregistrée localement.', error);
+      setSaveStatus('error');
     }
-  }, [reservationStorageKey]);
+  }, [station.id, powerOptions]);
 
   const capacityValue = parseNumber(batteryCapacity);
   const currentSocValue = parseNumber(currentSoc);
   const targetSocValue = parseNumber(targetSoc);
   const rateValue = parseNumber(rate);
   const selectedPowerValue = parseNumber(selectedPower);
-  const validInputs = Number.isFinite(capacityValue)
-    && capacityValue > 0
-    && Number.isFinite(currentSocValue)
-    && currentSocValue >= 0
-    && currentSocValue <= 100
-    && Number.isFinite(targetSocValue)
-    && targetSocValue > currentSocValue
-    && targetSocValue <= 100
-    && Number.isFinite(rateValue)
-    && rateValue >= 0;
-  const estimate = validInputs
-    ? calculateChargeEstimate({
-      batteryCapacityKWh: capacityValue,
-      currentSocPercent: currentSocValue,
-      targetSocPercent: targetSocValue,
-      powerKw: Number.isFinite(selectedPowerValue) ? selectedPowerValue : null,
-      rateTndPerKWh: rateValue,
-    })
-    : null;
+  const estimateInputs = {
+    batteryCapacityKWh: capacityValue,
+    currentSocPercent: currentSocValue,
+    targetSocPercent: targetSocValue,
+    powerKw: Number.isFinite(selectedPowerValue) ? selectedPowerValue : null,
+    rateTndPerKWh: rateValue,
+  };
+  const validationError = getChargeEstimateError(estimateInputs);
+  const showCurveWarning = shouldShowChargeCurveWarning(estimateInputs);
+  const estimate = validationError ? null : calculateChargeEstimate(estimateInputs);
 
-  const saveVirtualReservation = () => {
+  const saveCurrentEstimation = () => {
     try {
-      window.localStorage.setItem(reservationStorageKey, new Date().toISOString());
-      setReservationStatus('reserved');
+      saveEstimation(station.id, {
+        batteryCapacityKWh: capacityValue,
+        currentSocPercent: currentSocValue,
+        targetSocPercent: targetSocValue,
+        rateTndPerKWh: rateValue,
+        powerKw: Number.isFinite(selectedPowerValue) ? selectedPowerValue : null,
+        estimate,
+      });
+      setSaveStatus('saved');
     } catch (error) {
-      console.warn('Impossible d’enregistrer la réservation localement.', error);
-      setReservationStatus('error');
+      console.warn('Impossible d’enregistrer l’estimation localement.', error);
+      setSaveStatus('error');
     }
+  };
+
+  const updateField = (setter) => (event) => {
+    setter(event.target.value);
+    setSaveStatus('idle');
   };
 
   return (
     <section className={styles.section} aria-labelledby="charge-tools-title">
-      <div>
+      <header className={styles.heading}>
         <h2 id="charge-tools-title" className="type-h-m">Calculer votre recharge</h2>
-        <p className={`${styles.helper} type-body-s text-muted`}>
-          Valeurs d’exemple modifiables selon votre véhicule. Les puissances publiées restent séparées : choisissez celle du connecteur utilisé.
-        </p>
-      </div>
+        <p className={`${styles.helper} type-body-s text-muted`}>Indiquez la capacité de votre batterie et vos niveaux de charge.</p>
+      </header>
 
       <div className={styles.fields}>
-        <label className={`${styles.field} type-label-s`}>
-          Capacité de la batterie (kWh)
+        <div className={styles.field}>
+          <label className={`${styles.fieldLabel} type-label-s`} htmlFor="battery-capacity">Capacité (kWh)</label>
+          <span className={styles.inputWithSuffix}>
+            <input
+              id="battery-capacity"
+              type="number"
+              min="1"
+              max="200"
+              step="0.1"
+              value={batteryCapacity}
+              className="type-body-m"
+              onChange={updateField(setBatteryCapacity)}
+            />
+            <span className={styles.suffix} aria-hidden="true">kWh</span>
+          </span>
+        </div>
+        <div className={styles.field}>
+          <label className={`${styles.fieldLabel} type-label-s`} htmlFor="current-charge">Charge actuelle (%)</label>
           <input
-            type="number"
-            min="1"
-            step="0.1"
-            value={batteryCapacity}
-            onChange={(event) => setBatteryCapacity(event.target.value)}
-          />
-        </label>
-        <label className={`${styles.field} type-label-s`}>
-          Charge actuelle (%)
-          <input
+            id="current-charge"
             type="number"
             min="0"
             max="100"
             step="1"
             value={currentSoc}
-            onChange={(event) => setCurrentSoc(event.target.value)}
+            className="type-body-m"
+            onChange={updateField(setCurrentSoc)}
           />
-        </label>
-        <label className={`${styles.field} type-label-s`}>
-          Charge cible (%)
+        </div>
+        <div className={styles.field}>
+          <label className={`${styles.fieldLabel} type-label-s`} htmlFor="target-charge">Charge cible (%)</label>
           <input
+            id="target-charge"
             type="number"
             min="1"
             max="100"
             step="1"
             value={targetSoc}
-            onChange={(event) => setTargetSoc(event.target.value)}
+            className="type-body-m"
+            onChange={updateField(setTargetSoc)}
           />
-        </label>
-        <label className={`${styles.field} type-label-s`}>
-          Tarif indicatif (TND/kWh)
+        </div>
+        <div className={styles.field}>
+          <label className={`${styles.fieldLabel} type-label-s`} htmlFor="charge-rate">Tarif (TND/kWh)</label>
           <input
+            id="charge-rate"
             type="number"
             min="0"
             step="0.01"
             value={rate}
-            onChange={(event) => setRate(event.target.value)}
+            className="type-body-m"
+            onChange={updateField(setRate)}
           />
-        </label>
-        <label className={`${styles.field} ${styles.wide} type-label-s`}>
-          Puissance utilisée pour l’estimation
-          <select
-            value={selectedPower}
-            onChange={(event) => setSelectedPower(event.target.value)}
-            disabled={!powerOptions.length}
-          >
-            {powerOptions.length ? (
-              <>
-                {powerOptions.length > 1 && <option value="">Choisir une puissance</option>}
-                {powerOptions.map((power) => (
-                  <option key={power} value={power}>{formatKw(power)}</option>
-                ))}
-              </>
-            ) : (
-              <option value="">Puissance non communiquée</option>
-            )}
-          </select>
-        </label>
+        </div>
       </div>
 
-      <p className={`${styles.notice} type-body-s text-muted`}>
-        <Icon name="info" size={18} />
-        <span>
-          Le tarif de 0,60 TND/kWh est une hypothèse modifiable, pas un prix confirmé par l’opérateur. La durée est théorique et ne tient pas compte des pertes, de la courbe de charge, de la limite du véhicule ni du partage de puissance.
-        </span>
-      </p>
+      {powerOptions.length > 1 ? (
+        <label className={styles.powerField}>
+          <span className="type-label-s">Puissance utilisée</span>
+          <select className="type-body-m" value={selectedPower} onChange={updateField(setSelectedPower)}>
+            <option value="">Choisir une puissance</option>
+            {powerOptions.map((power) => (
+              <option key={power} value={power}>{formatKw(power)}</option>
+            ))}
+          </select>
+        </label>
+      ) : (
+        <p className={`${styles.powerSummary} type-body-s text-muted`}>
+          Puissance utilisée : <strong className="type-label-m">{powerOptions.length ? formatKw(powerOptions[0]) : 'Non communiquée'}</strong>
+        </p>
+      )}
+
+      {showCurveWarning && (
+        <p className={`${styles.curveWarning} type-body-s`} role="status" aria-live="polite">
+          <Icon name="warning" size={20} />
+          <span>Au-delà de 80%, la puissance de charge ralentit fortement sur la plupart des véhicules. La durée réelle sera plus longue.</span>
+        </p>
+      )}
 
       {estimate ? (
         <dl className={styles.results} aria-label="Résultats estimatifs de recharge">
-          <div><dt>Énergie demandée</dt><dd>{numberFormatter.format(estimate.energyKWh)} kWh</dd></div>
-          <div><dt>Coût indicatif</dt><dd>{currencyFormatter.format(estimate.costTnd)} TND</dd></div>
-          <div>
-            <dt>Durée théorique</dt>
-            <dd>{estimate.timeMinutes == null ? 'Non estimable sans puissance' : `≈ ${formatDuration(estimate.timeMinutes)}`}</dd>
+          <div className={styles.result}>
+            <dt className="type-body-s text-muted">Énergie</dt>
+            <dd aria-label={`${formatEnergyValue(estimate.energyKWh)} kilowattheures`}>
+              <span className={styles.resultAmount}>
+                <strong className={`${styles.resultValue} type-label-m`}>{formatEnergyValue(estimate.energyKWh)}</strong>
+                <span className={styles.resultUnit} aria-hidden="true">kWh</span>
+              </span>
+            </dd>
+          </div>
+          <div className={styles.result}>
+            <dt className="type-body-s text-muted">Coût estimé</dt>
+            <dd aria-label={`${formatTndValue(estimate.costTnd)} dinars tunisiens`}>
+              <span className={styles.resultAmount}>
+                <strong className={`${styles.resultValue} type-label-m`}>{formatTndValue(estimate.costTnd)}</strong>
+                <span className={styles.resultUnit} aria-hidden="true">TND</span>
+              </span>
+            </dd>
+          </div>
+          <div className={styles.result}>
+            <dt className="type-body-s">Durée théorique</dt>
+            <dd aria-label={estimate.timeMinutes == null ? 'Puissance non disponible' : `Environ ${formatDuration(estimate.timeMinutes)}`}>
+              {estimate.timeMinutes == null ? (
+                <span className={`${styles.resultUnavailable} type-body-s`}>Non estimable</span>
+              ) : (
+                <span className={styles.resultAmount}>
+                  <strong className={`${styles.resultValue} type-label-m`}>{formatDurationValue(estimate.timeMinutes)}</strong>
+                  <span className={styles.resultUnit} aria-hidden="true">min</span>
+                </span>
+              )}
+            </dd>
           </div>
         </dl>
       ) : (
         <p className={`${styles.validation} type-body-s`} role="status">
-          Saisissez une capacité positive, une charge cible supérieure à la charge actuelle (entre 0 et 100 %) et un tarif positif ou nul.
+          {validationError}
         </p>
       )}
 
@@ -175,22 +221,30 @@ export default function StationChargingTools({ station }) {
         <Button
           variant="secondary"
           block
-          disabled={reservationStatus === 'reserved'}
-          onClick={saveVirtualReservation}
-          aria-label={reservationStatus === 'reserved'
-            ? 'Réservation enregistrée dans ce navigateur, non transmise à l’opérateur'
-            : reservationStatus === 'error'
-              ? 'Réessayer l’enregistrement de la réservation'
-              : 'Enregistrer la réservation'}
-          title="Enregistrée localement uniquement; elle n’est pas transmise à l’opérateur."
+          disabled={!estimate}
+          onClick={saveCurrentEstimation}
+          aria-label="Sauvegarder ce calcul"
         >
-          {reservationStatus === 'reserved'
-            ? 'Réservation enregistrée'
-            : reservationStatus === 'error'
-              ? 'Réessayer la réservation'
-              : 'Réservation'}
+          Sauvegarder ce calcul
         </Button>
+        {saveStatus === 'saved' && (
+          <p className={`${styles.savedMessage} type-body-s`} role="note" aria-live="polite">
+            Estimation enregistrée sur cet appareil uniquement. Aucune réservation n'est transmise à l'opérateur.
+          </p>
+        )}
+        {saveStatus === 'error' && (
+          <p className={`${styles.validation} type-body-s`} role="status">
+            Le stockage local est indisponible sur cet appareil. Vérifiez les paramètres du navigateur puis réessayez.
+          </p>
+        )}
       </div>
+
+      <p className={`${styles.disclaimer} type-body-s text-subtle`}>
+        <Icon name="info" size={20} />
+        <span>
+          Estimation basée sur une courbe de charge linéaire simplifiée. Le tarif est indicatif; la durée réelle dépend aussi des pertes, de la courbe du véhicule, de sa limite de puissance et du partage de la borne.
+        </span>
+      </p>
     </section>
   );
 }

@@ -1,0 +1,64 @@
+sequenceDiagram
+    actor Utilisateur
+    participant UI as UI / composants
+    participant Router as React Router (HashRouter)
+    participant Store as Store / Service (StationsProvider, filterStations, calculateChargeEstimate, distanceKm)
+    participant Source as JSON, GeoJSON, navigateur et OpenStreetMap
+
+    Note over Router,Source: Initialisation: les fichiers de données sont importés statiquement, sans API métier.
+    Store->>Source: Lire les imports JSON et GeoJSON de stationsRepository.js
+    Source-->>Store: Inventaire brut + texte GeoJSON
+    Store->>Store: Parser les identifiants puis normalizeStations()
+    Store->>Store: StationsProvider initialise son reducer
+    Router->>UI: HashRouter résout #/ vers Home dans AppShell
+    UI->>Store: useStations() pour les données et le query partagé
+    Store-->>UI: stations, stationsWithDistance, query et callbacks
+    UI-->>Utilisateur: Accueil, KPI et fiches proches
+
+    Utilisateur->>UI: Saisit une recherche et soumet
+    UI->>Store: setQuery(value)
+    Store->>Store: reducer met à jour query; filterStations()
+    Store-->>UI: filteredStations
+    UI->>Router: navigate('/bornes')
+    Router-->>UI: Route /bornes: Explore(mode=list)
+    UI-->>Utilisateur: Liste filtrée et FilterChips
+
+    Utilisateur->>UI: Ouvre Filtres avancés et choisit type / puissance / opérateur / gouvernorat
+    UI->>Store: setType / setMinPower / setOperator / setGovernorate
+    Store->>Store: reducer puis filterStations()
+    Store-->>UI: filteredStations et activeFilterCount
+    UI-->>Utilisateur: Liste mise à jour dans la même route
+
+    Utilisateur->>UI: Ouvre une StationCard
+    UI->>Router: Link('/bornes/:id')
+    Router-->>UI: StationDetail avec useParams().id
+    UI->>Store: useStations(); recherche id dans stationsWithDistance
+    Store-->>UI: Station correspondante
+    UI-->>Utilisateur: Détail, source, accès et outils de recharge
+
+    Utilisateur->>UI: Modifie capacité, état de charge, cible, tarif ou puissance
+    UI->>UI: Valide localement les champs
+    UI->>Store: calculateChargeEstimate(input)
+    Store-->>UI: energyKWh, costTnd, timeMinutes
+    UI-->>Utilisateur: Affiche énergie, coût et durée estimés
+    Utilisateur->>UI: Enregistre la réservation virtuelle
+    UI->>Source: localStorage.setItem par identifiant de station
+    Source-->>UI: Résultat local; aucune demande à l'opérateur
+
+    Utilisateur->>UI: Clique « Sur la carte »
+    UI->>Store: focusStation(id), réinitialise filtres et définit selectedId
+    UI->>Router: navigate('/carte')
+    Router-->>UI: Explore(mode=map)
+    UI->>Store: Lit filteredStations et selectedStation
+    Store-->>UI: Station sélectionnée visible après remise à zéro des filtres
+    UI->>Source: Charge les tuiles OpenStreetMap (si en ligne)
+    UI-->>Utilisateur: Marqueur et StationSheet
+
+    opt Géolocalisation utilisateur sur la carte
+        Utilisateur->>UI: Clique « Ma position »
+        UI->>Source: navigator.geolocation.getCurrentPosition()
+        Source-->>UI: Coordonnées ou erreur/refus
+        UI->>Store: setUserLocation({lat, lng})
+        Store->>Store: distanceKm pour les stations mapReady; tri par distance
+        UI-->>Utilisateur: Position, distances et liste triée
+    end

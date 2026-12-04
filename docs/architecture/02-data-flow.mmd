@@ -1,0 +1,50 @@
+flowchart TD
+    Inventory["tunisia_ev_charging_inventory_updated.json"] --> Repository["stationsRepository.js"]
+    GeoJSON["tunisia_ev_charging_map_ready.geojson?raw"] --> ParseGeo["JSON.parse; collect properties.station_id"]
+    ParseGeo --> Normalize
+    Repository --> Normalize["normalizeStations(inventory.stations, mapReadyIds)"]
+    Normalize --> Stations["normalized stations array"]
+    Stations --> Provider["StationsProvider: useReducer + local React state"]
+    Provider --> Context["StationsContext value / useStations()"]
+
+    Context --> Filters["filters: query, type, minPower, operator, governorate"]
+    Filters --> FilterStations["filterStations: normalized search, then four filters"]
+    Stations --> FilterStations
+    FilterStations --> Filtered["filteredStations"]
+    Context --> UserLocation["userLocation (browser geolocation, in memory)"]
+    UserLocation --> Distances["stationsWithDistance: distanceKm for mapReady stations"]
+    Stations --> Distances
+    Distances --> FilterStations
+    UserLocation --> Sort["Sort by distance when a location exists"]
+    Filtered --> Sort
+    Sort --> ExploreUI["Explore: StationCard list / StationMap markers"]
+    Filtered --> Selected["selectedStation: find by selectedId within filteredStations"]
+    Context --> Selected
+    Selected --> Sheet["StationSheet"]
+    ExploreUI -->|"link /bornes/:id"| Detail["StationDetail: find id in stationsWithDistance"]
+    Stations --> Detail
+
+    Stations --> HomeStats["Home: countByType + filterStations (minPower 50)"]
+    HomeStats --> HomeUI["Home KPI + nearby StationCard"]
+    Stations --> AllStats["Stats: totals, access, types, operators, governorates, power"]
+    AllStats --> StatsUI["Stats page visualizations"]
+    Detail --> ChargingTools["StationChargingTools"]
+    ChargingTools --> Validate["Validation locale des entrées"]
+    Validate --> Estimate["calculateChargeEstimate"]
+    Estimate --> ResultUI["Énergie, coût et durée théoriques"]
+    ChargingTools --> Reservation["localStorage: ev-tunisia:virtual-reservation:<station.id>"]
+
+    SearchUI["SearchBar / FilterChips / FilterSheet"] -->|"callbacks setQuery, setType, etc."| Provider
+    FilterSheet -->|"resetFilters"| Provider
+    StationMap -->|"onSelect(id)"| Provider
+    Detail -->|"focusStation(id): réinitialise les filtres"| Provider
+
+    Theme["AppShell theme state"] --> ThemeStorage["localStorage: ev-tunisia-theme"]
+    ThemeStorage --> Theme
+    Profile["Profile + ThemeToggle"] --> Theme
+    Theme --> Profile
+    Theme --> ThemeDOM["document.documentElement.dataset.theme"]
+
+    GeoAPI["navigator.geolocation"] --> UserLocation
+    Online["navigator.onLine + online/offline events"] --> Explore["useOnline; active ou remplace la zone carte par état hors ligne"]
+    OSM["Tuiles externes OpenStreetMap"] --> StationMap

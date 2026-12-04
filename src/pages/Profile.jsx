@@ -1,14 +1,15 @@
 import { useOutletContext } from 'react-router-dom';
 import Icon from '../components/icons/Icon.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
-import { useStations } from '../context/StationsContext.jsx';
-import { locatedCount, totalStations } from '../utils/stats.js';
+import { useStations } from '../features/bornes/index.js';
+import { getPossibleDuplicateDisclosure, locatedCount, totalStations } from '../features/statistiques/index.js';
 import styles from './Profile.module.css';
 
 /** Profil et informations sur le projet. */
 export default function Profile() {
   const { theme, onToggleTheme } = useOutletContext();
   const { stations } = useStations();
+  const duplicateDisclosure = getPossibleDuplicateDisclosure(stations);
 
   return (
     <div className={styles.page}>
@@ -30,10 +31,10 @@ export default function Profile() {
       <section className={styles.card}>
         <h2 className="type-h-m">À propos de l’application</h2>
         <p className="type-body-m text-muted">
-          EV Tunisia aide à consulter les bornes de recharge recensées en Tunisie et à repérer celles dont la position est disponible. L’inventaire contient {totalStations(stations)} fiches, dont {locatedCount(stations)} affichables sur la carte.
+          EV Tunisia aide à consulter les bornes de recharge recensées en Tunisie et à repérer celles dont la position est disponible. L’inventaire non exhaustif contient {totalStations(stations)} bornes, dont {locatedCount(stations)} affichables sur la carte. {duplicateDisclosure.text}
         </p>
         <p className="type-body-m text-muted">
-          Les informations proviennent des sources indiquées sur chaque fiche. La disponibilité en temps réel, les horaires et les tarifs ne sont pas renseignés dans cet inventaire; vérifiez ces détails auprès de l’opérateur avant votre déplacement.
+          Les informations proviennent des sources indiquées sur chaque borne. La disponibilité en temps réel, les horaires et les tarifs ne sont pas renseignés dans cet inventaire; vérifiez ces détails auprès de l’opérateur avant votre déplacement.
         </p>
         <p className="type-body-m text-muted"><strong>Développeur :</strong> Aymen Ben Saad</p>
       </section>

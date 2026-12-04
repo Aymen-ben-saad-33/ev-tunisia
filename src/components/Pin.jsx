@@ -1,14 +1,13 @@
 import Icon from './icons/Icon.jsx';
 import styles from './Pin.module.css';
 
-/** Marqueur différencié par type de borne; la sélection est plus grande. */
-export const PIN_SIZES = { ac: 36, fast: 36, unknown: 36, selected: 52 };
+/** Le marqueur visuel garde sa taille; Leaflet fournit une cible tactile de 44px. */
+export const PIN_TARGET_SIZE = 44;
 
-export default function Pin({ type = 'unknown' }) {
-  const size = PIN_SIZES[type];
+export default function Pin({ type = 'restricted' }) {
   return (
-    <span className={`${styles.pin} ${styles[type]}`} style={{ width: size, height: size }}>
-      <Icon name="bolt" size={Math.round(size * 0.5)} />
+    <span className={`${styles.pin} ${styles[type]}`}>
+      <Icon name="bolt" size={18} />
     </span>
   );
 }

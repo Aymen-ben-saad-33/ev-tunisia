@@ -1,7 +1,8 @@
+import { memo } from 'react';
 import Icon from './icons/Icon.jsx';
 import styles from './KpiCard.module.css';
 
-export default function KpiCard({ icon, value, label }) {
+function KpiCard({ icon, value, label }) {
   return (
     <div className={styles.card}>
       <div className={styles.valueRow}>
@@ -12,3 +13,5 @@ export default function KpiCard({ icon, value, label }) {
     </div>
   );
 }
+
+export default memo(KpiCard);

@@ -1,0 +1,199 @@
+classDiagram
+    class Station {
+        +string id
+        +string name
+        +string operator
+        +string locality
+        +string governorate
+        +number|null lat
+        +number|null lng
+        +boolean hasLocation
+        +boolean mapReady
+        +string chargerType
+        +number[] powerKw
+        +number|null maxPowerKw
+        +string[] connectors
+        +number|null chargingPoints
+        +string confidence
+        +string notes
+        +string[] conflictsOrCaveats
+        +string access
+        +string coordinatesSource
+        +string possibleDuplicateOf
+        +StationSource source
+        +string lastChecked
+        +string directionsUrl
+        +string mapsUrl
+    }
+
+    class source {
+        +string name
+        +string url
+    }
+
+    class initialState {
+        +string query
+        +string type
+        +number minPower
+        +string operator
+        +string governorate
+        +string|null selectedId
+    }
+
+    class userLocation {
+        +number lat
+        +number lng
+    }
+
+    class estimate {
+        +number energyKWh
+        +number costTnd
+        +number|null timeMinutes
+    }
+
+    class stations {
+        +Station[] default
+    }
+
+    class StationsProvider {
+        +setQuery(value)
+        +setType(value)
+        +setMinPower(value)
+        +setOperator(value)
+        +setGovernorate(value)
+        +resetFilters()
+        +select(id)
+        +focusStation(id)
+        +openSheet()
+        +closeSheet()
+        +setUserLocation(location)
+    }
+
+    class useStations {
+        +useStations()
+    }
+
+    class normalizeStations {
+        +normalizeStations(rawStations, mapReadyIds)
+    }
+
+    class reducer {
+        +reducer(state, action)
+    }
+
+    class filterStations {
+        +filterStations(stations, filters)
+        +getOperators(stations)
+        +getGovernorates(stations)
+        +countActiveFilters(filters)
+    }
+
+    class stats {
+        +totalStations(stations)
+        +locatedCount(stations)
+        +countByGovernorate(stations)
+        +countByType(stations)
+        +countByOperator(stations)
+        +highPowerCount(stations, threshold)
+        +lowPowerCount(stations, threshold)
+    }
+
+    class distanceKm {
+        +distanceKm(a, b)
+    }
+
+    class directionsUrl {
+        +directionsUrl(station)
+    }
+
+    class calculateChargeEstimate {
+        +calculateChargeEstimate(input)
+    }
+
+    class Explore {
+        +Explore(mode)
+        +locate()
+    }
+
+    class Home {
+        +Home()
+    }
+
+    class Stats {
+        +Stats()
+    }
+
+    class Profile {
+        +Profile()
+    }
+
+    class StationMap {
+        +StationMap(stations, selectedId, onSelect, userLocation, onMap, offsetY)
+    }
+
+    class StationSheet {
+        +StationSheet(station, onClose)
+    }
+
+    class StationDetail {
+        +StationDetail()
+        +goBack()
+        +showOnMap()
+    }
+
+    class StationChargingTools {
+        +StationChargingTools(station)
+        +saveVirtualReservation()
+    }
+
+    class AppShell {
+        +AppShell()
+        +getInitialTheme()
+        +toggleTheme()
+    }
+
+    class ThemeToggle {
+        +ThemeToggle(theme, onToggle, className)
+    }
+
+    class useMediaQuery {
+        +useMediaQuery(query)
+    }
+
+    class useOnline {
+        +useOnline()
+    }
+
+    Station "1" *-- "1" source : source
+    stations "1" o-- "31" Station : current normalized inventory
+    normalizeStations ..> Station : returns array of
+    stations ..> normalizeStations : builds normalized records
+    StationsProvider ..> stations : imports default array
+    StationsProvider ..> reducer : processes actions
+    StationsProvider ..> initialState : reducer state
+    StationsProvider "1" --> "0..31" Station : filteredStations
+    StationsProvider "1" --> "0..1" Station : selectedStation
+    StationsProvider "1" --> "0..1" userLocation : userLocation
+    useStations ..> StationsProvider : reads StationsContext
+    StationsProvider ..> filterStations : derives filteredStations
+    StationsProvider ..> distanceKm : adds distances
+    Explore ..> useStations : reads and updates shared state
+    Explore ..> StationMap : renders map
+    Explore ..> StationSheet : renders selected station
+    Explore ..> useMediaQuery : chooses responsive layout
+    Explore ..> useOnline : checks browser connectivity
+    Home ..> useStations : reads inventory and query
+    Home ..> filterStations : computes high-power KPI
+    Home ..> stats : computes type KPI
+    Stats ..> useStations : reads full inventory
+    Stats ..> stats : computes inventory summaries
+    Profile ..> useStations : reads inventory
+    Profile ..> stats : computes inventory counts
+    Profile ..> AppShell : reads Outlet context
+    Profile ..> ThemeToggle : renders theme control
+    StationMap "1" --> "0..31" Station : mapReady markers
+    StationDetail "1" --> "0..1" Station : route id lookup
+    StationDetail ..> StationChargingTools : renders calculation form
+    StationDetail ..> StationsProvider : focusStation(id)
+    StationChargingTools ..> calculateChargeEstimate : calculates estimate
+    calculateChargeEstimate ..> estimate : returns

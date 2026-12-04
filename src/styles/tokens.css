@@ -6,6 +6,7 @@
   --ev-green-deep: #0D7A3E;
   --ev-green-dark: #084C26;
   --ev-green-tint: #E9FBF0;
+  --ev-on-accent: var(--ev-ink-900);
 
   /* Neutrals */
   --ev-ink-950: #141414;
@@ -17,6 +18,7 @@
   --ev-ink-400: #949494;
   --ev-ink-300: #C4C4C4;
   --ev-ink-200: #E2E5E3;
+  --ev-ink-100: #F1F3F2;
   --ev-ink-50: #F9FAFA;
   --ev-white: #FFFFFF;
 
@@ -58,5 +60,6 @@
   --ev-text-primary: var(--ev-white);
   --ev-text-secondary: var(--ev-ink-300);
   --ev-text-accent: var(--ev-green);
+  --ev-ink-100: var(--ev-ink-700);
   --ev-green-tint: #132B1E;
 }
