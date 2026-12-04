@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { CircleMarker, MapContainer, Marker, TileLayer, ZoomControl, useMap } from 'react-leaflet';
+import { CircleMarker, MapContainer, Marker, Polyline, TileLayer, ZoomControl, useMap, useMapEvents } from 'react-leaflet';
 import Pin, { PIN_TARGET_SIZE } from './Pin.jsx';
 
 const TUNISIA_CENTER = [34.0, 9.5];
@@ -25,15 +25,52 @@ const ICONS = {
 };
 
 /** Centre la carte sur la borne sélectionnée (décalée vers le haut pour laisser la place à la bottom sheet). */
-function FlyToSelected({ station, offsetY }) {
+function FlyToSelected({ station, offsetY, disabled }) {
   const map = useMap();
   useEffect(() => {
-    if (!station) return;
+    if (!station || disabled) return;
     const zoom = Math.max(map.getZoom(), 10);
     const target = map.unproject(map.project([station.lat, station.lng], zoom).add([0, offsetY]), zoom);
     map.flyTo(target, zoom, { duration: 0.8 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [station?.id]);
+  }, [station?.id, disabled]);
+  return null;
+}
+
+/** Ajuste le cadrage de la carte pour afficher l’ensemble de l’itinéraire. */
+function FitRouteBounds({ route }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!route?.coordinates?.length) return;
+    const bounds = L.latLngBounds(route.coordinates);
+    if (!bounds.isValid()) return;
+    map.fitBounds(bounds, {
+      paddingTopLeft: [48, 128],
+      paddingBottomRight: [48, 220],
+      maxZoom: 14,
+      animate: true,
+    });
+  }, [map, route]);
+  return null;
+}
+
+/** Permet à l’utilisateur de cliquer sur la carte pour définir un point de départ. */
+function OriginPicker({ enabled, onPick }) {
+  const map = useMap();
+  useEffect(() => {
+    const container = map.getContainer();
+    if (!container) return undefined;
+    container.style.cursor = enabled ? 'crosshair' : '';
+    return () => { container.style.cursor = ''; };
+  }, [map, enabled]);
+
+  useMapEvents({
+    click(event) {
+      if (enabled && onPick) {
+        onPick({ lat: event.latlng.lat, lng: event.latlng.lng });
+      }
+    },
+  });
   return null;
 }
 
@@ -71,8 +108,20 @@ function SelectableMarker({ station, icon, selected, onSelect }) {
 }
 
 /** Carte Leaflet : un marqueur par borne, générés avec .map(). */
-export default function StationMap({ stations, selectedId, onSelect, userLocation, onMap, offsetY = 0 }) {
+export default function StationMap({
+  stations,
+  selectedId,
+  onSelect,
+  userLocation,
+  onMap,
+  offsetY = 0,
+  route = null,
+  routeOrigin = null,
+  pickingOrigin = false,
+  onPickOrigin = null,
+}) {
   const selected = stations.find((s) => s.id === selectedId) ?? null;
+  const activeOrigin = routeOrigin ?? userLocation;
   return (
     <MapContainer
       ref={onMap}
@@ -89,6 +138,31 @@ export default function StationMap({ stations, selectedId, onSelect, userLocatio
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       <ZoomControl position="topright" />
+      {route?.coordinates?.length >= 2 && (
+        <>
+          <Polyline
+            positions={route.coordinates}
+            pathOptions={{
+              color: '#084C26',
+              weight: 9,
+              opacity: 0.35,
+              lineCap: 'round',
+              lineJoin: 'round',
+            }}
+          />
+          <Polyline
+            positions={route.coordinates}
+            pathOptions={{
+              color: '#40E182',
+              weight: 5,
+              opacity: 0.95,
+              dashArray: route.fallback ? '8 8' : undefined,
+              lineCap: 'round',
+              lineJoin: 'round',
+            }}
+          />
+        </>
+      )}
       {stations.filter((station) => station.mapReady).map((station) => {
         const type = station.id === selectedId
           ? 'selected'
@@ -97,10 +171,12 @@ export default function StationMap({ stations, selectedId, onSelect, userLocatio
             : 'restricted';
         return <SelectableMarker key={station.id} station={station} icon={ICONS[type]} selected={type === 'selected'} onSelect={onSelect} />;
       })}
-      {userLocation && (
-        <CircleMarker center={[userLocation.lat, userLocation.lng]} radius={8} pathOptions={{ className: 'user-location' }} />
+      {activeOrigin && (
+        <CircleMarker center={[activeOrigin.lat, activeOrigin.lng]} radius={8} pathOptions={{ className: 'user-location' }} />
       )}
-      <FlyToSelected station={selected} offsetY={offsetY} />
+      <FlyToSelected station={selected} offsetY={offsetY} disabled={Boolean(route)} />
+      <FitRouteBounds route={route} />
+      <OriginPicker enabled={pickingOrigin} onPick={onPickOrigin} />
     </MapContainer>
   );
 }

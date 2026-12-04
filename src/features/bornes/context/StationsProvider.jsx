@@ -34,6 +34,7 @@ export function StationsProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, initialState);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [userLocation, setUserLocation] = useState(null);
+  const [routeStationId, setRouteStationId] = useState(null);
   const { query, type, minPower, operator, governorate, access, selectedId } = state;
 
   const filters = useMemo(
@@ -61,6 +62,11 @@ export function StationsProvider({ children }) {
     [filteredStations, selectedId]
   );
 
+  const routeStation = useMemo(
+    () => stationsWithDistance.find((station) => station.id === routeStationId && station.mapReady) ?? null,
+    [stationsWithDistance, routeStationId]
+  );
+
   const setQuery = useCallback((value) => dispatch({ type: 'query', value }), []);
   const setType = useCallback((value) => dispatch({ type: 'type', value }), []);
   const setMinPower = useCallback((value) => dispatch({ type: 'minPower', value }), []);
@@ -69,21 +75,26 @@ export function StationsProvider({ children }) {
   const setAccess = useCallback((value) => dispatch({ type: 'access', value }), []);
   const resetFilters = useCallback(() => dispatch({ type: 'reset' }), []);
   const select = useCallback((id) => dispatch({ type: 'select', id }), []);
-  const focusStation = useCallback((id) => dispatch({ type: 'focus', id }), []);
+  const startRoute = useCallback((id) => {
+    dispatch({ type: 'focus', id });
+    setRouteStationId(id);
+  }, []);
+  const clearRoute = useCallback(() => setRouteStationId(null), []);
   const openSheet = useCallback(() => setSheetOpen(true), []);
   const closeSheet = useCallback(() => setSheetOpen(false), []);
 
   const value = useMemo(
     () => ({
       stations, operators, governorates, stationsWithDistance, ...filters,
-      filteredStations, selectedId, selectedStation,
+      filteredStations, selectedId, selectedStation, routeStation,
       activeFilterCount: countActiveFilters(filters),
-      setQuery, setType, setMinPower, setOperator, setGovernorate, setAccess, resetFilters, select, focusStation,
+      setQuery, setType, setMinPower, setOperator, setGovernorate, setAccess, resetFilters, select,
+      startRoute, clearRoute,
       sheetOpen, openSheet, closeSheet, userLocation, setUserLocation,
     }),
-    [operators, governorates, stationsWithDistance, filters, filteredStations, selectedId, selectedStation,
-      setQuery, setType, setMinPower, setOperator, setGovernorate, setAccess, resetFilters, select, focusStation,
-      sheetOpen, openSheet, closeSheet, userLocation]
+    [operators, governorates, stationsWithDistance, filters, filteredStations, selectedId, selectedStation, routeStation,
+      setQuery, setType, setMinPower, setOperator, setGovernorate, setAccess, resetFilters, select,
+      startRoute, clearRoute, sheetOpen, openSheet, closeSheet, userLocation]
   );
 
   return <StationsContext.Provider value={value}>{children}</StationsContext.Provider>;

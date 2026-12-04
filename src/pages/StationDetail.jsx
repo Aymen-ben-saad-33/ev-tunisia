@@ -7,14 +7,14 @@ import Icon from '../components/icons/Icon.jsx';
 import StationChargingTools from '../components/StationChargingTools.jsx';
 import TypeBadge from '../components/TypeBadge.jsx';
 import { useStations } from '../features/bornes/index.js';
-import { formatConnectors, formatDate, formatDistance, formatPower } from '../shared/utils/format.js';
+import { formatConnectors, formatDistance, formatPower } from '../shared/utils/format.js';
 import styles from './StationDetail.module.css';
 
 export default function StationDetail({ modal = false }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { stationsWithDistance, focusStation } = useStations();
+  const { stationsWithDistance, startRoute } = useStations();
   const dialogRef = useRef(null);
   const closeButtonRef = useRef(null);
   const station = stationsWithDistance.find((item) => item.id === id);
@@ -133,10 +133,8 @@ export default function StationDetail({ modal = false }) {
     { icon: 'power', label: 'Connecteurs', value: formatConnectors(station.connectors) },
     { icon: 'speed', label: 'Puissance', value: formatPower(station.powerKw) },
   ];
-  const sourceNotes = [station.notes, ...station.conflictsOrCaveats].filter(Boolean);
-  const hasConflict = /conflict|discrep|diverg|écart|ecart|\bvs\b/i.test(sourceNotes.join(' '));
   const hasPossibleDuplicate = Boolean(station.possibleDuplicateOf);
-  const showOnMap = () => { focusStation(station.id); navigate('/carte'); };
+  const showDirections = () => { startRoute(station.id); navigate('/carte'); };
 
   const details = (
     <article
@@ -168,13 +166,6 @@ export default function StationDetail({ modal = false }) {
             </p>
           )}
 
-          {hasConflict && (
-            <aside className={`${styles.warning} type-body-s`} role="note">
-              <Icon name="warning" size={20} />
-              <span>Réserve ou divergence signalée par la source : vérifiez les notes ci-dessous.</span>
-            </aside>
-          )}
-
           {hasPossibleDuplicate && (
             <aside className={`${styles.warning} type-body-s`} role="note">
               <Icon name="warning" size={20} />
@@ -195,54 +186,20 @@ export default function StationDetail({ modal = false }) {
           </ul>
         </section>
 
-        <aside className={styles.sideColumn} aria-label="Estimation et notes">
+        <aside className={styles.sideColumn} aria-label="Estimation de recharge">
           <StationChargingTools key={station.id} station={station} />
-          <section className={styles.notes} aria-labelledby="source-notes-title">
-            <h2 id="source-notes-title" className="type-body-s text-subtle">Notes de la source</h2>
-            {sourceNotes.length > 0 ? (
-              <ul className={styles.notesList}>
-                {sourceNotes.map((note) => <li key={note} className="type-body-s text-subtle">{note}</li>)}
-              </ul>
-            ) : (
-              <p className="type-body-s text-subtle">Aucune réserve n'est signalée par la source.</p>
-            )}
-          </section>
         </aside>
 
-        <section className={styles.trust} aria-label="Sources et vérification">
-          <dl className={styles.sourceInfo}>
-            {station.coordinatesSource && (
-              <div>
-                <dt className="type-body-s text-subtle">Source des coordonnées</dt>
-                <dd className="type-body-s text-subtle">{station.coordinatesSource}</dd>
-              </div>
-            )}
-            <div>
-              <dt className="type-body-s text-subtle">Source</dt>
-              <dd className="type-body-s text-subtle">
-                <a href={station.source.url} target="_blank" rel="noopener noreferrer">{station.source.name}</a>
-              </dd>
-            </div>
-            <div>
-              <dt className="type-body-s text-subtle">Dernière vérification</dt>
-              <dd className="type-body-s text-subtle">{formatDate(station.lastChecked)}</dd>
-            </div>
-          </dl>
+        <section className={styles.trust} aria-label="Actions sur la carte">
           <div className={styles.mapActions}>
-            {station.directionsUrl && (
+            {station.mapReady && (
               <Button
-                as="a"
-                href={station.directionsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
                 icon="directions"
                 className={styles.directionsAction}
+                onClick={showDirections}
               >
                 Itinéraire
               </Button>
-            )}
-            {station.mapReady && (
-              <Button variant="secondary" onClick={showOnMap}>Sur la carte</Button>
             )}
           </div>
         </section>

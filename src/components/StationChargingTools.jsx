@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
-import Button from './Button.jsx';
+import { useMemo, useState } from 'react';
 import Icon from './icons/Icon.jsx';
 import {
   calculateChargeEstimate,
@@ -13,7 +12,6 @@ import {
   formatKw,
   formatTndValue,
 } from '../shared/utils/format.js';
-import { getSavedEstimation, saveEstimation } from '../features/bornes/services/reservationsRepository.js';
 import styles from './StationChargingTools.module.css';
 
 const parseNumber = (value) => (value === '' ? null : Number(value));
@@ -30,27 +28,6 @@ export default function StationChargingTools({ station }) {
   const [selectedPower, setSelectedPower] = useState(
     powerOptions.length === 1 ? String(powerOptions[0]) : ''
   );
-  const [saveStatus, setSaveStatus] = useState('idle');
-
-  useEffect(() => {
-    try {
-      const saved = getSavedEstimation(station.id);
-      if (!saved) {
-        setSaveStatus('idle');
-        return;
-      }
-      const savedPowerIsAvailable = saved.powerKw == null || powerOptions.includes(saved.powerKw);
-      setBatteryCapacity(String(saved.batteryCapacityKWh));
-      setCurrentSoc(String(saved.currentSocPercent));
-      setTargetSoc(String(saved.targetSocPercent));
-      setRate(String(saved.rateTndPerKWh));
-      setSelectedPower(saved.powerKw == null || !savedPowerIsAvailable ? '' : String(saved.powerKw));
-      setSaveStatus(savedPowerIsAvailable ? 'saved' : 'idle');
-    } catch (error) {
-      console.warn('Impossible de lire l’estimation enregistrée localement.', error);
-      setSaveStatus('error');
-    }
-  }, [station.id, powerOptions]);
 
   const capacityValue = parseNumber(batteryCapacity);
   const currentSocValue = parseNumber(currentSoc);
@@ -68,26 +45,8 @@ export default function StationChargingTools({ station }) {
   const showCurveWarning = shouldShowChargeCurveWarning(estimateInputs);
   const estimate = validationError ? null : calculateChargeEstimate(estimateInputs);
 
-  const saveCurrentEstimation = () => {
-    try {
-      saveEstimation(station.id, {
-        batteryCapacityKWh: capacityValue,
-        currentSocPercent: currentSocValue,
-        targetSocPercent: targetSocValue,
-        rateTndPerKWh: rateValue,
-        powerKw: Number.isFinite(selectedPowerValue) ? selectedPowerValue : null,
-        estimate,
-      });
-      setSaveStatus('saved');
-    } catch (error) {
-      console.warn('Impossible d’enregistrer l’estimation localement.', error);
-      setSaveStatus('error');
-    }
-  };
-
   const updateField = (setter) => (event) => {
     setter(event.target.value);
-    setSaveStatus('idle');
   };
 
   return (
@@ -216,35 +175,6 @@ export default function StationChargingTools({ station }) {
           {validationError}
         </p>
       )}
-
-      <div className={styles.reservation}>
-        <Button
-          variant="secondary"
-          block
-          disabled={!estimate}
-          onClick={saveCurrentEstimation}
-          aria-label="Sauvegarder ce calcul"
-        >
-          Sauvegarder ce calcul
-        </Button>
-        {saveStatus === 'saved' && (
-          <p className={`${styles.savedMessage} type-body-s`} role="note" aria-live="polite">
-            Estimation enregistrée sur cet appareil uniquement. Aucune réservation n'est transmise à l'opérateur.
-          </p>
-        )}
-        {saveStatus === 'error' && (
-          <p className={`${styles.validation} type-body-s`} role="status">
-            Le stockage local est indisponible sur cet appareil. Vérifiez les paramètres du navigateur puis réessayez.
-          </p>
-        )}
-      </div>
-
-      <p className={`${styles.disclaimer} type-body-s text-subtle`}>
-        <Icon name="info" size={20} />
-        <span>
-          Estimation basée sur une courbe de charge linéaire simplifiée. Le tarif est indicatif; la durée réelle dépend aussi des pertes, de la courbe du véhicule, de sa limite de puissance et du partage de la borne.
-        </span>
-      </p>
     </section>
   );
 }

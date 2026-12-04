@@ -8,5 +8,3 @@ export function distanceKm(a, b) {
     + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(h));
 }
-
-export const directionsUrl = (station) => station.directionsUrl;

@@ -2,10 +2,11 @@ import { lazy, Suspense, useCallback, useEffect } from 'react';
 import EmptyState from '../components/EmptyState.jsx';
 import FilterChips from '../components/FilterChips.jsx';
 import Icon from '../components/icons/Icon.jsx';
+import RouteBanner from '../components/RouteBanner.jsx';
 import SearchBar from '../components/SearchBar.jsx';
 import StationCard from '../components/StationCard.jsx';
 import StationSheet from '../components/StationSheet.jsx';
-import { useGeolocation, useStations } from '../features/bornes/index.js';
+import { useGeolocation, useRoute, useStations } from '../features/bornes/index.js';
 import useMediaQuery from '../hooks/useMediaQuery.js';
 import useOnline from '../hooks/useOnline.js';
 import { plural } from '../shared/utils/format.js';
@@ -21,6 +22,7 @@ const StationMap = lazy(() => import('../components/StationMap.jsx'));
 export default function Explore({ mode }) {
   const {
     filteredStations, selectedStation, selectedId, select, resetFilters,
+    routeStation, startRoute, clearRoute,
     query, setQuery, openSheet, sheetOpen, activeFilterCount, userLocation, setUserLocation,
   } = useStations();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
@@ -32,6 +34,33 @@ export default function Explore({ mode }) {
     map,
     setMap,
   } = useGeolocation(setUserLocation);
+  const {
+    origin: routeOrigin,
+    route,
+    loading: routeLoading,
+    locatingOrigin,
+    originError,
+    pickingOrigin,
+    requestUserOrigin,
+    useTunisOrigin,
+    pickOriginOnMap,
+    startPickingOrigin,
+    resetCustomOrigin,
+  } = useRoute({
+    destination: routeStation,
+    userLocation,
+    onUserLocation: setUserLocation,
+  });
+
+  const handleSelectStation = useCallback((id) => {
+    if (routeStation && id !== routeStation.id) clearRoute();
+    select(id);
+  }, [clearRoute, routeStation, select]);
+
+  const handleLocate = useCallback(() => {
+    resetCustomOrigin();
+    locate();
+  }, [locate, resetCustomOrigin]);
 
   const closeSelectedStation = useCallback(() => {
     if (selectedId == null) return;
@@ -46,12 +75,16 @@ export default function Explore({ mode }) {
     });
   }, [map, select, selectedId]);
 
-  // Échap ferme la fiche de la borne sélectionnée (si la fenêtre de filtres n'est pas ouverte)
+  // Échap ferme l'itinéraire ou la fiche de la borne sélectionnée (si la fenêtre de filtres n'est pas ouverte)
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape' && !sheetOpen && selectedId != null) closeSelectedStation(); };
+    const onKey = (e) => {
+      if (e.key !== 'Escape' || sheetOpen) return;
+      if (routeStation) clearRoute();
+      else if (selectedId != null) closeSelectedStation();
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [sheetOpen, selectedId, closeSelectedStation]);
+  }, [sheetOpen, routeStation, clearRoute, selectedId, closeSelectedStation]);
 
   const total = filteredStations.length;
   const summary = plural(total, 'borne de recharge', 'bornes de recharge');
@@ -69,7 +102,7 @@ export default function Explore({ mode }) {
       {filteredStations.map((s) => (
         <li key={s.id}>
           {isDesktop
-            ? <StationCard station={s} selected={s.id === selectedId} onSelect={select} />
+            ? <StationCard station={s} selected={s.id === selectedId} onSelect={handleSelectStation} />
             : <StationCard station={s} to={`/bornes/${s.id}`} />}
         </li>
       ))}
@@ -85,18 +118,36 @@ export default function Explore({ mode }) {
         <StationMap
           stations={filteredStations}
           selectedId={selectedId}
-          onSelect={select}
+          onSelect={handleSelectStation}
           userLocation={userLocation}
           onMap={setMap}
           offsetY={isDesktop ? 0 : Math.round(window.innerHeight * 0.2)}
+          route={route}
+          routeOrigin={routeOrigin}
+          pickingOrigin={pickingOrigin}
+          onPickOrigin={pickOriginOnMap}
         />
       </Suspense>
       <div className={styles.bottomStack}>
-        <button type="button" className={styles.fab} onClick={locate} disabled={locating} aria-label="Me localiser" title="Me localiser">
+        <button type="button" className={styles.fab} onClick={handleLocate} disabled={locating} aria-label="Me localiser" title="Me localiser">
           <Icon name="my_location" size={24} />
         </button>
-        {selectedStation ? (
-          <StationSheet station={selectedStation} onClose={closeSelectedStation} />
+        {routeStation ? (
+          <RouteBanner
+            destination={routeStation}
+            origin={routeOrigin}
+            route={route}
+            loading={routeLoading}
+            locatingOrigin={locatingOrigin}
+            originError={originError}
+            pickingOrigin={pickingOrigin}
+            onRequestLocation={requestUserOrigin}
+            onUseTunis={useTunisOrigin}
+            onStartPicking={startPickingOrigin}
+            onClose={clearRoute}
+          />
+        ) : selectedStation ? (
+          <StationSheet station={selectedStation} onClose={closeSelectedStation} onDirections={startRoute} />
         ) : total === 0 ? (
           <div className={styles.emptyWrap}><EmptyState compact variant="no-results" onAction={resetFilters} /></div>
         ) : null}

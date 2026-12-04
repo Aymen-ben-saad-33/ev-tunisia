@@ -94,11 +94,7 @@
 .resultValue:global(.type-label-m) { color: var(--ev-green); font-size: 16px; font-weight: 700; line-height: 1.4; }
 .resultUnit { color: var(--ev-text-secondary); font-size: 12px; font-weight: 500; }
 .resultUnavailable { color: var(--ev-text-secondary); white-space: nowrap; }
-.reservation { display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--ev-border); }
-.savedMessage { margin: 0; color: var(--ev-text-secondary); }
 .validation { margin: 0; color: var(--ev-status-warning); }
-.disclaimer { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; padding-top: var(--space-3); border-top: 1px solid var(--ev-border); }
-.disclaimer > :first-child { flex: none; margin-top: 1px; }
 
 @media (min-width: 640px) {
   .results { grid-template-columns: repeat(3, minmax(0, 1fr)); }

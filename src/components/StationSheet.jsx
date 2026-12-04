@@ -4,12 +4,11 @@ import Button from './Button.jsx';
 import Icon from './icons/Icon.jsx';
 import TypeBadge from './TypeBadge.jsx';
 import AccessBadge from './AccessBadge.jsx';
-import { directionsUrl } from '../features/bornes/domain/distance.js';
 import { formatConnectors, formatDistance, formatPower } from '../shared/utils/format.js';
 import styles from './StationSheet.module.css';
 
 /** Bottom sheet de la borne sélectionnée sur la carte. */
-export default function StationSheet({ station, onClose }) {
+export default function StationSheet({ station, onClose, onDirections }) {
   const location = useLocation();
   const { id, name, locality, governorate, powerKw, connectors, chargerType, distanceKm, access } = station;
   const typeLabel = { AC: 'AC', DC: 'DC', MIXED: 'Mixte' }[chargerType] ?? 'Type inconnu';
@@ -84,7 +83,12 @@ export default function StationSheet({ station, onClose }) {
       <div className={styles.mobileSummary}>
         <h2 className={`${styles.mobileTitle} type-label-m`}>{name}</h2>
         <p className={`${styles.mobilePower} type-body-s`}>{formatPower(powerKw)} · {typeLabel}</p>
-        <Button as={Link} to={`/bornes/${id}`} state={{ backgroundLocation: location }} block>Voir les détails</Button>
+        <div className={styles.actions}>
+          {station.mapReady && onDirections && (
+            <Button icon="directions" block onClick={() => onDirections(id)}>Itinéraire</Button>
+          )}
+          <Button as={Link} to={`/bornes/${id}`} state={{ backgroundLocation: location }} variant="secondary" block>Détails</Button>
+        </div>
       </div>
       <div className={styles.desktopDetails} id={`station-details-${id}`}>
         <div className={styles.titleRow}>
@@ -100,8 +104,8 @@ export default function StationSheet({ station, onClose }) {
           <li><AccessBadge access={access} /></li>
         </ul>
         <div className={styles.actions}>
-          {directionsUrl(station) && (
-            <Button as="a" href={directionsUrl(station)} target="_blank" rel="noopener noreferrer" icon="directions" block>Itinéraire</Button>
+          {station.mapReady && onDirections && (
+            <Button icon="directions" block onClick={() => onDirections(id)}>Itinéraire</Button>
           )}
           <Button as={Link} to={`/bornes/${id}`} state={{ backgroundLocation: location }} variant="secondary" block>Détails</Button>
         </div>
