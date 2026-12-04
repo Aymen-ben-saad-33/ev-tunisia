@@ -5,11 +5,7 @@ import { distanceKm } from '../src/features/bornes/domain/distance.js';
 import { countActiveFilters, filterStations } from '../src/features/bornes/domain/filters.js';
 import { normalizeStations } from '../src/features/bornes/domain/normalizeStations.js';
 import { sortByDistance } from '../src/features/bornes/domain/sorting.js';
-import {
-  getSavedEstimation,
-  reservationStorageKey,
-  saveEstimation,
-} from '../src/features/bornes/services/reservationsRepository.js';
+import { DEFAULT_TUNIS_ORIGIN, fetchDrivingRoute } from '../src/features/bornes/services/routingService.js';
 import {
   countByType,
   highPowerCount,
@@ -180,39 +176,17 @@ assert.equal(shouldShowChargeCurveWarning({ currentSocPercent: 20, targetSocPerc
 assert.equal(shouldShowChargeCurveWarning({ currentSocPercent: 90, targetSocPercent: 85 }), false);
 assert.equal(shouldShowChargeCurveWarning({ currentSocPercent: 20, targetSocPercent: 101 }), false);
 
-const previousWindow = globalThis.window;
-const storedValues = new Map();
+const previousFetch = globalThis.fetch;
 try {
-  globalThis.window = {
-    localStorage: {
-      getItem: (key) => storedValues.get(key) ?? null,
-      setItem: (key, value) => storedValues.set(key, value),
-    },
-  };
-  const savedInput = {
-    batteryCapacityKWh: 60,
-    currentSocPercent: 20,
-    targetSocPercent: 80,
-    rateTndPerKWh: 0.6,
-  };
-  saveEstimation('TN-001', savedInput);
-  assert.deepEqual(
-    Object.fromEntries(Object.entries(getSavedEstimation('TN-001')).filter(([key]) => key !== 'savedAt')),
-    { ...savedInput, stationId: 'TN-001' }
-  );
-  storedValues.set(reservationStorageKey('TN-001'), '{invalid');
-  assert.equal(getSavedEstimation('TN-001'), null);
-  storedValues.set(reservationStorageKey('TN-001'), JSON.stringify({ ...savedInput, stationId: 'TN-002' }));
-  assert.equal(getSavedEstimation('TN-001'), null);
-
-  const storageError = new Error('Storage unavailable');
-  globalThis.window.localStorage.getItem = () => { throw storageError; };
-  assert.throws(() => getSavedEstimation('TN-001'), (error) => error === storageError);
-  globalThis.window.localStorage.setItem = () => { throw storageError; };
-  assert.throws(() => saveEstimation('TN-001', savedInput), (error) => error === storageError);
+  globalThis.fetch = async () => { throw new Error('Network unavailable'); };
+  const fallbackRoute = await fetchDrivingRoute(DEFAULT_TUNIS_ORIGIN, { lat: 37.2603063, lng: 9.8301351 });
+  assert.equal(fallbackRoute.fallback, true);
+  assert.equal(fallbackRoute.coordinates.length, 2);
+  assert.ok(fallbackRoute.distanceKm > 50 && fallbackRoute.distanceKm < 80);
+  assert.equal(fallbackRoute.durationMinutes, null);
 } finally {
-  if (previousWindow === undefined) delete globalThis.window;
-  else globalThis.window = previousWindow;
+  if (previousFetch === undefined) delete globalThis.fetch;
+  else globalThis.fetch = previousFetch;
 }
 
 assert.equal(formatEnergyValue(36), '36');

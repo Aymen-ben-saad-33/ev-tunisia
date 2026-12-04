@@ -28,10 +28,10 @@ Les puissances multiples d'une fiche sont affichées séparément et ne sont pas
 
 ## Fonctionnalités
 
-- Carte interactive Leaflet : les 31 fiches conservées dans l'inventaire ont chacune un marqueur; les coordonnées ne sont pas toutes vérifiées sur le terrain.
+- Carte interactive Leaflet : les 31 fiches conservées dans l'inventaire ont chacune un marqueur et un calcul d'itinéraire routier intégré directement sur la carte; les coordonnées ne sont pas toutes vérifiées sur le terrain.
 - Liste des 31 fiches, recherche accent-insensible et filtres par type, puissance, opérateur et gouvernorat.
-- Détails issus des sources, avec limites explicites, notes, connecteurs et date de vérification.
-- Estimation de l'énergie, du coût (tarif indicatif modifiable de 0,60 TND/kWh) et de la durée; une réservation peut être enregistrée localement, sans être transmise ni confirmée par l'opérateur.
+- Détails issus des sources, avec connecteurs, puissance et avertissements sur les doublons possibles.
+- Estimation de l'énergie, du coût (tarif indicatif modifiable de 0,60 TND/kWh) et de la durée théorique.
 - Statistiques de l'inventaire et couverture GPS.
 - Géolocalisation et distances calculées uniquement pour les stations avec GPS.
 - Interface responsive et états vides.
