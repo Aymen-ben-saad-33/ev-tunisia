@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import BottomNav from './BottomNav.jsx';
 import FilterSheet from './FilterSheet.jsx';
@@ -19,6 +19,7 @@ function getInitialTheme() {
 export default function AppShell() {
   const { pathname } = useLocation();
   const [theme, setTheme] = useState(getInitialTheme);
+  const mainRef = useRef(null);
   // La page détail a sa propre barre d'action fixe : on masque la BottomNav
   const hideNav = /^\/bornes\/[^/]+/.test(pathname);
 
@@ -36,8 +37,15 @@ export default function AppShell() {
 
   return (
     <div className={styles.shell}>
+      <button
+        type="button"
+        className={`${styles.skipLink} type-label-m`}
+        onClick={() => mainRef.current?.focus()}
+      >
+        Aller au contenu principal
+      </button>
       <SideNav />
-      <main className={`${styles.main} ${hideNav ? styles.noNav : ''}`}>
+      <main ref={mainRef} tabIndex={-1} className={`${styles.main} ${hideNav ? styles.noNav : ''}`}>
         <Outlet context={{ theme, onToggleTheme: toggleTheme }} />
       </main>
       {!hideNav && <BottomNav />}

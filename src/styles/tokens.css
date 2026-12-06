@@ -1,5 +1,5 @@
 :root {
-  /* Core Brand */
+  /* Core Brand — EV Tunisia (preserved) */
   --ev-green: #40E182;
   --ev-green-hover: #2BC96D;
   --ev-green-active: #1FA859;
@@ -10,21 +10,21 @@
 
   /* Neutrals */
   --ev-ink-950: #141414;
-  --ev-ink-900: #252525;
+  --ev-ink-900: #1C1E1D;
   --ev-ink-800: #262626;
-  --ev-ink-700: #3A3A3A;
-  --ev-ink-600: #525252;
-  --ev-ink-500: #6E6E6E;
-  --ev-ink-400: #949494;
-  --ev-ink-300: #C4C4C4;
-  --ev-ink-200: #E2E5E3;
-  --ev-ink-100: #F1F3F2;
-  --ev-ink-50: #F9FAFA;
+  --ev-ink-700: #3A3D3B;
+  --ev-ink-600: #525754;
+  --ev-ink-500: #6B706D;
+  --ev-ink-400: #8E9490;
+  --ev-ink-300: #C2C7C4;
+  --ev-ink-200: #E1E5E3;
+  --ev-ink-100: #EEF1EF;
+  --ev-ink-50: #F4F6F5;
   --ev-white: #FFFFFF;
 
-  /* Semantic Surfaces (Light Default) */
-  --ev-bg: var(--ev-white);
-  --ev-surface: var(--ev-ink-50);
+  /* Semantic Surfaces — iOS Grouped Hierarchy on EV Tunisia Palette (Light Default) */
+  --ev-bg: var(--ev-ink-50);
+  --ev-surface: var(--ev-white);
   --ev-surface-elevated: var(--ev-white);
   --ev-border: var(--ev-ink-200);
   --ev-text-primary: var(--ev-ink-900);
@@ -34,32 +34,37 @@
   /* Status */
   --ev-status-fault: #DC2626;
 
-  /* Typography */
-  --ev-font-display: 'Inter Display', 'Inter', 'Noto Sans Display', system-ui, -apple-system, sans-serif;
-  --ev-font-sans: 'Inter', 'Noto Sans', system-ui, -apple-system, sans-serif;
+  /* Typography — Inter primary + Apple SF Pro fallback */
+  --ev-font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', system-ui, sans-serif;
+  --ev-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;
 
-  /* Spacing & Radius */
-  --ev-radius-sm: 6px;
-  --ev-radius-md: 10px;
-  --ev-radius-lg: 16px;
+  /* Radius Hierarchy (HIG-aligned) */
+  --ev-radius-sm: 10px;
+  --ev-radius-md: 14px;
+  --ev-radius-lg: 20px;
+  --ev-radius-xl: 26px;
   --ev-radius-full: 9999px;
+
+  /* 8-Point Spacing Grid */
   --ev-space-1: 4px;
   --ev-space-2: 8px;
   --ev-space-3: 12px;
   --ev-space-4: 16px;
   --ev-space-6: 24px;
   --ev-space-8: 32px;
+  --ev-space-10: 40px;
   --ev-space-12: 48px;
+  --ev-space-16: 64px;
 }
 
 [data-theme="dark"], .dark {
-  --ev-bg: var(--ev-ink-800);
-  --ev-surface: #1E1E1E;
-  --ev-surface-elevated: #2F2F2F;
-  --ev-border: var(--ev-ink-700);
+  --ev-bg: #181919;
+  --ev-surface: #242525;
+  --ev-surface-elevated: #2C2E2D;
+  --ev-border: #383B39;
   --ev-text-primary: var(--ev-white);
-  --ev-text-secondary: var(--ev-ink-300);
+  --ev-text-secondary: #B8BEB9;
   --ev-text-accent: var(--ev-green);
-  --ev-ink-100: var(--ev-ink-700);
+  --ev-ink-100: #303331;
   --ev-green-tint: #132B1E;
 }

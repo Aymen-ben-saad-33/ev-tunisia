@@ -81,7 +81,7 @@ export default function Stats() {
         </div>
         <div className={styles.totalBadge} aria-label={`${total} stations recensées en Tunisie; inventaire non exhaustif`}>
           <strong className="type-kpi">{total}</strong>
-          <span className="type-body-s">Stations recensées<br />en Tunisie</span>
+          <span className="type-body-s">Stations recensées <br />en Tunisie</span>
         </div>
       </header>
 
@@ -256,13 +256,6 @@ export default function Stats() {
           </ul>
         </article>
       </section>
-
-      <aside className={styles.takeaway} aria-labelledby="takeaway-title">
-        <h2 id="takeaway-title" className="type-h-m">À retenir : un réseau cartographié, mais des trajets à préparer.</h2>
-        <p className="type-body-m">
-          {total} bornes de recharge sont répertoriées; {percentage(publicAccess, total)}% indiquent un accès public et {operatorCount} noms de gestionnaires ou de lieux d’accueil sont identifiés. {connectors.length} types de prises sont recensés, mais seules {fast} bornes atteignent au moins 50 kW. L’inventaire a été actualisé le {updateDate} depuis des sources communautaires et officielles. Vérifiez l’accès, le câble compatible et les modalités de paiement avant le départ.
-        </p>
-      </aside>
     </div>
   );
 }

@@ -78,9 +78,15 @@ export default function Icon({ name, size = 24, className, ...rest }) {
       {...rest}
     >
       {shape.circles?.map((circle) => (
-        <circle key={`${circle.cx}-${circle.cy}-${circle.r}`} cx={circle.cx} cy={circle.cy} r={circle.r} />
+        <circle
+          key={`${circle.cx}-${circle.cy}-${circle.r}`}
+          cx={circle.cx}
+          cy={circle.cy}
+          r={circle.r}
+          vectorEffect="non-scaling-stroke"
+        />
       ))}
-      {shape.paths?.map((d) => <path key={d} d={d} />)}
+      {shape.paths?.map((d) => <path key={d} d={d} vectorEffect="non-scaling-stroke" />)}
     </svg>
   );
 }

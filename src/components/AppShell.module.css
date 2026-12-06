@@ -1,4 +1,27 @@
 .shell { display: flex; min-height: 100dvh; }
+.skipLink {
+  position: fixed;
+  top: calc(var(--space-3) + env(safe-area-inset-top, 0px));
+  left: var(--space-3);
+  z-index: calc(var(--z-modal) + 10);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--ev-green);
+  color: var(--ev-on-accent);
+  box-shadow: var(--shadow-control);
+  transform: translateY(-200%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
+}
+.skipLink:focus-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
 .main { flex: 1; min-width: 0; padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); }
+.main:focus { outline: none; }
 .noNav { padding-bottom: 0; }
 @media (min-width: 1024px) { .main { padding-bottom: 0; } }

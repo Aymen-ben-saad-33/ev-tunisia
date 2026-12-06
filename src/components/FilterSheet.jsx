@@ -64,7 +64,7 @@ export default function FilterSheet() {
       <div ref={dialogRef} className={styles.sheet} role="dialog" aria-modal="true" aria-labelledby="filters-title">
         <span className={styles.handle} aria-hidden="true" />
         <div className={styles.head}>
-          <h2 id="filters-title" className="type-h-l">Filtres</h2>
+          <h2 id="filters-title" className="type-h-m">Filtres</h2>
           <button ref={closeRef} type="button" className={styles.close} onClick={closeSheet} aria-label="Fermer les filtres">
             <Icon name="close" size={20} />
           </button>

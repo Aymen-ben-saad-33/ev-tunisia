@@ -1,2 +1,19 @@
-.row { flex: none; display: flex; gap: var(--space-2); overflow-x: auto; padding: 4px 2px; margin: -4px -2px; scrollbar-width: none; }
+.row {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 4px;
+  border-radius: var(--ev-radius-md);
+  background: var(--surface-secondary);
+  scrollbar-width: none;
+}
 .row::-webkit-scrollbar { display: none; }
+.row > button {
+  flex: 1 0 auto;
+  border-color: transparent;
+  border-radius: var(--ev-radius-sm);
+}
+.row > button[aria-pressed="true"] {
+  box-shadow: 0 1px 3px rgb(16 20 18 / 12%);
+}

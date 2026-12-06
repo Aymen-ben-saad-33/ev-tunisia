@@ -148,7 +148,7 @@ export default function StationDetail({ modal = false }) {
         <section className={styles.mainColumn} aria-label="Détails de la station">
           <header className={styles.titleRow}>
             <div className={styles.title}>
-              {!modal && <h1 className="type-h-m">{station.name}</h1>}
+              {!modal && <h1 className="type-h-l">{station.name}</h1>}
               <p className={`${styles.address} type-body-s text-muted`}>
                 {station.locality} · {station.governorate}
                 {station.distanceKm != null ? ` · ${formatDistance(station.distanceKm)}` : ''}

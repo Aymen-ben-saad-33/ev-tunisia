@@ -81,7 +81,7 @@ export default function StationSheet({ station, onClose, onDirections }) {
         <Icon name="close" size={20} />
       </button>
       <div className={styles.mobileSummary}>
-        <h2 className={`${styles.mobileTitle} type-label-m`}>{name}</h2>
+        <h2 className={`${styles.mobileTitle} type-card-title`}>{name}</h2>
         <p className={`${styles.mobilePower} type-body-s`}>{formatPower(powerKw)} · {typeLabel}</p>
         <div className={styles.actions}>
           {station.mapReady && onDirections && (
@@ -93,7 +93,7 @@ export default function StationSheet({ station, onClose, onDirections }) {
       <div className={styles.desktopDetails} id={`station-details-${id}`}>
         <div className={styles.titleRow}>
           <div className={styles.title}>
-            <h2 className="type-h-m">{name}</h2>
+            <h2 className="type-h-s">{name}</h2>
             <p className="type-body-s text-muted">{locality} · {governorate}{distanceKm != null ? ` · ${formatDistance(distanceKm)}` : ''}</p>
           </div>
           <TypeBadge chargerType={chargerType} hasLocation={station.mapReady} />

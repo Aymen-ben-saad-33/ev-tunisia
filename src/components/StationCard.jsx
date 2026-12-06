@@ -16,20 +16,20 @@ function StationCard({ station, to, onSelect, selected = false }) {
   const { name, locality, governorate, powerKw, connectors, distanceKm, chargerType, mapReady, access } = station;
   const body = (
     <>
-      <span className={styles.iconBox} aria-hidden="true"><Icon name="ev_station" size={24} /></span>
+      <span className={styles.iconBox} aria-hidden="true"><Icon name="ev_station" size={22} /></span>
       <span className={styles.content}>
         <span className={`${styles.title} type-label-m`}>{name}</span>
         <span className={`${styles.location} type-body-s text-muted`}>
           {locality} · {governorate}{distanceKm != null ? ` · ${formatDistance(distanceKm)}` : ''}
         </span>
-        <span className={styles.meta}>
-          <span className={`${styles.metaItem} type-body-s`}><Icon name="bolt" size={16} />{formatPower(powerKw)}</span>
-          <span className={`${styles.metaItem} type-body-s`}><Icon name="power" size={16} />{formatConnectors(connectors)}</span>
-          <AccessBadge access={access} />
-        </span>
       </span>
       <span className={styles.typeBadge}>
         <TypeBadge chargerType={chargerType} hasLocation={mapReady} />
+      </span>
+      <span className={styles.meta}>
+        <span className={`${styles.metaItem} type-body-s`}><Icon name="bolt" size={16} />{formatPower(powerKw)}</span>
+        <span className={`${styles.metaItem} type-body-s`}><Icon name="power" size={16} />{formatConnectors(connectors)}</span>
+        <AccessBadge access={access} />
       </span>
     </>
   );

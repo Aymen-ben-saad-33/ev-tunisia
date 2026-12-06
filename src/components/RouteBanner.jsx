@@ -31,7 +31,7 @@ export default function RouteBanner({
             <Icon name="directions" size={16} />
             Itinéraire dans la carte
           </span>
-          <h2 className={`${styles.title} type-label-m`}>{destination.name}</h2>
+          <h2 className={`${styles.title} type-card-title`}>{destination.name}</h2>
           <p className="type-body-s text-muted">
             {destination.locality} · {destination.governorate}
           </p>
@@ -74,7 +74,7 @@ export default function RouteBanner({
           </div>
 
           {route.fallback && (
-            <p className="type-body-s text-muted">
+            <p className={`${styles.fallbackNote} type-body-s`}>
               Trajet direct affiché (le service d’itinéraire routier est momentanément indisponible).
             </p>
           )}

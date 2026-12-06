@@ -1,14 +1,41 @@
 .chip {
-  position: relative; flex: none;
-  min-height: 44px; padding: var(--ev-space-2) var(--ev-space-3); border-radius: var(--ev-radius-sm);
-  border: 1px solid var(--ev-border);
-  background: transparent; color: var(--color-text-muted);
+  position: relative;
+  flex: none;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--ev-radius-full);
+  border: 1px solid var(--border-hairline);
+  background: var(--surface-primary);
+  color: var(--text-secondary);
+  text-align: center;
   white-space: nowrap;
-  transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
 }
-/* zone tactile de 44 px sans agrandir la pastille */
-.chip::after { content: ''; position: absolute; inset: -4px 0; }
-.chip:hover { background: var(--ev-surface-elevated); }
-.chip:active { transform: scale(.99); }
-.selected { background: var(--ev-green); border-color: transparent; color: var(--ev-on-accent); }
-.selected:hover { background: var(--ev-green); border-color: transparent; }
+
+/* 44px comfortable HIG touch target without inflating chip height */
+.chip::after {
+  content: '';
+  position: absolute;
+  inset: -3px 0;
+}
+
+.chip:hover {
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+}
+.chip:active { transform: scale(var(--press-scale)); }
+.selected {
+  background: var(--ev-green);
+  border-color: transparent;
+  color: var(--ev-on-accent);
+}
+
+.selected:hover {
+  background: var(--ev-green-hover);
+  border-color: transparent;
+  color: var(--ev-on-accent);
+}

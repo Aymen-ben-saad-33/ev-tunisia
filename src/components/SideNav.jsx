@@ -9,7 +9,7 @@ export default function SideNav() {
   const { pathname } = useLocation();
   return (
     <aside className={styles.side}>
-      <Link to="/" className={styles.logo} aria-label="EV Tunisia — Accueil"><Logo height={28} /></Link>
+      <Link to="/" className={styles.logo} aria-label="EV Tunisia — Accueil"><Logo height={48} /></Link>
       <nav aria-label="Navigation principale">
         <ul className={styles.list}>
           {NAV_ITEMS.map((item) => {

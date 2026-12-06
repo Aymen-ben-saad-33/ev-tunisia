@@ -1,9 +1,11 @@
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  justify-content: center;
+  padding: 3px 10px;
   border: 1px solid transparent;
-  border-radius: var(--ev-radius-sm);
+  border-radius: var(--ev-radius-full);
+  text-align: center;
   white-space: nowrap;
 }
 
@@ -14,13 +16,13 @@
 
 .badge.clients,
 .badge.restricted {
-  background-color: var(--ev-ink-100) !important;
+  background-color: var(--surface-secondary) !important;
   color: var(--ev-ink-700) !important;
 }
 
 .badge.unknown {
-  background-color: var(--ev-ink-100);
-  color: var(--ev-text-secondary);
+  background-color: var(--surface-secondary);
+  color: var(--text-secondary);
 }
 
 :global([data-theme="dark"]) .badge.public,

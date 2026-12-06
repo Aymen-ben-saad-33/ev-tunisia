@@ -131,10 +131,10 @@ export default function StationMap({
       maxBounds={TUNISIA_BOUNDS}
       maxBoundsViscosity={0.8}
       zoomControl={false}
+      attributionControl={false}
       style={{ width: '100%', height: '100%' }}
     >
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Certaines positions : <a href="https://openchargemap.org" target="_blank" rel="noopener noreferrer">Open Charge Map Contributors</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>)'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       <ZoomControl position="topright" />

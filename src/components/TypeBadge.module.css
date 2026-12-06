@@ -1,4 +1,4 @@
-.group { display: flex; flex-direction: column; align-items: flex-end; gap: var(--ev-space-1); }
-.badge { display: inline-flex; align-items: center; gap: var(--ev-space-1); color: var(--ev-ink-500); white-space: nowrap; }
+.group { display: flex; flex-direction: column; align-items: center; gap: var(--ev-space-1); }
+.badge { display: inline-flex; align-items: center; justify-content: center; gap: var(--ev-space-1); color: var(--ev-ink-500); text-align: center; white-space: nowrap; }
 .ac, .dc, .mixed, .unknown { background: transparent; color: var(--ev-ink-500); }
-.position { color: var(--ev-text-secondary); text-align: right; }
+.position { color: var(--ev-text-secondary); text-align: center; }

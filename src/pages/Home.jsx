@@ -4,6 +4,7 @@ import Button from '../components/Button.jsx';
 import KpiCard from '../components/KpiCard.jsx';
 import Logo from '../components/Logo.jsx';
 import SearchBar from '../components/SearchBar.jsx';
+import StationCard from '../components/StationCard.jsx';
 import { useStations } from '../features/bornes/index.js';
 import { countByType, highPowerCount as countHighPower } from '../features/statistiques/index.js';
 import styles from './Home.module.css';
@@ -23,14 +24,22 @@ export default function Home() {
     { icon: 'ev_station', value: String(typeCounts.MIXED ?? 0), label: 'bornes mixtes' },
     { icon: 'speed', value: String(highPowerCount), label: 'puissance max ≥ 50 kW' },
   ], [typeCounts, highPowerCount]);
+  const previewStations = useMemo(
+    () => stations.filter((s) => s.mapReady).slice(0, 2),
+    [stations]
+  );
+
   return (
     <div className={styles.page}>
       <header className={styles.mobileHeader}>
-        <Logo height={40} />
+        <Logo height={72} />
       </header>
 
       <section className={styles.hero} aria-labelledby="home-title">
         <div className={styles.heroContent}>
+          <span className={`${styles.eyebrow} type-label-s`}>
+            Réseau électrique · Tunisie
+          </span>
           <h1 id="home-title" className="type-h-xl">Trouvez votre borne de recharge en Tunisie.</h1>
           <p className={`${styles.heroSubtitle} type-body-l text-muted`}>
             Un inventaire indépendant et transparent pour préparer vos trajets en véhicule électrique.
@@ -53,6 +62,24 @@ export default function Home() {
       <section aria-label="Répartition des bornes par type et puissance" className={styles.kpis}>
         {kpis.map((k) => <KpiCard key={k.label} {...k} />)}
       </section>
+
+      {previewStations.length > 0 && (
+        <section aria-labelledby="preview-title" className={styles.sectionBlock}>
+          <div className={styles.sectionHeader}>
+            <h2 id="preview-title" className="type-h-m">Bornes géolocalisées</h2>
+            <Button as={Link} to="/bornes" variant="tertiary">
+              Voir tout
+            </Button>
+          </div>
+          <ul className={styles.previewList}>
+            {previewStations.map((station) => (
+              <li key={station.id}>
+                <StationCard station={station} to={`/bornes/${station.id}`} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="steps-title" className={styles.contentSection}>
         <h2 id="steps-title" className="type-h-m">Comment trouver une borne</h2>
