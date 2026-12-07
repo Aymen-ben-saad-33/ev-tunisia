@@ -1,11 +1,13 @@
+import { memo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { prefetchRoute } from '../app/routePrefetch.js';
 import Icon from './icons/Icon.jsx';
 import Logo from './Logo.jsx';
 import { NAV_ITEMS } from './navItems.js';
 import styles from './SideNav.module.css';
 
 /** Navigation latérale (affichée à partir de 1024 px, à la place de la BottomNav). */
-export default function SideNav() {
+function SideNav() {
   const { pathname } = useLocation();
   return (
     <aside className={styles.side}>
@@ -16,7 +18,13 @@ export default function SideNav() {
             const active = item.isActive(pathname);
             return (
               <li key={item.to}>
-                <Link to={item.to} className={`${styles.link} ${active ? styles.active : ''} type-label-m`} aria-current={active ? 'page' : undefined}>
+                <Link
+                  to={item.to}
+                  className={`${styles.link} ${active ? styles.active : ''} type-label-m`}
+                  aria-current={active ? 'page' : undefined}
+                  onPointerEnter={() => prefetchRoute(item.to)}
+                  onFocus={() => prefetchRoute(item.to)}
+                >
                   <Icon name={item.icon} size={24} filled={active} />
                   {item.label}
                 </Link>
@@ -31,3 +39,5 @@ export default function SideNav() {
     </aside>
   );
 }
+
+export default memo(SideNav);

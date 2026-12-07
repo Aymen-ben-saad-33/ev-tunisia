@@ -425,3 +425,183 @@
     grid-template-columns: minmax(580px, 660px) minmax(0, 1fr);
   }
 }
+
+/* ---- Smart vehicle compatibility list sections & empty state ---- */
+.compatContainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.compatEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-primary);
+  box-shadow: var(--shadow-border);
+  text-align: left;
+}
+
+.compatEmptyIcon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--ev-green-tint);
+  color: var(--brand-accent);
+}
+
+.compatEmptyText {
+  margin: 0;
+  max-width: 48ch;
+  line-height: 1.45;
+}
+
+.compatEmptyUnknown {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  padding: var(--space-2_5, 10px) var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--surface-secondary);
+}
+
+.compatInlineAction {
+  min-height: 36px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--brand-accent);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.compatInlineAction:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.compatEmptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-1);
+}
+
+.compatSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.compatToggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 44px;
+  padding: 10px var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--surface-primary);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .compatToggleRow:hover {
+    background: var(--surface-secondary);
+  }
+}
+
+.compatToggleRow:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.compatToggleSubtle {
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+}
+
+.compatToggleLead {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.compatInfoIcon {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.compatCountPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--ev-radius-full);
+  background: var(--surface-primary);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.compatChevron {
+  flex: none;
+  color: var(--text-secondary);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.compatChevronOpen {
+  transform: rotate(90deg);
+}
+
+.compatSectionBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  animation: ev-fade-in 140ms var(--ease-out);
+}
+
+.compatSectionNote {
+  margin: 0;
+  padding-inline: 2px;
+  line-height: 1.4;
+}
+
+.incompatibleList {
+  opacity: 0.78;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compatToggleRow,
+  .compatChevron {
+    transition: none;
+  }
+
+  .compatSectionBody {
+    animation: none;
+  }
+}

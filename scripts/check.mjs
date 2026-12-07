@@ -38,6 +38,7 @@ import {
   getStationCompatibility,
   loadVehicleProfile,
   normalizeConnectorId,
+  partitionStationsByCompatibility,
   saveVehicleProfile,
   validateVehicleInput,
 } from '../src/features/bornes/domain/vehicle.js';
@@ -729,5 +730,28 @@ const reloadedUpgraded = loadVehicleProfile(mockStorage);
 assert.deepEqual(reloadedUpgraded.connectors, ['GB/T AC', 'GB/T DC']);
 assert.equal(reloadedUpgraded.legacyAmbiguousGbt, undefined);
 clearVehicleProfile(mockStorage);
+
+// Pure 3-bucket compatibility partitioning on real 31-station dataset
+const ccsPartition = partitionStationsByCompatibility(stations, ccsOnlyVehicle);
+assert.equal(
+  ccsPartition.compatible.length + ccsPartition.unknown.length + ccsPartition.incompatible.length,
+  stations.length,
+  'Every station must belong to exactly one compatibility bucket'
+);
+assert.equal(ccsPartition.unknown.length, 2, 'Dataset has 2 stations with missing connectors -> unknown');
+assert.ok(ccsPartition.compatible.every((s) => s.connectors.includes('CCS2')));
+assert.ok(ccsPartition.incompatible.every((s) => s.connectors.length > 0 && !s.connectors.includes('CCS2')));
+
+// Type 1 / GB/T DC vehicle -> 0 confirmed compatible, 2 unknown, 29 incompatible
+const gbtPartition = partitionStationsByCompatibility(stations, gbtDcVehicle);
+assert.equal(gbtPartition.compatible.length, 0);
+assert.equal(gbtPartition.unknown.length, 2);
+assert.equal(gbtPartition.incompatible.length, 29);
+
+// Combined AC/DC/Mixte + compatibility filter
+const dcOnlyBase = filterStations(stations, { type: 'DC' });
+const dcCcsPartition = partitionStationsByCompatibility(dcOnlyBase, ccsOnlyVehicle);
+assert.ok(dcCcsPartition.compatible.length > 0);
+assert.ok(dcCcsPartition.compatible.every((s) => s.chargerType === 'DC' && s.connectors.includes('CCS2')));
 
 console.log('✅ check.mjs — inventaire, GeoJSON, calculs, validation, formatage, recommandations, routage, navigation, caméra 3D et profil véhicule vérifiés');

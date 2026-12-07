@@ -1,22 +1,29 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Spinner } from '@/components/ui/spinner';
+import {
+  loadExplore,
+  loadProfile,
+  loadStationDetail,
+  loadStats,
+} from './app/routePrefetch.js';
 import AppShell from './components/AppShell.jsx';
 import Home from './pages/Home.jsx';
 
-const Explore = lazy(() => import('./pages/Explore.jsx'));
-const StationDetail = lazy(() => import('./pages/StationDetail.jsx'));
-const Stats = lazy(() => import('./pages/Stats.jsx'));
-const Profile = lazy(() => import('./pages/Profile.jsx'));
+const Explore = lazy(loadExplore);
+const StationDetail = lazy(loadStationDetail);
+const Stats = lazy(loadStats);
+const Profile = lazy(loadProfile);
 
 function RouteLoading() {
   return (
-    <div className="mx-auto flex max-w-[720px] flex-col gap-4 p-6" role="status" aria-live="polite">
-      <div className="flex items-center justify-center gap-2 text-muted-foreground">
-        <Spinner size={18} />
-        <span className="type-body-s">Chargement…</span>
-      </div>
+    <div
+      className="mx-auto flex w-full max-w-[1160px] flex-col gap-4 px-4 py-6"
+      role="status"
+      aria-live="polite"
+      aria-label="Chargement de la page"
+    >
+      <Skeleton className="h-9 w-56 rounded-[var(--radius-control)]" />
       <Skeleton className="h-28 w-full rounded-[var(--radius-card)]" />
       <Skeleton className="h-28 w-full rounded-[var(--radius-card)]" />
     </div>
@@ -31,6 +38,21 @@ export default function App() {
       ? { ...location, pathname: '/bornes', search: '', hash: '' }
       : null
   );
+
+  // Préchauffe en arrière-plan les pages légères après le premier rendu sans bloquer le thread principal
+  useEffect(() => {
+    const warmRoutes = () => {
+      loadStats();
+      loadProfile();
+      loadExplore();
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      const idleId = window.requestIdleCallback(warmRoutes, { timeout: 1500 });
+      return () => window.cancelIdleCallback(idleId);
+    }
+    const timer = window.setTimeout(warmRoutes, 900);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   return (
     <>

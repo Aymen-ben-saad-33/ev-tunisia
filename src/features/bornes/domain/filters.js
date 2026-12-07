@@ -19,7 +19,7 @@ export function filterStations(stations, {
     clients: ['customers_only'],
     restricted: ['membership_required', 'private_notice_required'],
   };
-  const applyVehicleFilter = Boolean(compatibleOnly && vehicle?.connectors?.length);
+  const applyVehicleFilter = Boolean(compatibleOnly && vehicle);
   return stations
     .filter((station) => !q || [station.name, station.operator, station.locality, station.governorate]
       .some((value) => normalize(value).includes(q)))

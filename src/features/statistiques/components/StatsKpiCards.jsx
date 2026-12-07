@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import {
   Card,
   CardDescription,
@@ -11,7 +12,7 @@ import styles from '../../../pages/Stats.module.css';
  * Rangée d’indicateurs clés inspirée du bloc shadcn dashboard-01 (SectionCards).
  * Aucune tendance ni variation inventée : données réelles de l’inventaire uniquement.
  */
-export default function StatsKpiCards({
+function StatsKpiCards({
   total,
   governorateCount,
   topGovernorate,
@@ -86,3 +87,5 @@ export default function StatsKpiCards({
     </section>
   );
 }
+
+export default memo(StatsKpiCards);

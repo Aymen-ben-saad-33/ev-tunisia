@@ -24,4 +24,23 @@
 .main { flex: 1; min-width: 0; padding-bottom: var(--nav-clearance); }
 .main:focus { outline: none; }
 .noNav { padding-bottom: 0; }
+.pageStage {
+  min-width: 0;
+  animation: ev-page-enter 140ms var(--ease-out);
+}
+@keyframes ev-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pageStage {
+    animation: none;
+  }
+}
 @media (min-width: 1024px) { .main { padding-bottom: 0; } }

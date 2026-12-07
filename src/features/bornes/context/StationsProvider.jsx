@@ -7,6 +7,7 @@ import {
   clearVehicleProfile,
   getStationCompatibility,
   loadVehicleProfile,
+  partitionStationsByCompatibility,
   saveVehicleProfile,
 } from '../domain/vehicle.js';
 import { StationsContext } from './StationsContext.js';
@@ -74,14 +75,31 @@ export function StationsProvider({ children }) {
     [userLocation, vehicle]
   );
 
-  const filteredStations = useMemo(() => {
-    const result = filterStations(stationsWithDistance, { ...filters, vehicle });
+  const baseFilteredStations = useMemo(() => {
+    const result = filterStations(stationsWithDistance, {
+      ...filters,
+      compatibleOnly: false,
+      vehicle: null,
+    });
     return userLocation ? sortByDistance(result) : result;
-  }, [stationsWithDistance, filters, vehicle, userLocation]);
+  }, [stationsWithDistance, filters, userLocation]);
+
+  const compatibilityGroups = useMemo(
+    () => partitionStationsByCompatibility(baseFilteredStations, vehicle),
+    [baseFilteredStations, vehicle]
+  );
+
+  const filteredStations = useMemo(
+    () => (effectiveCompatibleOnly ? compatibilityGroups.compatible : baseFilteredStations),
+    [effectiveCompatibleOnly, compatibilityGroups.compatible, baseFilteredStations]
+  );
+
+  const unknownCompatibleStations = compatibilityGroups.unknown;
+  const incompatibleStations = compatibilityGroups.incompatible;
 
   const selectedStation = useMemo(
-    () => filteredStations.find((station) => station.id === selectedId) ?? null,
-    [filteredStations, selectedId]
+    () => baseFilteredStations.find((station) => station.id === selectedId) ?? null,
+    [baseFilteredStations, selectedId]
   );
 
   const routeStation = useMemo(
@@ -145,7 +163,8 @@ export function StationsProvider({ children }) {
   const value = useMemo(
     () => ({
       stations, operators, governorates, stationsWithDistance, ...filters,
-      filteredStations, selectedId, selectedStation, routeStation, tripMode, mapPerspective,
+      filteredStations, unknownCompatibleStations, incompatibleStations,
+      selectedId, selectedStation, routeStation, tripMode, mapPerspective,
       vehicle, saveVehicle, removeVehicle,
       activeFilterCount: countActiveFilters(filters),
       setQuery, setType, setMinPower, setOperator, setGovernorate, setAccess, setCompatibleOnly, resetFilters, select,
@@ -153,7 +172,8 @@ export function StationsProvider({ children }) {
       setTripMode, setMapPerspective, toggleMapPerspective,
       sheetOpen, openSheet, closeSheet, userLocation, setUserLocation,
     }),
-    [operators, governorates, stationsWithDistance, filters, filteredStations, selectedId, selectedStation, routeStation,
+    [operators, governorates, stationsWithDistance, filters, filteredStations, unknownCompatibleStations,
+      incompatibleStations, selectedId, selectedStation, routeStation,
       tripMode, mapPerspective, vehicle, saveVehicle, removeVehicle, setQuery, setType, setMinPower, setOperator,
       setGovernorate, setAccess, setCompatibleOnly, resetFilters, select, startRoute, clearRoute, startDriving,
       pauseDriving, resumeDriving, markArrived, stopDriving, toggleMapPerspective, sheetOpen, openSheet, closeSheet,

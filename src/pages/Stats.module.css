@@ -221,6 +221,19 @@
   box-shadow: var(--shadow-border);
 }
 
+.chartSkeletonCard,
+.tableSkeletonCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--surface-primary);
+  box-shadow: var(--shadow-border);
+}
+
 .cardHeading {
   display: flex;
   flex-direction: column;

@@ -1,9 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import { useOutletContext } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Spinner } from '@/components/ui/spinner';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import ArrivalCard from '../components/ArrivalCard.jsx';
+import Button from '../components/Button.jsx';
 import DrivingBottomPanel from '../components/DrivingBottomPanel.jsx';
 import DrivingTopPanel from '../components/DrivingTopPanel.jsx';
 import EmptyState from '../components/EmptyState.jsx';
@@ -32,15 +33,19 @@ export default function Explore({ mode }) {
   const outletContext = useOutletContext();
   const theme = outletContext?.theme ?? 'light';
   const {
-    filteredStations, selectedStation, selectedId, select, resetFilters,
+    filteredStations, unknownCompatibleStations, incompatibleStations,
+    selectedStation, selectedId, select, resetFilters,
     routeStation, tripMode, mapPerspective, startRoute, clearRoute,
     startDriving, pauseDriving, resumeDriving, markArrived,
     setMapPerspective, toggleMapPerspective,
+    compatibleOnly, setCompatibleOnly, vehicle,
     query, setQuery, openSheet, sheetOpen, activeFilterCount, userLocation, setUserLocation,
   } = useStations();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const online = useOnline();
   const [webglEnabled, setWebglEnabled] = useState(() => isWebGLSupported());
+  const [showUnknown, setShowUnknown] = useState(false);
+  const [showIncompatible, setShowIncompatible] = useState(false);
   const [sheetHeight, setSheetHeight] = useState(0);
   const [routeBannerHeight, setRouteBannerHeight] = useState(0);
   const [drivingTopHeight, setDrivingTopHeight] = useState(0);
@@ -160,6 +165,13 @@ export default function Explore({ mode }) {
   }, [map, select, selectedId]);
 
   useEffect(() => {
+    if (!compatibleOnly) {
+      setShowUnknown(false);
+      setShowIncompatible(false);
+    }
+  }, [compatibleOnly]);
+
+  useEffect(() => {
     if (notice) toast(notice);
   }, [notice]);
 
@@ -176,7 +188,12 @@ export default function Explore({ mode }) {
   }, [sheetOpen, isDrivingMode, routeStation, clearRoute, selectedId, closeSelectedStation]);
 
   const total = filteredStations.length;
-  const summary = plural(total, 'borne de recharge', 'bornes de recharge');
+  const isVehicleFilterActive = Boolean(compatibleOnly && vehicle);
+  const unknownCount = unknownCompatibleStations.length;
+  const incompatibleCount = incompatibleStations.length;
+  const summary = isVehicleFilterActive
+    ? `Bornes compatibles · ${plural(total, 'résultat', 'résultats')}`
+    : plural(total, 'borne de recharge', 'bornes de recharge');
 
   const controls = (
     <div className={styles.controls}>
@@ -185,16 +202,127 @@ export default function Explore({ mode }) {
     </div>
   );
 
-  // Liste des bornes (.map) ou état vide
-  const list = total ? (
+  const renderStationItem = (s) => (
+    <li key={s.id}>
+      {isDesktop
+        ? <StationCard variant="compact" station={s} selected={s.id === selectedId} onSelect={handleSelectStation} />
+        : <StationCard variant="compact" station={s} to={`/bornes/${s.id}`} />}
+    </li>
+  );
+
+  // Liste des bornes (.map) ou état vide — mode filtre véhicule intelligent ou liste complète
+  const list = isVehicleFilterActive ? (
+    <div className={styles.compatContainer} data-compatible-filter-active="true">
+      {total > 0 ? (
+        <ul className={styles.list} data-compatible-list="true">
+          {filteredStations.map(renderStationItem)}
+        </ul>
+      ) : (
+        <section className={styles.compatEmpty} role="status" data-compatible-empty="true">
+          <div className={styles.compatEmptyIcon} aria-hidden="true">
+            <Icon name="electric_car" size={24} />
+          </div>
+          <h2 className="type-h-s">Aucune borne compatible trouvée</h2>
+          <p className={`${styles.compatEmptyText} type-body-s text-muted`}>
+            Nous n’avons pas trouvé de borne correspondant aux connecteurs de votre véhicule dans les stations recensées.
+          </p>
+          {unknownCount > 0 && (
+            <div className={styles.compatEmptyUnknown}>
+              <p className="type-caption text-muted">
+                {plural(unknownCount, 'borne supplémentaire a', 'bornes supplémentaires ont')} des connecteurs non renseignés.
+              </p>
+              <button
+                type="button"
+                className={`${styles.compatInlineAction} type-label-s`}
+                onClick={() => setShowUnknown((prev) => !prev)}
+              >
+                {showUnknown ? 'Masquer les bornes à vérifier' : 'Afficher les bornes à vérifier'}
+              </button>
+            </div>
+          )}
+          <div className={styles.compatEmptyActions}>
+            <Button variant="primary" onClick={() => setCompatibleOnly(false)}>
+              Afficher toutes les bornes
+            </Button>
+            <Button as={Link} to="/parametres" variant="secondary">
+              Modifier mon véhicule
+            </Button>
+          </div>
+        </section>
+      )}
+
+      {unknownCount > 0 && (
+        <section className={styles.compatSection} aria-label="Bornes à compatibilité à vérifier">
+          <button
+            type="button"
+            className={`${styles.compatToggleRow} type-label-s`}
+            onClick={() => setShowUnknown((prev) => !prev)}
+            aria-expanded={showUnknown}
+            data-unknown-toggle="true"
+          >
+            <span className={styles.compatToggleLead}>
+              <Icon name="info" size={16} className={styles.compatInfoIcon} />
+              <span>Compatibilité à vérifier · {plural(unknownCount, 'borne', 'bornes')}</span>
+            </span>
+            <Icon
+              name="chevron_right"
+              size={16}
+              className={`${styles.compatChevron} ${showUnknown ? styles.compatChevronOpen : ''}`}
+            />
+          </button>
+
+          {showUnknown && (
+            <div className={styles.compatSectionBody} data-unknown-list="true">
+              <p className={`${styles.compatSectionNote} type-caption text-muted`}>
+                {unknownCount > 1
+                  ? 'Les connecteurs de ces bornes ne sont pas renseignés.'
+                  : 'Les connecteurs de cette borne ne sont pas renseignés.'}
+              </p>
+              <ul className={styles.list}>
+                {unknownCompatibleStations.map(renderStationItem)}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
+
+      {incompatibleCount > 0 && (
+        <section className={styles.compatSection} aria-label="Bornes non compatibles">
+          <button
+            type="button"
+            className={`${styles.compatToggleRow} ${styles.compatToggleSubtle} type-label-s`}
+            onClick={() => setShowIncompatible((prev) => !prev)}
+            aria-pressed={showIncompatible}
+            aria-expanded={showIncompatible}
+            data-incompatible-toggle="true"
+          >
+            <span className={styles.compatToggleLead}>
+              <span>Afficher aussi les bornes non compatibles</span>
+              <span className={`${styles.compatCountPill} type-caption`}>{incompatibleCount}</span>
+            </span>
+            <Icon
+              name="chevron_right"
+              size={16}
+              className={`${styles.compatChevron} ${showIncompatible ? styles.compatChevronOpen : ''}`}
+            />
+          </button>
+
+          {showIncompatible && (
+            <div className={styles.compatSectionBody} data-incompatible-list="true">
+              <p className={`${styles.compatSectionNote} type-caption text-muted`}>
+                Connecteurs différents de ceux enregistrés pour votre véhicule.
+              </p>
+              <ul className={`${styles.list} ${styles.incompatibleList}`}>
+                {incompatibleStations.map(renderStationItem)}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
+    </div>
+  ) : total ? (
     <ul className={styles.list}>
-      {filteredStations.map((s) => (
-        <li key={s.id}>
-          {isDesktop
-            ? <StationCard variant="compact" station={s} selected={s.id === selectedId} onSelect={handleSelectStation} />
-            : <StationCard variant="compact" station={s} to={`/bornes/${s.id}`} />}
-        </li>
-      ))}
+      {filteredStations.map(renderStationItem)}
     </ul>
   ) : (
     <EmptyState variant="no-results" onAction={resetFilters} />
@@ -406,7 +534,20 @@ export default function Explore({ mode }) {
             onHeightChange={setSheetHeight}
           />
         ) : total === 0 ? (
-          <div className={styles.emptyWrap}><EmptyState compact variant="no-results" onAction={resetFilters} /></div>
+          <div className={styles.emptyWrap}>
+            {isVehicleFilterActive ? (
+              <EmptyState
+                compact
+                variant="no-results"
+                title="Aucune borne compatible trouvée"
+                message="Aucune borne recensée ne correspond aux connecteurs de votre véhicule."
+                actionLabel="Afficher toutes les bornes"
+                onAction={() => setCompatibleOnly(false)}
+              />
+            ) : (
+              <EmptyState compact variant="no-results" onAction={resetFilters} />
+            )}
+          </div>
         ) : null}
       </div>
     </>

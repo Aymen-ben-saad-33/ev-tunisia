@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import {
   Bar,
   BarChart,
@@ -77,7 +77,7 @@ const percentage = (value, total) => (total ? Math.round((value / total) * 100) 
  * adapté à une répartition catégorielle sans série temporelle inventée).
  * Fusionne les anciennes cartes Gouvernorat et Opérateur.
  */
-export default function StatsDimensionChart({
+function StatsDimensionChart({
   total,
   topGovernorates,
   topOperators,
@@ -86,8 +86,10 @@ export default function StatsDimensionChart({
   accessBreakdown,
   isWide,
   animateCharts,
+  prefersReducedMotion = false,
 }) {
   const [dimension, setDimension] = useState('governorate');
+  const [userSwitched, setUserSwitched] = useState(false);
 
   const view = useMemo(() => {
     if (dimension === 'operator') {
@@ -197,7 +199,10 @@ export default function StatsDimensionChart({
           type="single"
           value={dimension}
           onValueChange={(next) => {
-            if (next) setDimension(next);
+            if (next) {
+              setUserSwitched(true);
+              setDimension(next);
+            }
           }}
           aria-label="Choisir la dimension du graphique"
           className={styles.dimensionToggle}
@@ -259,8 +264,8 @@ export default function StatsDimensionChart({
                 dataKey="count"
                 radius={[0, 6, 6, 0]}
                 barSize={20}
-                isAnimationActive={animateCharts}
-                animationDuration={360}
+                isAnimationActive={userSwitched ? !prefersReducedMotion : animateCharts}
+                animationDuration={220}
               >
                 <LabelList
                   dataKey="count"
@@ -286,3 +291,5 @@ export default function StatsDimensionChart({
     </Card>
   );
 }
+
+export default memo(StatsDimensionChart);

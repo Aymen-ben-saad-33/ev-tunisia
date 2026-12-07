@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Item } from '@/components/ui/item';
 import { cn } from '@/lib/utils';
+import { prefetchRoute } from '../app/routePrefetch.js';
 import Icon from './icons/Icon.jsx';
 import TypeBadge from './TypeBadge.jsx';
 import AccessBadge from './AccessBadge.jsx';
@@ -21,7 +22,14 @@ import styles from './StationCard.module.css';
  *  - avec `onSelect` : la carte est un bouton (sélection sur la carte)
  *  - `variant`       : "default" | "compact" (ligne uniforme 3 lignes sur /bornes)
  */
-function StationCard({ station, to, onSelect, selected = false, variant = 'default' }) {
+function StationCard({
+  station,
+  to,
+  onSelect,
+  selected = false,
+  variant = 'default',
+  showCompatibility = false,
+}) {
   const location = useLocation();
   const { name, locality, governorate, powerKw, connectors, distanceKm, chargerType, mapReady, access, compatibility } = station;
   const placeText = `${locality} · ${governorate}${distanceKm != null ? ` · ${formatDistance(distanceKm)}` : ''}`;
@@ -36,7 +44,7 @@ function StationCard({ station, to, onSelect, selected = false, variant = 'defau
         powerKw?.length ? formatCompactPower(powerKw) : 'Puissance non précisée',
         connectors?.length ? formatCompactConnectors(connectors) : 'Connecteurs non communiqués',
         ACCESS_LABELS[access] ?? ACCESS_LABELS.unknown,
-        compatibility?.label ?? null,
+        showCompatibility ? compatibility?.label ?? null : null,
       ].filter(Boolean).join(', ')
     : undefined;
 
@@ -51,7 +59,7 @@ function StationCard({ station, to, onSelect, selected = false, variant = 'defau
       <span className={`${styles.compactPlace} type-body-s text-muted`}>{placeText}</span>
       <span className={styles.compactBottom}>
         <StationMetaLine chargerType={chargerType} powerKw={powerKw} connectors={connectors} className={styles.compactMetaLine} />
-        {compatibility && <CompatibilityBadge compatibility={compatibility} compact />}
+        {showCompatibility && compatibility && <CompatibilityBadge compatibility={compatibility} compact />}
       </span>
     </>
   ) : (
@@ -68,7 +76,7 @@ function StationCard({ station, to, onSelect, selected = false, variant = 'defau
         <span className={`${styles.metaItem} type-body-s`}><Icon name="bolt" size={16} />{formatPower(powerKw)}</span>
         <span className={`${styles.metaItem} type-body-s`}><Icon name="power" size={16} />{formatConnectors(connectors)}</span>
         <AccessBadge access={access} />
-        {compatibility && <CompatibilityBadge compatibility={compatibility} />}
+        {showCompatibility && compatibility && <CompatibilityBadge compatibility={compatibility} />}
       </span>
     </>
   );
@@ -82,6 +90,8 @@ function StationCard({ station, to, onSelect, selected = false, variant = 'defau
           state={{ backgroundLocation: location }}
           aria-label={accessibleName}
           data-station-id={station.id}
+          onPointerEnter={() => prefetchRoute(to)}
+          onFocus={() => prefetchRoute(to)}
         >
           {body}
         </Link>

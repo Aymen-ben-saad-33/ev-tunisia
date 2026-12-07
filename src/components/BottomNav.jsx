@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { prefetchRoute } from '../app/routePrefetch.js';
 import Icon from './icons/Icon.jsx';
 import { NAV_ITEMS } from './navItems.js';
 import styles from './BottomNav.module.css';
@@ -8,7 +9,7 @@ import styles from './BottomNav.module.css';
  * Navigation mobile flottante en capsule de verre (icônes uniquement, style Apple Maps).
  * Les destinations restent définies uniquement dans navItems.js.
  */
-export default function BottomNav() {
+function BottomNav() {
   const { pathname } = useLocation();
   const [canAnimate, setCanAnimate] = useState(false);
 
@@ -45,6 +46,8 @@ export default function BottomNav() {
                 className={`${styles.link} ${active ? styles.active : ''}`}
                 aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
+                onPointerDown={() => prefetchRoute(item.to)}
+                onFocus={() => prefetchRoute(item.to)}
               >
                 <Icon name={item.icon} size={24} filled={active} />
               </Link>
@@ -55,3 +58,5 @@ export default function BottomNav() {
     </nav>
   );
 }
+
+export default memo(BottomNav);

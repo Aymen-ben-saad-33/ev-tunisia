@@ -18,23 +18,32 @@ export function getMapStyleUrl(theme) {
   return theme === 'dark' ? OPENFREEMAP_STYLES.dark : OPENFREEMAP_STYLES.light;
 }
 
+let cachedWebGLSupport = null;
+
 /**
  * Safely checks whether the current browser environment can create a WebGL rendering context.
  * Returns false without throwing in SSR or non-WebGL environments so Leaflet fallback engages cleanly.
+ * Result is cached in browser sessions to avoid creating temporary WebGL contexts on every route visit.
  */
 export function isWebGLSupported() {
   if (typeof window === 'undefined' || typeof document === 'undefined') return false;
+  if (cachedWebGLSupport !== null) return cachedWebGLSupport;
   try {
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl2')
       || canvas.getContext('webgl')
       || canvas.getContext('experimental-webgl');
-    if (!gl) return false;
+    if (!gl) {
+      cachedWebGLSupport = false;
+      return false;
+    }
     // Release the probe context immediately so we do not consume a WebGL slot
     const loseExt = gl.getExtension?.('WEBGL_lose_context');
     loseExt?.loseContext?.();
+    cachedWebGLSupport = true;
     return true;
   } catch {
+    cachedWebGLSupport = false;
     return false;
   }
 }

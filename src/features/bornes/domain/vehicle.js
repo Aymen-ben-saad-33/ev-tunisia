@@ -307,3 +307,31 @@ export function getStationCompatibility(station, vehicle) {
     matchedConnectors: [],
   };
 }
+
+/**
+ * Partitions a station list into the three explicit compatibility buckets for a vehicle.
+ * Reuses precomputed `station.compatibility` when present to avoid duplicate matching work.
+ */
+export function partitionStationsByCompatibility(stations, vehicle) {
+  const compatible = [];
+  const unknown = [];
+  const incompatible = [];
+
+  if (!vehicle || !Array.isArray(stations) || stations.length === 0) {
+    return { compatible, unknown, incompatible };
+  }
+
+  for (let i = 0; i < stations.length; i += 1) {
+    const station = stations[i];
+    const result = station?.compatibility ?? getStationCompatibility(station, vehicle);
+    if (result?.status === COMPATIBILITY_STATUS.COMPATIBLE) {
+      compatible.push(station);
+    } else if (result?.status === COMPATIBILITY_STATUS.INCOMPATIBLE) {
+      incompatible.push(station);
+    } else {
+      unknown.push(station);
+    }
+  }
+
+  return { compatible, unknown, incompatible };
+}
