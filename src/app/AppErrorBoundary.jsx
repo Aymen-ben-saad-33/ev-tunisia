@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import styles from './AppErrorBoundary.module.css';
 
 export default class AppErrorBoundary extends Component {
@@ -16,16 +17,16 @@ export default class AppErrorBoundary extends Component {
     if (!this.state.hasError) return this.props.children;
 
     return (
-      <main className={styles.page} role="alert" aria-labelledby="application-error-title">
-        <section className={styles.panel}>
-          <h1 id="application-error-title" className="type-h-m">Une erreur inattendue est survenue.</h1>
-          <p className="type-body-m text-muted">
+      <main className={styles.page} aria-labelledby="application-error-title">
+        <Alert variant="destructive" className={styles.panel}>
+          <AlertTitle id="application-error-title" className="type-h-m">Une erreur inattendue est survenue.</AlertTitle>
+          <AlertDescription className="type-body-m text-muted">
             L’application n’a pas pu afficher cette page. Rechargez-la pour réessayer.
-          </p>
+          </AlertDescription>
           <button type="button" className={`${styles.reload} type-label-m`} onClick={() => window.location.reload()}>
             Recharger l’application
           </button>
-        </section>
+        </Alert>
       </main>
     );
   }

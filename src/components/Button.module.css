@@ -17,13 +17,24 @@
     box-shadow var(--duration-fast) var(--ease-out),
     transform var(--duration-fast) var(--ease-out);
 }
-.btn:active:not(:disabled) { transform: scale(var(--press-scale)); }
-.static:active:not(:disabled) { transform: none; }
+
+.btn:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+
+.static:active:not(:disabled) {
+  transform: none;
+}
+
 .withIcon {
   padding-inline-start: calc(var(--space-5) - 3px);
   padding-inline-end: var(--space-5);
 }
-.btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+.btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
 
 .btn:active:not(:disabled) {
   transform: scale(0.975);
@@ -69,6 +80,7 @@
   border-color: transparent;
   padding: 0 var(--space-3);
 }
+
 .tertiary.withIcon {
   padding-inline-start: calc(var(--space-3) - 2px);
   padding-inline-end: var(--space-3);

@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { FieldLegend, FieldSet } from '@/components/ui/field';
+import { cn } from '@/lib/utils';
 import Button from './Button.jsx';
 import Chip from './Chip.jsx';
 import Icon from './icons/Icon.jsx';
@@ -20,52 +22,30 @@ const ACCESS_OPTIONS = [
   { value: 'restricted', label: 'Adhésion / Autorisation' },
 ];
 
-/** Bottom sheet modale des filtres avancés (Échap pour fermer, focus piégé dans la fenêtre). */
+/** Bottom sheet modale des filtres avancés — adaptateur sur shadcn/ui Sheet + Field. */
 export default function FilterSheet() {
   const {
     sheetOpen, closeSheet, type, setType, minPower, setMinPower, operator, setOperator,
     governorate, setGovernorate, access, setAccess, operators, governorates,
     resetFilters, filteredStations,
   } = useStations();
-  const dialogRef = useRef(null);
-  const closeRef = useRef(null);
 
-  useEffect(() => {
-    if (!sheetOpen) return undefined;
-    const previous = document.activeElement;
-    document.body.style.overflow = 'hidden';
-    closeRef.current?.focus();
-
-    const onKey = (e) => {
-      if (e.key === 'Escape') { e.preventDefault(); closeSheet(); return; }
-      if (e.key !== 'Tab' || !dialogRef.current) return;
-      // éléments atteignables au clavier (un seul radio par groupe : celui qui est coché)
-      const items = [...dialogRef.current.querySelectorAll('button, input, a[href]')]
-        .filter((el) => !el.disabled && !(el.type === 'radio' && !el.checked));
-      if (!items.length) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-      previous?.focus?.();
-    };
-  }, [sheetOpen, closeSheet]);
-
-  if (!sheetOpen) return null;
   const n = filteredStations.length;
 
   return (
-    <div className={styles.backdrop} onMouseDown={(e) => { if (e.target === e.currentTarget) closeSheet(); }}>
-      <div ref={dialogRef} className={styles.sheet} role="dialog" aria-modal="true" aria-labelledby="filters-title">
+    <Sheet open={sheetOpen} onOpenChange={(open) => { if (!open) closeSheet(); }}>
+      <SheetContent
+        side="bottom"
+        showCloseButton={false}
+        className={cn('mx-auto w-full border-0 p-0', styles.sheet)}
+      >
         <span className={styles.handle} aria-hidden="true" />
         <div className={styles.head}>
-          <h2 id="filters-title" className="type-h-m">Filtres</h2>
-          <button ref={closeRef} type="button" className={styles.close} onClick={closeSheet} aria-label="Fermer les filtres">
+          <SheetTitle id="filters-title" className="type-h-m">Filtres</SheetTitle>
+          <SheetDescription className="visually-hidden">
+            Filtrer les bornes de recharge par type, puissance minimale, opérateur, accès et gouvernorat.
+          </SheetDescription>
+          <button type="button" className={styles.close} onClick={closeSheet} aria-label="Fermer les filtres">
             <Icon name="close" size={20} />
           </button>
         </div>
@@ -80,8 +60,8 @@ export default function FilterSheet() {
             </div>
           </section>
 
-          <fieldset className={styles.group}>
-            <legend className="type-label-m">Puissance minimale</legend>
+          <FieldSet className={styles.group}>
+            <FieldLegend variant="label" className="type-label-m">Puissance minimale</FieldLegend>
             <div className={styles.radios}>
               {POWER_OPTIONS.map((o) => (
                 <label key={o.value} className={styles.radio}>
@@ -91,7 +71,7 @@ export default function FilterSheet() {
                 </label>
               ))}
             </div>
-          </fieldset>
+          </FieldSet>
 
           <section className={styles.group} aria-labelledby="f-operator">
             <h3 id="f-operator" className="type-label-m">Opérateur</h3>
@@ -128,14 +108,13 @@ export default function FilterSheet() {
               ))}
             </div>
           </section>
-
         </div>
 
         <div className={styles.actions}>
           <Button variant="secondary" block onClick={resetFilters}>Réinitialiser</Button>
           <Button block onClick={closeSheet}>Afficher {n} {n === 1 ? 'station' : 'stations'}</Button>
         </div>
-      </div>
-    </div>
+      </SheetContent>
+    </Sheet>
   );
 }

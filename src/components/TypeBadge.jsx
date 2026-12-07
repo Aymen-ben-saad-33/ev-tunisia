@@ -1,3 +1,5 @@
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 import Icon from './icons/Icon.jsx';
 import styles from './TypeBadge.module.css';
 
@@ -8,15 +10,20 @@ const TYPE_DETAILS = {
   UNKNOWN: { label: 'Type inconnu', icon: 'info', style: 'unknown' },
 };
 
+/** Adaptateur mince au-dessus de shadcn/ui Badge (@/components/ui/badge). */
 export default function TypeBadge({ chargerType, hasLocation = true, showLocationStatus = true }) {
   const type = TYPE_DETAILS[chargerType] ?? TYPE_DETAILS.UNKNOWN;
   return (
     <span className={styles.group}>
-      <span className={`${styles.badge} ${styles[type.style]} type-label-s`}>
+      <Badge variant="ghost" className={cn('h-auto rounded-none p-0 hover:bg-transparent', styles.badge, styles[type.style], 'type-label-s')}>
         <Icon name={type.icon} size={16} />
         {type.label}
-      </span>
-      {showLocationStatus && !hasLocation && <span className={`${styles.position} type-label-s`}>Position non vérifiée</span>}
+      </Badge>
+      {showLocationStatus && !hasLocation && (
+        <Badge variant="secondary" className={cn('h-auto', styles.position, 'type-label-s')}>
+          Position non vérifiée
+        </Badge>
+      )}
     </span>
   );
 }

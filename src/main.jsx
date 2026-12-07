@@ -9,6 +9,7 @@ import '@fontsource/inter/800.css';
 import 'leaflet/dist/leaflet.css';
 import './styles/tokens.css';
 import './styles/app-tokens.css';
+import './styles/shadcn-theme.css';
 import './styles/base.css';
 import App from './App.jsx';
 import AppErrorBoundary from './app/AppErrorBoundary.jsx';

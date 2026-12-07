@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import Icon from './icons/Icon.jsx';
 import {
   calculateChargeEstimate,
@@ -57,8 +59,8 @@ export default function StationChargingTools({ station }) {
       </header>
 
       <div className={styles.fields}>
-        <div className={styles.field}>
-          <label className={`${styles.fieldLabel} type-label-s`} htmlFor="battery-capacity">Capacité (kWh)</label>
+        <Field className={styles.field}>
+          <FieldLabel className={`${styles.fieldLabel} type-label-s`} htmlFor="battery-capacity">Capacité (kWh)</FieldLabel>
           <span className={styles.inputWithSuffix}>
             <input
               id="battery-capacity"
@@ -72,9 +74,9 @@ export default function StationChargingTools({ station }) {
             />
             <span className={styles.suffix} aria-hidden="true">kWh</span>
           </span>
-        </div>
-        <div className={styles.field}>
-          <label className={`${styles.fieldLabel} type-label-s`} htmlFor="current-charge">Charge actuelle (%)</label>
+        </Field>
+        <Field className={styles.field}>
+          <FieldLabel className={`${styles.fieldLabel} type-label-s`} htmlFor="current-charge">Charge actuelle (%)</FieldLabel>
           <input
             id="current-charge"
             type="number"
@@ -85,9 +87,9 @@ export default function StationChargingTools({ station }) {
             className="type-body-m"
             onChange={updateField(setCurrentSoc)}
           />
-        </div>
-        <div className={styles.field}>
-          <label className={`${styles.fieldLabel} type-label-s`} htmlFor="target-charge">Charge cible (%)</label>
+        </Field>
+        <Field className={styles.field}>
+          <FieldLabel className={`${styles.fieldLabel} type-label-s`} htmlFor="target-charge">Charge cible (%)</FieldLabel>
           <input
             id="target-charge"
             type="number"
@@ -98,9 +100,9 @@ export default function StationChargingTools({ station }) {
             className="type-body-m"
             onChange={updateField(setTargetSoc)}
           />
-        </div>
-        <div className={styles.field}>
-          <label className={`${styles.fieldLabel} type-label-s`} htmlFor="charge-rate">Tarif (TND/kWh)</label>
+        </Field>
+        <Field className={styles.field}>
+          <FieldLabel className={`${styles.fieldLabel} type-label-s`} htmlFor="charge-rate">Tarif (TND/kWh)</FieldLabel>
           <input
             id="charge-rate"
             type="number"
@@ -110,19 +112,23 @@ export default function StationChargingTools({ station }) {
             className="type-body-m"
             onChange={updateField(setRate)}
           />
-        </div>
+        </Field>
       </div>
 
       {powerOptions.length > 1 ? (
-        <label className={styles.powerField}>
-          <span className="type-label-s">Puissance utilisée</span>
-          <select className="type-body-m" value={selectedPower} onChange={updateField(setSelectedPower)}>
-            <option value="">Choisir une puissance</option>
-            {powerOptions.map((power) => (
-              <option key={power} value={power}>{formatKw(power)}</option>
-            ))}
-          </select>
-        </label>
+        <div className={styles.powerField}>
+          <FieldLabel className={`${styles.fieldLabel} type-label-s`} htmlFor="charge-power-select">Puissance utilisée</FieldLabel>
+          <Select value={selectedPower} onValueChange={setSelectedPower}>
+            <SelectTrigger id="charge-power-select" className="min-h-11 w-full rounded-[var(--radius-control)] border-transparent bg-[var(--surface-secondary)] text-foreground">
+              <SelectValue placeholder="Choisir une puissance" />
+            </SelectTrigger>
+            <SelectContent position="popper" className="z-[1400]">
+              {powerOptions.map((power) => (
+                <SelectItem key={power} value={String(power)}>{formatKw(power)}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       ) : (
         <p className={`${styles.powerSummary} type-body-s text-muted`}>
           Puissance utilisée : <strong className="type-label-m">{powerOptions.length ? formatKw(powerOptions[0]) : 'Non communiquée'}</strong>

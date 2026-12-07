@@ -21,6 +21,7 @@
   text-decoration: none;
   box-shadow: var(--shadow-border);
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--duration-fast) var(--ease-out),
     border-color var(--duration-fast) var(--ease-out),
@@ -28,14 +29,23 @@
     transform var(--duration-fast) var(--ease-out);
 }
 
-.card:hover {
-  box-shadow: var(--shadow-border-hover);
+@media (hover: hover) {
+  .card:hover {
+    box-shadow: var(--shadow-border-hover);
+  }
 }
 .card:active { transform: scale(var(--press-scale)); }
-.selected, .selected:hover {
+.selected {
   border-color: var(--brand-accent);
   background: var(--ev-green-tint);
   box-shadow: 0 0 0 1px var(--brand-accent);
+}
+@media (hover: hover) {
+  .selected:hover {
+    border-color: var(--brand-accent);
+    background: var(--ev-green-tint);
+    box-shadow: 0 0 0 1px var(--brand-accent);
+  }
 }
 
 .iconBox {
@@ -122,5 +132,10 @@
     column-gap: var(--space-2);
     padding: var(--space-3);
   }
-  .iconBox { width: 36px; height: 36px; border-radius: 6px; }
+
+  .iconBox {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+  }
 }

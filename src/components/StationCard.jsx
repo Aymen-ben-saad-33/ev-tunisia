@@ -1,5 +1,7 @@
 import { memo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { Item } from '@/components/ui/item';
+import { cn } from '@/lib/utils';
 import Icon from './icons/Icon.jsx';
 import TypeBadge from './TypeBadge.jsx';
 import AccessBadge from './AccessBadge.jsx';
@@ -7,7 +9,7 @@ import { formatConnectors, formatDistance, formatPower } from '../shared/utils/f
 import styles from './StationCard.module.css';
 
 /**
- * Carte d'une borne.
+ * Carte d'une borne — adaptateur mince au-dessus de shadcn/ui Item (@/components/ui/item).
  *  - avec `to`       : la carte est un lien (page détail)
  *  - avec `onSelect` : la carte est un bouton (sélection sur la carte)
  */
@@ -33,9 +35,19 @@ function StationCard({ station, to, onSelect, selected = false }) {
       </span>
     </>
   );
-  const cls = `${styles.card} ${selected ? styles.selected : ''}`;
-  if (to) return <Link to={to} state={{ backgroundLocation: location }} className={cls}>{body}</Link>;
-  return <button type="button" className={cls} onClick={() => onSelect(station.id)} aria-pressed={selected}>{body}</button>;
+  const cls = cn(styles.card, selected && styles.selected);
+  if (to) {
+    return (
+      <Item asChild variant="default" className={cls}>
+        <Link to={to} state={{ backgroundLocation: location }}>{body}</Link>
+      </Item>
+    );
+  }
+  return (
+    <Item asChild variant="default" className={cls}>
+      <button type="button" onClick={() => onSelect(station.id)} aria-pressed={selected}>{body}</button>
+    </Item>
+  );
 }
 
 export default memo(StationCard);

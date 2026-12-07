@@ -1,33 +1,35 @@
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import Icon from './icons/Icon.jsx';
 
-/** Contrôle segmenté iOS (Clair / Sombre) préservant la préférence ev-tunisia-theme. */
+/** Contrôle segmenté (Clair / Sombre) — adaptateur sur shadcn/ui ToggleGroup préservant ev-tunisia-theme. */
 export default function ThemeToggle({ theme, onToggle, className = '' }) {
   const isDark = theme === 'dark';
 
   const selectTheme = (next) => {
+    if (!next) return;
     if ((next === 'dark') !== isDark) onToggle();
   };
 
   return (
-    <div className={className} role="group" aria-label="Choisir l’apparence">
-      <button
-        type="button"
-        data-active={!isDark ? 'true' : 'false'}
-        aria-pressed={!isDark}
-        onClick={() => selectTheme('light')}
-      >
-        <Icon name="light_mode" size={18} />
-        <span>Clair</span>
-      </button>
-      <button
-        type="button"
-        data-active={isDark ? 'true' : 'false'}
-        aria-pressed={isDark}
-        onClick={() => selectTheme('dark')}
-      >
-        <Icon name="dark_mode" size={18} />
-        <span>Sombre</span>
-      </button>
-    </div>
+    <ToggleGroup
+      type="single"
+      value={isDark ? 'dark' : 'light'}
+      onValueChange={selectTheme}
+      className={className}
+      aria-label="Choisir l’apparence"
+    >
+      <ToggleGroupItem value="light" asChild>
+        <button type="button" data-active={!isDark ? 'true' : 'false'}>
+          <Icon name="light_mode" size={18} />
+          <span>Clair</span>
+        </button>
+      </ToggleGroupItem>
+      <ToggleGroupItem value="dark" asChild>
+        <button type="button" data-active={isDark ? 'true' : 'false'}>
+          <Icon name="dark_mode" size={18} />
+          <span>Sombre</span>
+        </button>
+      </ToggleGroupItem>
+    </ToggleGroup>
   );
 }

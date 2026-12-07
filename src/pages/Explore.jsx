@@ -1,4 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect } from 'react';
+import { toast } from 'sonner';
+import { Spinner } from '@/components/ui/spinner';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import EmptyState from '../components/EmptyState.jsx';
 import FilterChips from '../components/FilterChips.jsx';
 import Icon from '../components/icons/Icon.jsx';
@@ -75,6 +78,10 @@ export default function Explore({ mode }) {
     });
   }, [map, select, selectedId]);
 
+  useEffect(() => {
+    if (notice) toast(notice);
+  }, [notice]);
+
   // Échap ferme l'itinéraire ou la fiche de la borne sélectionnée (si la fenêtre de filtres n'est pas ouverte)
   useEffect(() => {
     const onKey = (e) => {
@@ -114,7 +121,16 @@ export default function Explore({ mode }) {
   // Zone carte : carte + bouton « Ma position » + fiche de la borne sélectionnée
   const mapArea = online ? (
     <>
-      <Suspense fallback={<div className={styles.mapLoading} role="status">Chargement de la carte…</div>}>
+      <Suspense
+        fallback={(
+          <div className={styles.mapLoading} role="status">
+            <span className="inline-flex items-center gap-2">
+              <Spinner size={18} />
+              Chargement de la carte…
+            </span>
+          </div>
+        )}
+      >
         <StationMap
           stations={filteredStations}
           selectedId={selectedId}
@@ -129,9 +145,14 @@ export default function Explore({ mode }) {
         />
       </Suspense>
       <div className={styles.bottomStack}>
-        <button type="button" className={styles.fab} onClick={handleLocate} disabled={locating} aria-label="Me localiser" title="Me localiser">
-          <Icon name="my_location" size={24} />
-        </button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button type="button" className={styles.fab} onClick={handleLocate} disabled={locating} aria-label="Me localiser">
+              <Icon name="my_location" size={24} />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="left">Me localiser</TooltipContent>
+        </Tooltip>
         {routeStation ? (
           <RouteBanner
             destination={routeStation}

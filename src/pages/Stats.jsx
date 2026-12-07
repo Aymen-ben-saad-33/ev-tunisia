@@ -1,14 +1,35 @@
 import { useMemo } from 'react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Label,
+  LabelList,
+  Pie,
+  PieChart,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from '@/components/ui/chart';
 import { inventoryMetadata, useStations } from '../features/bornes/index.js';
 import {
   countByGovernorate,
   countByOperator,
+  countByType,
   getPossibleDuplicateDisclosure,
   highPowerCount,
   lowPowerCount,
   totalStations,
   uniqueSiteCountNote,
 } from '../features/statistiques/index.js';
+import StatsKpiCards from '../features/statistiques/components/StatsKpiCards.jsx';
+import StatsDimensionChart from '../features/statistiques/components/StatsDimensionChart.jsx';
+import StationsDataTable from '../features/statistiques/components/StationsDataTable.jsx';
+import useMediaQuery from '../hooks/useMediaQuery.js';
 import { formatDate } from '../shared/utils/format.js';
 import styles from './Stats.module.css';
 
@@ -19,24 +40,95 @@ const accessLabels = {
   unknown: 'Accès non précisé',
 };
 
+const chargerTypeLabels = {
+  AC: 'AC (courant alternatif)',
+  DC: 'DC (courant continu)',
+  MIXED: 'Mixte (AC & DC)',
+};
+
+const accessChartConfig = {
+  value: {
+    label: 'Stations',
+  },
+  public: {
+    label: accessLabels.public,
+    color: 'var(--chart-1)',
+  },
+  clients: {
+    label: accessLabels.clients,
+    color: 'var(--chart-2)',
+  },
+  restricted: {
+    label: accessLabels.restricted,
+    color: 'var(--chart-3)',
+  },
+  unknown: {
+    label: accessLabels.unknown,
+    color: 'var(--chart-4)',
+  },
+};
+
+const powerChartConfig = {
+  count: {
+    label: 'Stations',
+  },
+  fast: {
+    label: 'Rapide ≥ 50 kW',
+    color: 'var(--chart-1)',
+  },
+  standard: {
+    label: 'Standard < 50 kW',
+    color: 'var(--chart-2)',
+  },
+  unknown: {
+    label: 'Puissance non précisée',
+    color: 'var(--chart-4)',
+  },
+};
+
 const percentage = (value, total) => (total ? Math.round((value / total) * 100) : 0);
 
 /** Statistiques du réseau calculées sur toutes les stations. */
 export default function Stats() {
   const { stations } = useStations();
+  const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const isWide = useMediaQuery('(min-width: 720px)');
+  const isTabletOrDesktop = useMediaQuery('(min-width: 768px)');
+  const animateCharts = !prefersReducedMotion;
 
   const total = totalStations(stations);
   const fast = highPowerCount(stations, 50);
   const standard = lowPowerCount(stations, 50);
   const powerUnknown = Math.max(0, total - fast - standard);
   const duplicateDisclosure = getPossibleDuplicateDisclosure(stations);
-  const topGovernorates = useMemo(
-    () => countByGovernorate(stations).slice(0, 5),
+
+  const governorateRows = useMemo(() => countByGovernorate(stations), [stations]);
+  const governorateCount = governorateRows.filter(({ governorate }) => governorate !== 'Non précisé').length;
+  const topGovernorates = governorateRows.slice(0, 5);
+
+  const typeRows = useMemo(
+    () => countByType(stations).map(({ type, count }) => ({
+      type,
+      label: chargerTypeLabels[type] ?? type,
+      count,
+      fill: `var(--color-${type})`,
+    })),
     [stations]
   );
+  const acCount = typeRows.find(({ type }) => type === 'AC')?.count ?? 0;
+  const dcCount = typeRows.find(({ type }) => type === 'DC')?.count ?? 0;
+  const mixedCount = typeRows.find(({ type }) => type === 'MIXED')?.count ?? 0;
+
   const operatorRows = useMemo(() => countByOperator(stations), [stations]);
-  const topOperators = operatorRows.slice(0, 5);
+  const topOperators = useMemo(
+    () => operatorRows.slice(0, 5).map(({ operator, count }) => ({
+      operator: operator === 'Non precise (OCM)' ? 'Opérateur non précisé' : operator,
+      count,
+    })),
+    [operatorRows]
+  );
   const operatorCount = operatorRows.filter(({ operator }) => operator !== 'Non precise (OCM)').length;
+
   const connectorCounts = useMemo(
     () => stations.reduce((counts, station) => {
       station.connectors.forEach((connector) => {
@@ -47,8 +139,8 @@ export default function Stats() {
     [stations]
   );
   const connectors = Object.entries(connectorCounts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'fr'));
-  const largestOperator = topOperators[0];
   const updateDate = formatDate(inventoryMetadata.generated_on);
+
   const accessCounts = useMemo(
     () => stations.reduce((counts, station) => {
       const access = station.access ?? 'unknown';
@@ -60,14 +152,31 @@ export default function Stats() {
   const publicAccess = (accessCounts.public ?? 0) + (accessCounts.public_operator_listed ?? 0);
   const clientAccess = accessCounts.customers_only ?? 0;
   const typeRestricted = (accessCounts.membership_required ?? 0) + (accessCounts.private_notice_required ?? 0);
-  const accessBreakdown = [
-    { key: 'public', value: publicAccess },
-    { key: 'clients', value: clientAccess },
-    { key: 'restricted', value: typeRestricted },
-    { key: 'unknown', value: Math.max(0, total - publicAccess - clientAccess - typeRestricted) },
-  ];
-  const largestGovernorate = topGovernorates[0];
-  const nextGovernorate = topGovernorates[1];
+  const accessBreakdown = useMemo(
+    () => [
+      { key: 'public', label: accessLabels.public, value: publicAccess, fill: 'var(--color-public)' },
+      { key: 'clients', label: accessLabels.clients, value: clientAccess, fill: 'var(--color-clients)' },
+      { key: 'restricted', label: accessLabels.restricted, value: typeRestricted, fill: 'var(--color-restricted)' },
+      { key: 'unknown', label: accessLabels.unknown, value: Math.max(0, total - publicAccess - clientAccess - typeRestricted), fill: 'var(--color-unknown)' },
+    ].filter(({ value }) => value > 0),
+    [clientAccess, publicAccess, total, typeRestricted]
+  );
+
+  const powerBreakdown = useMemo(
+    () => [
+      { key: 'fast', shortLabel: '≥ 50 kW', label: 'Rapide ≥ 50 kW', count: fast, fill: 'var(--color-fast)' },
+      { key: 'standard', shortLabel: '< 50 kW', label: 'Standard < 50 kW', count: standard, fill: 'var(--color-standard)' },
+      ...(powerUnknown > 0
+        ? [{ key: 'unknown', shortLabel: 'Non précisée', label: 'Puissance non précisée', count: powerUnknown, fill: 'var(--color-unknown)' }]
+        : []),
+    ],
+    [fast, powerUnknown, standard]
+  );
+
+  const accessAriaLabel = accessBreakdown
+    .map(({ label, value }) => `${label} : ${value} (${percentage(value, total)}%)`)
+    .join(', ');
+  const powerAriaLabel = `${fast} bornes rapides de 50 kW ou plus, ${standard} bornes de moins de 50 kW, ${powerUnknown} sans puissance précisée`;
 
   return (
     <div className={styles.page}>
@@ -79,76 +188,109 @@ export default function Stats() {
             Inventaire non exhaustif : {duplicateDisclosure.text} {uniqueSiteCountNote}
           </p>
         </div>
-        <div className={styles.totalBadge} aria-label={`${total} stations recensées en Tunisie; inventaire non exhaustif`}>
-          <strong className="type-kpi">{total}</strong>
-          <span className="type-body-s">Stations recensées <br />en Tunisie</span>
-        </div>
       </header>
 
-      <section className={styles.insights} aria-label="Comprendre le réseau de recharge">
-        <article className={styles.card} aria-labelledby="geography-title">
-          <div className={styles.cardHeading}>
-            <h2 id="geography-title" className="type-h-m">Répartition par gouvernorat</h2>
-            <p className="type-body-s">Les cinq zones qui regroupent le plus de stations.</p>
-          </div>
-          <div className={styles.geographyChart} role="list" aria-label="Stations par gouvernorat">
-            {topGovernorates.map(({ governorate, count }) => (
-              <div className={styles.geoRow} role="listitem" key={governorate}>
-                <div className={styles.geoLabel}>
-                  <span className="type-body-s">{governorate}</span>
-                  <strong className="type-label-s">{count} {count > 1 ? 'bornes' : 'borne'}</strong>
-                </div>
-                <div
-                  className={styles.geoTrack}
-                  role="img"
-                  aria-label={`${governorate} : ${count} ${count > 1 ? 'bornes' : 'borne'}`}
-                >
-                  <span style={{ width: `${largestGovernorate ? (count / largestGovernorate.count) * 100 : 0}%` }} />
-                </div>
-              </div>
-            ))}
-          </div>
-          <p className={`${styles.insight} type-body-s`}>
-            {largestGovernorate && nextGovernorate
-              ? `${largestGovernorate.governorate} arrive en tête. Avec ${nextGovernorate.governorate}, ces deux gouvernorats regroupent ${largestGovernorate.count + nextGovernorate.count} stations.`
-              : 'La répartition territoriale évolue avec les stations recensées.'}
-          </p>
-        </article>
+      <StatsKpiCards
+        total={total}
+        governorateCount={governorateCount}
+        topGovernorate={topGovernorates[0]}
+        acCount={acCount}
+        dcCount={dcCount}
+        mixedCount={mixedCount}
+        fastCount={fast}
+        standardCount={standard}
+        updateDate={updateDate}
+      />
 
+      <StatsDimensionChart
+        total={total}
+        topGovernorates={topGovernorates}
+        topOperators={topOperators}
+        operatorCount={operatorCount}
+        typeRows={typeRows}
+        accessBreakdown={accessBreakdown}
+        isWide={isWide}
+        animateCharts={animateCharts}
+      />
+
+      <section className={styles.insights} aria-label="Accès et niveaux de puissance">
         <article className={styles.card} aria-labelledby="access-title">
           <div className={styles.cardHeading}>
             <h2 id="access-title" className="type-h-m">Disponibilité & accès</h2>
             <p className="type-body-s">Les conditions d’accès indiquées par les opérateurs.</p>
           </div>
-          <div className={styles.accessContent}>
-            <div className={styles.accessVisual}>
-              <strong className={styles.accessTotal}>
-                <span className="type-kpi">{total}</span>
-                <small className="type-body-s">stations</small>
-              </strong>
-              <div
-                className={styles.accessTrack}
-                role="img"
-                aria-label={accessBreakdown.map(({ key, value }) => `${accessLabels[key]} : ${value}`).join(', ')}
-              >
-                {accessBreakdown.filter(({ value }) => value > 0).map(({ key, value }) => (
-                  <span
-                    className={styles[`accessSegment${key}`]}
-                    key={key}
-                    style={{ width: `${total ? (value / total) * 100 : 0}%` }}
+          <div className={styles.donutLayout}>
+            <div className={styles.donutStage} role="img" aria-label={`Conditions d’accès : ${accessAriaLabel}`}>
+              <ChartContainer config={accessChartConfig} className={styles.donutChartContainer}>
+                <PieChart>
+                  <ChartTooltip
+                    cursor={false}
+                    content={
+                      <ChartTooltipContent
+                        hideLabel
+                        nameKey="key"
+                        formatter={(value, _name, item) => (
+                          <div className={styles.tooltipRow}>
+                            <span>{item.payload.label}</span>
+                            <strong>{value} ({percentage(value, total)}%)</strong>
+                          </div>
+                        )}
+                      />
+                    }
                   />
-                ))}
-              </div>
+                  <Pie
+                    data={accessBreakdown}
+                    dataKey="value"
+                    nameKey="key"
+                    innerRadius={52}
+                    outerRadius={76}
+                    paddingAngle={3}
+                    cornerRadius={5}
+                    strokeWidth={0}
+                    isAnimationActive={animateCharts}
+                    animationDuration={450}
+                  >
+                    <Label
+                      content={({ viewBox }) => {
+                        if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
+                          return (
+                            <text
+                              x={viewBox.cx}
+                              y={viewBox.cy}
+                              textAnchor="middle"
+                              dominantBaseline="middle"
+                            >
+                              <tspan
+                                x={viewBox.cx}
+                                y={viewBox.cy - 4}
+                                className={styles.donutCenterValue}
+                              >
+                                {total}
+                              </tspan>
+                              <tspan
+                                x={viewBox.cx}
+                                y={viewBox.cy + 16}
+                                className={styles.donutCenterSub}
+                              >
+                                stations
+                              </tspan>
+                            </text>
+                          );
+                        }
+                        return null;
+                      }}
+                    />
+                  </Pie>
+                </PieChart>
+              </ChartContainer>
             </div>
             <div className={styles.legend}>
-              {accessBreakdown.filter(({ value }) => value > 0).map(({ key, value }) => (
+              {accessBreakdown.map(({ key, label, value }) => (
                 <div className={`${styles.legendRow} type-body-s`} data-access={key} key={key}>
-                  <i
-                    className={styles[`accessKey${key}`]}
-                  />
-                  <span>{accessLabels[key]}</span>
+                  <i className={styles[`accessKey${key}`]} aria-hidden="true" />
+                  <span>{label}</span>
                   <strong className="type-label-s">{percentage(value, total)}%</strong>
-                  <small className="type-body-s">{value}</small>
+                  <small className="type-body-s">{value} {value > 1 ? 'stations' : 'station'}</small>
                 </div>
               ))}
             </div>
@@ -162,26 +304,67 @@ export default function Stats() {
           </p>
         </article>
 
-        <article className={`${styles.card} ${styles.powerCard}`} aria-labelledby="power-title">
+        <article className={styles.card} aria-labelledby="power-title">
           <div className={styles.cardHeading}>
             <h2 id="power-title" className="type-h-m">Recharge rapide ou standard</h2>
             <p className="type-body-s">{fast} bornes rapides (≥ 50 kW) sur {total} stations.</p>
           </div>
-          <div
-            className={styles.powerTrack}
-            role="img"
-            aria-label={`${fast} bornes rapides de 50 kW ou plus, ${standard} bornes de moins de 50 kW, ${powerUnknown} sans puissance précisée`}
-          >
-          <span className={styles.fastSegment} style={{ width: `${total ? (fast / total) * 100 : 0}%` }} />
-          <span className={styles.standardSegment} style={{ width: `${total ? (standard / total) * 100 : 0}%` }} />
-          <span className={styles.unknownPowerSegment} style={{ width: `${total ? (powerUnknown / total) * 100 : 0}%` }} />
+          <div className={styles.chartStage} role="img" aria-label={powerAriaLabel}>
+            <ChartContainer config={powerChartConfig} className={styles.powerChartContainer}>
+              <BarChart
+                data={powerBreakdown}
+                layout="vertical"
+                margin={{ top: 4, right: 32, left: 4, bottom: 4 }}
+                barCategoryGap="28%"
+              >
+                <CartesianGrid horizontal={false} stroke="var(--border-hairline)" strokeDasharray="3 3" />
+                <XAxis type="number" hide domain={[0, 'dataMax']} />
+                <YAxis
+                  dataKey="shortLabel"
+                  type="category"
+                  tickLine={false}
+                  axisLine={false}
+                  width={88}
+                  tick={{ fill: 'var(--text-primary)', fontSize: 12, fontWeight: 600 }}
+                />
+                <ChartTooltip
+                  cursor={{ fill: 'var(--surface-secondary)', opacity: 0.6 }}
+                  content={
+                    <ChartTooltipContent
+                      hideLabel
+                      nameKey="key"
+                      formatter={(value, _name, item) => (
+                        <div className={styles.tooltipRow}>
+                          <span>{item.payload.label}</span>
+                          <strong>{value} ({percentage(value, total)}%)</strong>
+                        </div>
+                      )}
+                    />
+                  }
+                />
+                <Bar
+                  dataKey="count"
+                  radius={[0, 6, 6, 0]}
+                  barSize={20}
+                  isAnimationActive={animateCharts}
+                  animationDuration={450}
+                >
+                  <LabelList
+                    dataKey="count"
+                    position="right"
+                    offset={8}
+                    className={styles.barValueLabel}
+                  />
+                </Bar>
+              </BarChart>
+            </ChartContainer>
           </div>
           <div className={styles.powerLegend}>
-            <div className="type-body-s"><i className={styles.fastKey} /><span>Rapide ≥ 50 kW</span><strong className="type-label-m">{fast}</strong></div>
-            <div className="type-body-s"><i className={styles.standardKey} /><span>Standard &lt; 50 kW</span><strong className="type-label-m">{standard}</strong></div>
-          {powerUnknown > 0 && (
-            <div className="type-body-s"><i className={styles.unknownPowerKey} /><span>Puissance non précisée</span><strong className="type-label-m">{powerUnknown}</strong></div>
-          )}
+            <div className="type-body-s"><i className={styles.fastKey} aria-hidden="true" /><span>Rapide ≥ 50 kW</span><strong className="type-label-m">{fast}</strong></div>
+            <div className="type-body-s"><i className={styles.standardKey} aria-hidden="true" /><span>Standard &lt; 50 kW</span><strong className="type-label-m">{standard}</strong></div>
+            {powerUnknown > 0 && (
+              <div className="type-body-s"><i className={styles.unknownPowerKey} aria-hidden="true" /><span>Puissance non précisée</span><strong className="type-label-m">{powerUnknown}</strong></div>
+            )}
           </div>
           <p className={`${styles.insight} type-body-s`}>
             Privilégiez les bornes DC pour les trajets longs et les bornes AC en ville ou lors d’un stationnement prolongé.
@@ -189,34 +372,14 @@ export default function Stats() {
         </article>
       </section>
 
-      <section className={styles.secondaryInsights} aria-label="Opérateurs, prises et sources">
-        <article className={styles.card} aria-labelledby="operators-title">
-          <div className={styles.cardHeading}>
-            <h2 id="operators-title" className="type-h-m">Les opérateurs</h2>
-            <p className="type-body-s">Les principaux noms associés aux stations répertoriées.</p>
-          </div>
-          <div className={styles.operatorChart} role="list" aria-label="Stations par opérateur">
-            {topOperators.map(({ operator, count }) => (
-              <div className={styles.operatorRow} role="listitem" key={operator}>
-                <div className={styles.geoLabel}>
-                  <span className="type-body-s">{operator === 'Non precise (OCM)' ? 'Opérateur non précisé' : operator}</span>
-                  <strong className="type-label-s">{count}</strong>
-                </div>
-                <div
-                  className={styles.geoTrack}
-                  role="img"
-                  aria-label={`${operator} : ${count} ${count > 1 ? 'stations' : 'station'}`}
-                >
-                  <span style={{ width: `${largestOperator ? (count / largestOperator.count) * 100 : 0}%` }} />
-                </div>
-              </div>
-            ))}
-          </div>
-          <p className={`${styles.insight} type-body-s`}>
-            {operatorCount} noms de gestionnaires ou de lieux d’accueil sont identifiés; une station reste attribuée à un opérateur non précisé. Les moyens d’accès et de paiement peuvent varier.
-          </p>
-        </article>
+      <section aria-label="Inventaire détaillé des bornes">
+        <StationsDataTable
+          stations={stations}
+          isTabletOrDesktop={isTabletOrDesktop}
+        />
+      </section>
 
+      <section className={styles.secondaryInsights} aria-label="Prises et sources de données">
         <article className={styles.card} aria-labelledby="connectors-title">
           <div className={styles.cardHeading}>
             <h2 id="connectors-title" className="type-h-m">Types de prises</h2>

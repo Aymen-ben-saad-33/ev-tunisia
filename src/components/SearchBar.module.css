@@ -54,18 +54,23 @@
   border-radius: var(--ev-radius-sm);
   background: transparent;
   color: var(--text-secondary);
+  -webkit-tap-highlight-color: transparent;
   transition: background-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
 }
 
-.iconBtn:hover {
-  background: var(--surface-secondary);
+@media (hover: hover) {
+  .iconBtn:hover {
+    background: var(--surface-secondary);
+  }
 }
 
 .filterBtn {
   background: var(--ev-green);
   color: var(--ev-on-accent);
 }
-.filterBtn:hover { background: var(--ev-green-hover); }
+@media (hover: hover) {
+  .filterBtn:hover { background: var(--ev-green-hover); }
+}
 .iconBtn:active, .filterBtn:active { transform: scale(var(--press-scale)); }
 .count {
   position: absolute;

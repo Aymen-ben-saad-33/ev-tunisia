@@ -17,4 +17,34 @@ export const iconPaths = {
     circles: [{ cx: 12, cy: 12, r: 4 }],
     paths: ['M12 3v2', 'M12 19v2', 'M3 12h2', 'M19 12h2', 'M5.6 5.6l1.4 1.4', 'M17 17l1.4 1.4', 'M5.6 18.4L7 17', 'M17 7l1.4-1.4'],
   },
+  check: {
+    paths: ['M5 13l4 4L19 7'],
+  },
+  chevron_down: {
+    paths: ['M6 9l6 6 6-6'],
+  },
+  chevron_up: {
+    paths: ['M18 15l-6-6-6 6'],
+  },
+  chevron_left: {
+    paths: ['M15 18l-6-6 6-6'],
+  },
+  chevron_right: {
+    paths: ['M9 18l6-6-6-6'],
+  },
+  arrow_up_down: {
+    paths: ['M7 15l5 5 5-5', 'M7 9l5-5 5 5'],
+  },
+  arrow_up: {
+    paths: ['M12 19V5', 'M5 12l7-7 7 7'],
+  },
+  arrow_down: {
+    paths: ['M12 5v14', 'M19 12l-7 7-7-7'],
+  },
+  columns: {
+    paths: ['M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z', 'M9 5v14', 'M15 5v14'],
+  },
+  loader: {
+    paths: ['M12 3a9 9 0 1 0 9 9'],
+  },
 };

@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { Toaster } from '@/components/ui/sonner';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import BottomNav from './BottomNav.jsx';
 import FilterSheet from './FilterSheet.jsx';
 import SideNav from './SideNav.jsx';
@@ -36,20 +38,23 @@ export default function AppShell() {
   const toggleTheme = () => setTheme((current) => current === 'dark' ? 'light' : 'dark');
 
   return (
-    <div className={styles.shell}>
-      <button
-        type="button"
-        className={`${styles.skipLink} type-label-m`}
-        onClick={() => mainRef.current?.focus()}
-      >
-        Aller au contenu principal
-      </button>
-      <SideNav />
-      <main ref={mainRef} tabIndex={-1} className={`${styles.main} ${hideNav ? styles.noNav : ''}`}>
-        <Outlet context={{ theme, onToggleTheme: toggleTheme }} />
-      </main>
-      {!hideNav && <BottomNav />}
-      <FilterSheet />
-    </div>
+    <TooltipProvider delayDuration={300}>
+      <div className={styles.shell}>
+        <button
+          type="button"
+          className={`${styles.skipLink} type-label-m`}
+          onClick={() => mainRef.current?.focus()}
+        >
+          Aller au contenu principal
+        </button>
+        <SideNav />
+        <main ref={mainRef} tabIndex={-1} className={`${styles.main} ${hideNav ? styles.noNav : ''}`}>
+          <Outlet context={{ theme, onToggleTheme: toggleTheme }} />
+        </main>
+        {!hideNav && <BottomNav />}
+        <FilterSheet />
+        <Toaster theme={theme} position="top-center" />
+      </div>
+    </TooltipProvider>
   );
 }

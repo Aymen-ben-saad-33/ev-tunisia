@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import Button from './Button.jsx';
 import Icon from './icons/Icon.jsx';
 import { formatDistance, formatDuration } from '../shared/utils/format.js';
@@ -80,9 +81,11 @@ export default function RouteBanner({
           )}
 
           {pickingOrigin && (
-            <p className={`${styles.pickHint} type-body-s`} role="status">
-              Cliquez n’importe où sur la carte pour définir le point de départ.
-            </p>
+            <Alert className={styles.pickHint} role="status">
+              <AlertDescription className="type-body-s text-foreground">
+                Cliquez n’importe où sur la carte pour définir le point de départ.
+              </AlertDescription>
+            </Alert>
           )}
 
           <div className={styles.actions}>
@@ -108,9 +111,11 @@ export default function RouteBanner({
 
       {!loading && !route && originError && (
         <>
-          <p className={`${styles.notice} type-body-s`} role="status">
-            {originError}
-          </p>
+          <Alert className={styles.notice} role="status">
+            <AlertDescription className="type-body-s text-foreground">
+              {originError}
+            </AlertDescription>
+          </Alert>
           <div className={styles.actions}>
             <Button onClick={onUseTunis}>Partir de Tunis</Button>
             <Button variant="secondary" icon="my_location" onClick={onRequestLocation}>

@@ -1,3 +1,5 @@
+import { Empty } from '@/components/ui/empty';
+import { cn } from '@/lib/utils';
 import Button from './Button.jsx';
 import Icon from './icons/Icon.jsx';
 import noResultsLight from '../assets/empty-states/no-results-light.svg';
@@ -23,11 +25,11 @@ const CONTENT = {
   },
 };
 
-/** États vides : variant = "no-results" | "offline". `compact` = petite carte sans illustration. */
+/** États vides — adaptateur sur shadcn/ui Empty (@/components/ui/empty). */
 export default function EmptyState({ variant = 'no-results', onAction, compact = false, title, message, actionLabel }) {
   const c = CONTENT[variant];
   return (
-    <section className={`${styles.state} ${compact ? styles.compact : ''}`} aria-live="polite">
+    <Empty as="section" className={cn('border-solid', styles.state, compact && styles.compact)} aria-live="polite">
       {compact ? (
         <span className={`${styles.iconBox} ${variant === 'offline' ? styles.iconOffline : ''}`}><Icon name={c.icon} size={24} /></span>
       ) : (
@@ -39,6 +41,6 @@ export default function EmptyState({ variant = 'no-results', onAction, compact =
       <h2 className={compact ? 'type-label-m' : 'type-h-m'}>{title ?? c.title}</h2>
       <p className="type-body-m text-muted">{message ?? c.message}</p>
       {onAction && <Button variant={variant === 'offline' ? 'primary' : 'secondary'} onClick={onAction}>{actionLabel ?? c.action}</Button>}
-    </section>
+    </Empty>
   );
 }
