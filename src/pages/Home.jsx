@@ -32,7 +32,7 @@ export default function Home() {
   return (
     <div className={styles.page}>
       <header className={styles.mobileHeader}>
-        <Logo height={72} />
+        <Logo height={36} />
       </header>
 
       <section className={styles.hero} aria-labelledby="home-title">

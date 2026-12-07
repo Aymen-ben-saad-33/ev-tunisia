@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import Logo from '../components/Logo.jsx';
 import styles from './AppErrorBoundary.module.css';
 
 export default class AppErrorBoundary extends Component {
@@ -19,6 +20,7 @@ export default class AppErrorBoundary extends Component {
     return (
       <main className={styles.page} aria-labelledby="application-error-title">
         <Alert variant="destructive" className={styles.panel}>
+          <Logo variant="mark" height={36} />
           <AlertTitle id="application-error-title" className="type-h-m">Une erreur inattendue est survenue.</AlertTitle>
           <AlertDescription className="type-body-m text-muted">
             L’application n’a pas pu afficher cette page. Rechargez-la pour réessayer.

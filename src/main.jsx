@@ -7,6 +7,7 @@ import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
 import '@fontsource/inter/800.css';
 import 'leaflet/dist/leaflet.css';
+import './styles/brand-tokens.css';
 import './styles/tokens.css';
 import './styles/app-tokens.css';
 import './styles/shadcn-theme.css';

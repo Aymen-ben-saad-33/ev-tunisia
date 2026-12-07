@@ -14,7 +14,7 @@ export default function BottomNav() {
           return (
             <li key={item.to} className={styles.item}>
               <Link to={item.to} className={`${styles.link} ${active ? styles.active : ''}`} aria-current={active ? 'page' : undefined}>
-                <span className={styles.pill}><Icon name={item.icon} size={24} /></span>
+                <span className={styles.pill}><Icon name={item.icon} size={24} filled={active} /></span>
                 <span className="type-label-s">{item.label}</span>
               </Link>
             </li>

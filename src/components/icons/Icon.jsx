@@ -9,11 +9,33 @@ import map from '../../assets/brand/icons/map.svg';
 import myLocation from '../../assets/brand/icons/my_location.svg';
 import person from '../../assets/brand/icons/person.svg';
 import power from '../../assets/brand/icons/power.svg';
+import powerOff from '../../assets/brand/icons/power_off.svg';
+import schedule from '../../assets/brand/icons/schedule.svg';
 import search from '../../assets/brand/icons/search.svg';
+import settings from '../../assets/brand/icons/settings.svg';
 import speed from '../../assets/brand/icons/speed.svg';
+import translate from '../../assets/brand/icons/translate.svg';
 import tune from '../../assets/brand/icons/tune.svg';
 import warning from '../../assets/brand/icons/warning.svg';
-import wifiOff from '../../assets/brand/icons/wifi_off.svg';
+
+import barChartFilled from '../../assets/brand/icons-filled/bar_chart.svg';
+import boltFilled from '../../assets/brand/icons-filled/bolt.svg';
+import electricCarFilled from '../../assets/brand/icons-filled/electric_car.svg';
+import evStationFilled from '../../assets/brand/icons-filled/ev_station.svg';
+import infoFilled from '../../assets/brand/icons-filled/info.svg';
+import locationOnFilled from '../../assets/brand/icons-filled/location_on.svg';
+import mapFilled from '../../assets/brand/icons-filled/map.svg';
+import myLocationFilled from '../../assets/brand/icons-filled/my_location.svg';
+import personFilled from '../../assets/brand/icons-filled/person.svg';
+import powerFilled from '../../assets/brand/icons-filled/power.svg';
+import powerOffFilled from '../../assets/brand/icons-filled/power_off.svg';
+import scheduleFilled from '../../assets/brand/icons-filled/schedule.svg';
+import searchFilled from '../../assets/brand/icons-filled/search.svg';
+import settingsFilled from '../../assets/brand/icons-filled/settings.svg';
+import speedFilled from '../../assets/brand/icons-filled/speed.svg';
+import translateFilled from '../../assets/brand/icons-filled/translate.svg';
+import tuneFilled from '../../assets/brand/icons-filled/tune.svg';
+import warningFilled from '../../assets/brand/icons-filled/warning.svg';
 
 const brandIcons = {
   bar_chart: barChart,
@@ -26,20 +48,43 @@ const brandIcons = {
   my_location: myLocation,
   person,
   power,
+  schedule,
   search,
+  settings,
   speed,
+  translate,
   tune,
   warning,
-  power_off: wifiOff,
+  power_off: powerOff,
+};
+
+const brandIconsFilled = {
+  bar_chart: barChartFilled,
+  bolt: boltFilled,
+  electric_car: electricCarFilled,
+  ev_station: evStationFilled,
+  info: infoFilled,
+  location_on: locationOnFilled,
+  map: mapFilled,
+  my_location: myLocationFilled,
+  person: personFilled,
+  power: powerFilled,
+  schedule: scheduleFilled,
+  search: searchFilled,
+  settings: settingsFilled,
+  speed: speedFilled,
+  translate: translateFilled,
+  tune: tuneFilled,
+  warning: warningFilled,
+  power_off: powerOffFilled,
 };
 
 /**
- * <Icon name="ev_station" size={24} />
- * Colour follows the text colour (currentColor). Pass `label` for a standalone,
- * meaningful icon; omit it when the icon sits next to a visible text label.
+ * <Icon name="ev_station" size={24} filled={isActive} />
+ * Suit currentColor ; outlined par défaut, variante filled pour les états actifs (Brand Pack v1.0).
  */
-export default function Icon({ name, size = 24, className, ...rest }) {
-  const icon = brandIcons[name];
+export default function Icon({ name, size = 24, filled = false, className, ...rest }) {
+  const icon = (filled && brandIconsFilled[name]) || brandIcons[name];
   if (icon) {
     return (
       <span

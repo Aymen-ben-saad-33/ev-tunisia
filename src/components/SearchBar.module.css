@@ -68,10 +68,18 @@
   background: var(--ev-green);
   color: var(--ev-on-accent);
 }
+
 @media (hover: hover) {
-  .filterBtn:hover { background: var(--ev-green-hover); }
+  .filterBtn:hover {
+    background: var(--ev-green-hover);
+  }
 }
-.iconBtn:active, .filterBtn:active { transform: scale(var(--press-scale)); }
+
+.iconBtn:active,
+.filterBtn:active {
+  transform: scale(var(--press-scale));
+}
+
 .count {
   position: absolute;
   top: -5px;
@@ -83,13 +91,13 @@
   place-items: center;
   border-radius: var(--ev-radius-full);
   border: 2px solid var(--surface-primary);
-  background: var(--ev-green-deep);
-  color: var(--ev-white);
+  background: var(--ev-green-800);
+  color: var(--ev-neutral-0);
   font-size: var(--font-size-caption);
   font-weight: 700;
 }
 
 :global([data-theme="dark"]) .count {
-  background: var(--ev-green);
-  color: var(--ev-ink-900);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }

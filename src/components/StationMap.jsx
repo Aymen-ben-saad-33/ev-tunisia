@@ -8,6 +8,12 @@ const TUNISIA_CENTER = [34.0, 9.5];
 const TUNISIA_BOUNDS = [[29.0, 6.0], [39.0, 13.5]];
 const PUBLIC_ACCESS = new Set(['public', 'public_operator_listed']);
 
+const readCssToken = (name, fallback) => {
+  if (typeof window === 'undefined') return fallback;
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return value || fallback;
+};
+
 // Un divIcon par statut d’accès : le HTML vient du composant <Pin />.
 const makeIcon = (type) => {
   const size = PIN_TARGET_SIZE;
@@ -143,7 +149,7 @@ export default function StationMap({
           <Polyline
             positions={route.coordinates}
             pathOptions={{
-              color: '#084C26',
+              color: readCssToken('--ev-green-900', '#005429'),
               weight: 9,
               opacity: 0.35,
               lineCap: 'round',
@@ -153,7 +159,7 @@ export default function StationMap({
           <Polyline
             positions={route.coordinates}
             pathOptions={{
-              color: '#40E182',
+              color: readCssToken('--color-primary', '#40E182'),
               weight: 5,
               opacity: 0.95,
               dashArray: route.fallback ? '8 8' : undefined,

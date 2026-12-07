@@ -57,7 +57,8 @@
   --ev-space-16: 64px;
 }
 
-[data-theme="dark"], .dark {
+[data-theme="dark"],
+.dark {
   --ev-bg: #181919;
   --ev-surface: #242525;
   --ev-surface-elevated: #2C2E2D;

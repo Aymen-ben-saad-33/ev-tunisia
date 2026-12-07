@@ -41,7 +41,8 @@ export default function App() {
           <Route path="bornes" element={<Suspense fallback={<RouteLoading />}><Explore mode="list" /></Suspense>} />
           <Route path="bornes/:id" element={<Suspense fallback={<RouteLoading />}><StationDetail /></Suspense>} />
           <Route path="statistiques" element={<Suspense fallback={<RouteLoading />}><Stats /></Suspense>} />
-          <Route path="profil" element={<Suspense fallback={<RouteLoading />}><Profile /></Suspense>} />
+          <Route path="parametres" element={<Suspense fallback={<RouteLoading />}><Profile /></Suspense>} />
+          <Route path="profil" element={<Navigate to="/parametres" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

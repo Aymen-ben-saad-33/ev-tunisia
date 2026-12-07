@@ -82,7 +82,7 @@ const powerChartConfig = {
   },
   unknown: {
     label: 'Puissance non précisée',
-    color: 'var(--chart-4)',
+    color: 'var(--chart-3)',
   },
 };
 
