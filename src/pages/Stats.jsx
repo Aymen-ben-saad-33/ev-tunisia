@@ -95,7 +95,6 @@ export default function Stats() {
         mixedCount={mixedCount}
         fastCount={fast}
         standardCount={standard}
-        updateDate={FORMATTED_UPDATE_DATE}
       />
 
       <Suspense fallback={<ChartsSkeleton />}>

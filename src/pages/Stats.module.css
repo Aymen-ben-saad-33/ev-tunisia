@@ -817,10 +817,6 @@
     gap: var(--space-6);
   }
 
-  .kpiGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .interactiveHeader {
     flex-direction: row;
     align-items: center;
@@ -845,7 +841,7 @@
 
 @media (min-width: 1080px) {
   .kpiGrid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .donutLayout {

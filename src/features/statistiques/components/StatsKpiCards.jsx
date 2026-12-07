@@ -21,7 +21,6 @@ function StatsKpiCards({
   mixedCount,
   fastCount,
   standardCount,
-  updateDate,
 }) {
   const items = [
     {
@@ -51,13 +50,6 @@ function StatsKpiCards({
       value: String(fastCount),
       detail: `Sur ${total} stations (${standardCount} < 50 kW)`,
       accent: true,
-    },
-    {
-      id: 'updated',
-      label: 'Dernière mise à jour',
-      value: updateDate,
-      detail: 'Sources communautaires et officielles',
-      compactValue: true,
     },
   ];
 
