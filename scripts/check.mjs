@@ -30,10 +30,14 @@ import {
 import { getMapStyleUrl, isWebGLSupported } from '../src/features/navigation/services/mapStyleService.js';
 import {
   COMPATIBILITY_STATUS,
+  LEGACY_AMBIGUOUS_GBT,
+  VEHICLE_CONNECTORS,
+  VEHICLE_CONNECTOR_GROUPS,
   VEHICLE_STORAGE_KEY,
   clearVehicleProfile,
   getStationCompatibility,
   loadVehicleProfile,
+  normalizeConnectorId,
   saveVehicleProfile,
   validateVehicleInput,
 } from '../src/features/bornes/domain/vehicle.js';
@@ -654,5 +658,76 @@ assert.ok(compatibleFiltered.length > 0);
 assert.ok(compatibleFiltered.every((s) => s.connectors.includes('CCS2')));
 assert.ok(!compatibleFiltered.some((s) => s.id === unknownStation.id), 'Unknown connector stations must never pass compatibleOnly filter');
 assert.equal(countActiveFilters({ type: 'all', minPower: 0, operator: 'all', governorate: 'all', access: 'all', compatibleOnly: true }), 1);
+
+// Categorized connector groups (AC vs DC) & strict GB/T AC / GB/T DC separation
+assert.deepEqual(
+  VEHICLE_CONNECTOR_GROUPS.map((g) => ({ id: g.id, ids: g.connectors.map((c) => c.id) })),
+  [
+    { id: 'AC', ids: ['Type 2', 'Type 1', 'GB/T AC'] },
+    { id: 'DC', ids: ['CCS2', 'CHAdeMO', 'GB/T DC'] },
+  ]
+);
+assert.equal(VEHICLE_CONNECTORS.length, 6);
+assert.equal(normalizeConnectorId('gb/t ac'), 'GB/T AC');
+assert.equal(normalizeConnectorId('GB/T DC'), 'GB/T DC');
+assert.equal(normalizeConnectorId('GB/T'), LEGACY_AMBIGUOUS_GBT);
+
+const gbtAcVehicle = { version: 1, brand: 'BYD', model: 'Seagull', connectors: ['GB/T AC'] };
+const gbtDcVehicle = { version: 1, brand: 'BYD', model: 'Seagull', connectors: ['GB/T DC'] };
+const gbtAcStation = { id: 'S-GBT-AC', connectors: ['GB/T AC'] };
+const gbtDcStation = { id: 'S-GBT-DC', connectors: ['GB/T DC'] };
+assert.equal(getStationCompatibility(gbtAcStation, gbtAcVehicle).status, COMPATIBILITY_STATUS.COMPATIBLE);
+assert.equal(getStationCompatibility(gbtDcStation, gbtAcVehicle).status, COMPATIBILITY_STATUS.INCOMPATIBLE, 'GB/T AC must never match GB/T DC');
+assert.equal(getStationCompatibility(gbtAcStation, gbtDcVehicle).status, COMPATIBILITY_STATUS.INCOMPATIBLE, 'GB/T DC must never match GB/T AC');
+assert.equal(getStationCompatibility(gbtDcStation, gbtDcVehicle).status, COMPATIBILITY_STATUS.COMPATIBLE);
+
+// Safe legacy GB/T storage migration (never silently expanded into both AC & DC)
+mockStorage.setItem(VEHICLE_STORAGE_KEY, JSON.stringify({
+  version: 1,
+  brand: 'BYD',
+  model: 'Dolphin',
+  year: 2024,
+  connectors: ['GB/T'],
+  maxAcKw: 7,
+  maxDcKw: 60,
+}));
+const legacyOnlyGbt = loadVehicleProfile(mockStorage);
+assert.ok(legacyOnlyGbt, 'Legacy GB/T profile must stay readable');
+assert.equal(legacyOnlyGbt.brand, 'BYD');
+assert.equal(legacyOnlyGbt.model, 'Dolphin');
+assert.deepEqual(legacyOnlyGbt.connectors, []);
+assert.equal(legacyOnlyGbt.legacyAmbiguousGbt, true);
+assert.equal(getStationCompatibility(gbtAcStation, legacyOnlyGbt).status, COMPATIBILITY_STATUS.UNKNOWN);
+assert.equal(getStationCompatibility(gbtDcStation, legacyOnlyGbt).status, COMPATIBILITY_STATUS.UNKNOWN);
+
+mockStorage.setItem(VEHICLE_STORAGE_KEY, JSON.stringify({
+  version: 1,
+  brand: 'BYD',
+  model: 'Dolphin',
+  year: 2024,
+  connectors: ['Type 2', 'GB/T'],
+  maxAcKw: 7,
+  maxDcKw: 60,
+}));
+const legacyMixedGbt = loadVehicleProfile(mockStorage);
+assert.deepEqual(legacyMixedGbt.connectors, ['Type 2']);
+assert.equal(legacyMixedGbt.legacyAmbiguousGbt, true);
+assert.equal(getStationCompatibility(type2OnlyStation, legacyMixedGbt).status, COMPATIBILITY_STATUS.COMPATIBLE);
+assert.equal(getStationCompatibility(gbtDcStation, legacyMixedGbt).status, COMPATIBILITY_STATUS.INCOMPATIBLE);
+
+// Explicit save clears legacyAmbiguousGbt flag
+const upgradedGbt = saveVehicleProfile({
+  brand: 'BYD',
+  model: 'Dolphin',
+  year: '2024',
+  connectors: ['GB/T AC', 'GB/T DC'],
+  maxAcKw: '7',
+  maxDcKw: '60',
+}, mockStorage);
+assert.equal(upgradedGbt.valid, true);
+const reloadedUpgraded = loadVehicleProfile(mockStorage);
+assert.deepEqual(reloadedUpgraded.connectors, ['GB/T AC', 'GB/T DC']);
+assert.equal(reloadedUpgraded.legacyAmbiguousGbt, undefined);
+clearVehicleProfile(mockStorage);
 
 console.log('✅ check.mjs — inventaire, GeoJSON, calculs, validation, formatage, recommandations, routage, navigation, caméra 3D et profil véhicule vérifiés');

@@ -1,13 +1,71 @@
 export const VEHICLE_STORAGE_KEY = 'ev-tunisia-vehicle-v1';
 export const VEHICLE_SCHEMA_VERSION = 1;
+export const LEGACY_AMBIGUOUS_GBT = 'GB/T';
 
-export const VEHICLE_CONNECTORS = [
-  { id: 'Type 2', label: 'Type 2', shortLabel: 'Type 2' },
-  { id: 'CCS2', label: 'CCS Combo 2 (CCS2)', shortLabel: 'CCS2' },
-  { id: 'CHAdeMO', label: 'CHAdeMO', shortLabel: 'CHAdeMO' },
-  { id: 'Type 1', label: 'Type 1', shortLabel: 'Type 1' },
-  { id: 'GB/T', label: 'GB/T', shortLabel: 'GB/T' },
+export const VEHICLE_CONNECTOR_GROUPS = [
+  {
+    id: 'AC',
+    title: 'Recharge AC',
+    subtitle: 'Courant alternatif — recharge normale et accélérée',
+    badge: 'AC',
+    icon: 'power',
+    connectors: [
+      {
+        id: 'Type 2',
+        label: 'Type 2',
+        shortLabel: 'Type 2',
+        category: 'AC',
+        description: 'Standard européen AC (jusqu’à 22 kW)',
+      },
+      {
+        id: 'Type 1',
+        label: 'Type 1',
+        shortLabel: 'Type 1',
+        category: 'AC',
+        description: 'Standard AC monophasé (véhicules importés)',
+      },
+      {
+        id: 'GB/T AC',
+        label: 'GB/T AC',
+        shortLabel: 'GB/T AC',
+        category: 'AC',
+        description: 'Standard chinois AC (courant alternatif)',
+      },
+    ],
+  },
+  {
+    id: 'DC',
+    title: 'Recharge DC',
+    subtitle: 'Courant continu — recharge rapide sur borne dédiée',
+    badge: 'DC',
+    icon: 'bolt',
+    connectors: [
+      {
+        id: 'CCS2',
+        label: 'CCS Combo 2 (CCS2)',
+        shortLabel: 'CCS2',
+        category: 'DC',
+        description: 'Standard européen de recharge rapide DC',
+      },
+      {
+        id: 'CHAdeMO',
+        label: 'CHAdeMO',
+        shortLabel: 'CHAdeMO',
+        category: 'DC',
+        description: 'Recharge rapide DC (Nissan, Mitsubishi…)',
+      },
+      {
+        id: 'GB/T DC',
+        label: 'GB/T DC',
+        shortLabel: 'GB/T DC',
+        category: 'DC',
+        description: 'Standard chinois DC (recharge rapide)',
+      },
+    ],
+  },
 ];
+
+export const VEHICLE_CONNECTORS = VEHICLE_CONNECTOR_GROUPS.flatMap((group) => group.connectors);
 
 const VALID_CONNECTOR_IDS = new Set(VEHICLE_CONNECTORS.map((item) => item.id));
 
@@ -20,15 +78,23 @@ export const COMPATIBILITY_STATUS = {
 const CONNECTOR_ALIASES = {
   'type 2': 'Type 2',
   type2: 'Type 2',
-  'ccs2': 'CCS2',
-  'ccs combo 2': 'CCS2',
-  'ccs combo 2 (ccs2)': 'CCS2',
-  'ccs': 'CCS2',
-  chademo: 'CHAdeMO',
   'type 1': 'Type 1',
   type1: 'Type 1',
-  'gb/t': 'GB/T',
-  gbt: 'GB/T',
+  'gb/t ac': 'GB/T AC',
+  'gbt ac': 'GB/T AC',
+  'gb/t-ac': 'GB/T AC',
+  'gbt-ac': 'GB/T AC',
+  ccs2: 'CCS2',
+  'ccs combo 2': 'CCS2',
+  'ccs combo 2 (ccs2)': 'CCS2',
+  ccs: 'CCS2',
+  chademo: 'CHAdeMO',
+  'gb/t dc': 'GB/T DC',
+  'gbt dc': 'GB/T DC',
+  'gb/t-dc': 'GB/T DC',
+  'gbt-dc': 'GB/T DC',
+  'gb/t': LEGACY_AMBIGUOUS_GBT,
+  gbt: LEGACY_AMBIGUOUS_GBT,
 };
 
 /** Normalizes a connector string to its canonical ID without inventing unknown types. */
@@ -136,6 +202,27 @@ export function loadVehicleProfile(storage = getDefaultStorage()) {
     if (!parsed || typeof parsed !== 'object' || parsed.version !== VEHICLE_SCHEMA_VERSION) {
       return null;
     }
+
+    const rawConnectors = Array.isArray(parsed.connectors)
+      ? parsed.connectors.map(normalizeConnectorId).filter(Boolean)
+      : [];
+    const hasLegacyAmbiguousGbt = rawConnectors.includes(LEGACY_AMBIGUOUS_GBT);
+
+    if (hasLegacyAmbiguousGbt) {
+      // Preserve profile safely without silently expanding ambiguous "GB/T" into AC or DC.
+      const confirmedConnectors = [...new Set(rawConnectors.filter((id) => VALID_CONNECTOR_IDS.has(id)))];
+      const probe = validateVehicleInput({
+        ...parsed,
+        connectors: confirmedConnectors.length > 0 ? confirmedConnectors : ['Type 2'],
+      });
+      if (!probe.valid) return null;
+      return {
+        ...probe.vehicle,
+        connectors: confirmedConnectors,
+        legacyAmbiguousGbt: true,
+      };
+    }
+
     const { valid, vehicle } = validateVehicleInput(parsed);
     return valid ? vehicle : null;
   } catch {
@@ -171,9 +258,23 @@ export function clearVehicleProfile(storage = getDefaultStorage()) {
  * Pure connector-compatibility matcher.
  * - Returns null when no vehicle profile is registered.
  * - Never classifies a station with missing connector info as compatible.
+ * - Never treats legacy ambiguous "GB/T" as compatible with GB/T AC or GB/T DC.
  */
 export function getStationCompatibility(station, vehicle) {
-  if (!vehicle || !Array.isArray(vehicle.connectors) || vehicle.connectors.length === 0) {
+  if (!vehicle) return null;
+
+  const vehicleConnectors = Array.isArray(vehicle.connectors)
+    ? vehicle.connectors.map(normalizeConnectorId).filter((id) => VALID_CONNECTOR_IDS.has(id))
+    : [];
+
+  if (vehicleConnectors.length === 0) {
+    if (vehicle.legacyAmbiguousGbt) {
+      return {
+        status: COMPATIBILITY_STATUS.UNKNOWN,
+        label: 'Compatibilité inconnue',
+        matchedConnectors: [],
+      };
+    }
     return null;
   }
 
@@ -189,7 +290,7 @@ export function getStationCompatibility(station, vehicle) {
     };
   }
 
-  const vehicleSet = new Set(vehicle.connectors.map(normalizeConnectorId).filter(Boolean));
+  const vehicleSet = new Set(vehicleConnectors);
   const matchedConnectors = [...new Set(stationConnectors.filter((c) => vehicleSet.has(c)))];
 
   if (matchedConnectors.length > 0) {

@@ -4,10 +4,9 @@ import { Card } from '@/components/ui/card';
 import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import Button from './Button.jsx';
 import Icon from './icons/Icon.jsx';
-import { VEHICLE_CONNECTORS } from '../features/bornes/domain/vehicle.js';
+import { VEHICLE_CONNECTOR_GROUPS, VEHICLE_CONNECTORS } from '../features/bornes/domain/vehicle.js';
 import styles from './VehicleProfileCard.module.css';
 
 const EMPTY_FORM = {
@@ -19,8 +18,8 @@ const EMPTY_FORM = {
   maxDcKw: '',
 };
 
-const CONNECTOR_SHORT_LABELS = Object.fromEntries(
-  VEHICLE_CONNECTORS.map((c) => [c.id, c.shortLabel])
+const CONNECTOR_BY_ID = Object.fromEntries(
+  VEHICLE_CONNECTORS.map((c) => [c.id, c])
 );
 
 function toFormValues(vehicle) {
@@ -93,8 +92,21 @@ export default function VehicleProfileCard({ vehicle, onSave, onRemove }) {
     }
   };
 
-  const handleConnectorsChange = (nextConnectors) => {
-    updateField('connectors', Array.isArray(nextConnectors) ? nextConnectors : []);
+  const toggleConnector = (connectorId) => {
+    setForm((current) => {
+      const exists = current.connectors.includes(connectorId);
+      const nextConnectors = exists
+        ? current.connectors.filter((id) => id !== connectorId)
+        : [...current.connectors, connectorId];
+      return { ...current, connectors: nextConnectors };
+    });
+    if (errors.connectors) {
+      setErrors((current) => {
+        const next = { ...current };
+        delete next.connectors;
+        return next;
+      });
+    }
   };
 
   const handleSubmit = (event) => {
@@ -265,34 +277,86 @@ export default function VehicleProfileCard({ vehicle, onSave, onRemove }) {
             <FieldLegend variant="label" className={`${styles.label} ${styles.legend} type-label-s`}>
               Connecteurs
             </FieldLegend>
-            <ToggleGroup
-              type="multiple"
-              value={form.connectors}
-              onValueChange={handleConnectorsChange}
-              aria-label="Connecteurs supportés par votre véhicule"
-              aria-describedby={errors.connectors ? 'vehicle-connectors-error' : undefined}
-              className={styles.connectorGroup}
-            >
-              {VEHICLE_CONNECTORS.map((connector) => {
-                const selected = form.connectors.includes(connector.id);
+
+            {vehicle?.legacyAmbiguousGbt && (
+              <div className={`${styles.legacyNotice} type-caption`} role="note">
+                <Icon name="info" size={16} className={styles.legacyNoticeIcon} />
+                <span>
+                  Ancien connecteur GB/T enregistré : sélectionnez GB/T AC et/ou GB/T DC pour mettre à jour votre profil.
+                </span>
+              </div>
+            )}
+
+            <div className={styles.connectorCategories}>
+              {VEHICLE_CONNECTOR_GROUPS.map((group) => {
+                const headingId = `vehicle-connectors-group-${group.id.toLowerCase()}`;
                 return (
-                  <ToggleGroupItem
-                    key={connector.id}
-                    value={connector.id}
-                    asChild
+                  <div
+                    key={group.id}
+                    className={styles.connectorCategory}
+                    role="group"
+                    aria-labelledby={headingId}
+                    data-connector-category={group.id}
                   >
-                    <button
-                      type="button"
-                      className={`${styles.connectorPill} ${selected ? styles.connectorPillOn : ''} type-label-s`}
-                      data-connector={connector.id}
-                    >
-                      {selected && <Icon name="check" size={14} />}
-                      <span>{connector.shortLabel}</span>
-                    </button>
-                  </ToggleGroupItem>
+                    <div className={styles.categoryHeader}>
+                      <span id={headingId} className={`${styles.categoryTitle} type-label-s`}>
+                        {group.title}
+                      </span>
+                      <span className={`${styles.categorySubtitle} type-caption`}>
+                        {group.subtitle}
+                      </span>
+                    </div>
+
+                    <div className={styles.connectorGrid}>
+                      {group.connectors.map((connector) => {
+                        const selected = form.connectors.includes(connector.id);
+                        return (
+                          <button
+                            key={connector.id}
+                            type="button"
+                            className={`${styles.connectorCard} ${selected ? styles.connectorCardSelected : ''}`}
+                            onClick={() => toggleConnector(connector.id)}
+                            aria-pressed={selected}
+                            aria-label={`${connector.label}, ${group.id === 'AC' ? 'courant alternatif AC' : 'courant continu DC'}, ${connector.description}`}
+                            aria-describedby={errors.connectors ? 'vehicle-connectors-error' : undefined}
+                            data-connector={connector.id}
+                            data-category={connector.category}
+                            data-selected={selected ? 'true' : 'false'}
+                          >
+                            <span className={styles.connectorCardTop}>
+                              <span className={styles.connectorCardIdentity}>
+                                <span className={styles.connectorIconWrap} aria-hidden="true">
+                                  <Icon name={group.icon} size={15} />
+                                </span>
+                                <span className={`${styles.connectorName} type-label-s`}>
+                                  {connector.label}
+                                </span>
+                                <span
+                                  className={`${styles.connectorBadge} ${group.id === 'DC' ? styles.connectorBadgeDc : styles.connectorBadgeAc}`}
+                                  aria-hidden="true"
+                                >
+                                  {connector.category}
+                                </span>
+                              </span>
+                              <span
+                                className={`${styles.connectorCheck} ${selected ? styles.connectorCheckOn : ''}`}
+                                aria-hidden="true"
+                              >
+                                {selected && <Icon name="check" size={13} />}
+                              </span>
+                            </span>
+                            <span className={`${styles.connectorDesc} type-caption`}>
+                              {connector.description}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 );
               })}
-            </ToggleGroup>
+            </div>
+
             {errors.connectors && (
               <FieldError id="vehicle-connectors-error" className={`${styles.errorText} type-caption`}>
                 {errors.connectors}
@@ -368,7 +432,8 @@ export default function VehicleProfileCard({ vehicle, onSave, onRemove }) {
   const vehicleName = [vehicle.brand, vehicle.model].filter(Boolean).join(' ').trim();
   const connectors = Array.isArray(vehicle.connectors) ? vehicle.connectors.filter(Boolean) : [];
   const hasYear = Number.isFinite(vehicle.year);
-  const hasConnectors = connectors.length > 0;
+  const showLegacyGbtPill = Boolean(vehicle.legacyAmbiguousGbt) && connectors.length === 0;
+  const hasConnectors = connectors.length > 0 || showLegacyGbtPill;
   const hasMeta = hasYear || hasConnectors;
 
   return (
@@ -393,12 +458,22 @@ export default function VehicleProfileCard({ vehicle, onSave, onRemove }) {
                   className={`${styles.savedConnectors} ${connectors.length > 2 ? styles.savedConnectorsWrap : ''}`}
                   aria-label="Connecteurs enregistrés"
                 >
-                  {connectors.map((id) => (
-                    <li key={id} className={`${styles.savedPill} type-caption`}>
-                      <Icon name="power" size={14} className={styles.savedPillIcon} />
-                      <span>{CONNECTOR_SHORT_LABELS[id] ?? id}</span>
+                  {connectors.map((id) => {
+                    const meta = CONNECTOR_BY_ID[id];
+                    const iconName = meta?.category === 'DC' ? 'bolt' : 'power';
+                    return (
+                      <li key={id} className={`${styles.savedPill} type-caption`}>
+                        <Icon name={iconName} size={14} className={styles.savedPillIcon} />
+                        <span>{meta?.shortLabel ?? id}</span>
+                      </li>
+                    );
+                  })}
+                  {showLegacyGbtPill && (
+                    <li className={`${styles.savedPillWarn} type-caption`}>
+                      <Icon name="info" size={14} className={styles.savedPillIcon} />
+                      <span>GB/T (à préciser)</span>
                     </li>
-                  ))}
+                  )}
                 </ul>
               )}
             </div>
