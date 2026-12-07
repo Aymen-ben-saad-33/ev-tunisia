@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Spinner } from '@/components/ui/spinner';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -30,6 +30,7 @@ export default function Explore({ mode }) {
   } = useStations();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const online = useOnline();
+  const [sheetHeight, setSheetHeight] = useState(0);
   const {
     locate,
     locating,
@@ -109,14 +110,20 @@ export default function Explore({ mode }) {
       {filteredStations.map((s) => (
         <li key={s.id}>
           {isDesktop
-            ? <StationCard station={s} selected={s.id === selectedId} onSelect={handleSelectStation} />
-            : <StationCard station={s} to={`/bornes/${s.id}`} />}
+            ? <StationCard variant="compact" station={s} selected={s.id === selectedId} onSelect={handleSelectStation} />
+            : <StationCard variant="compact" station={s} to={`/bornes/${s.id}`} />}
         </li>
       ))}
     </ul>
   ) : (
     <EmptyState variant="no-results" onAction={resetFilters} />
   );
+
+  const mapOffsetY = selectedStation
+    ? (isDesktop
+      ? Math.round((sheetHeight || 156) * 0.45)
+      : Math.round(((sheetHeight || 164) + 88 - 136) / 2))
+    : 0;
 
   // Zone carte : carte + bouton « Ma position » + fiche de la borne sélectionnée
   const mapArea = online ? (
@@ -137,14 +144,17 @@ export default function Explore({ mode }) {
           onSelect={handleSelectStation}
           userLocation={userLocation}
           onMap={setMap}
-          offsetY={isDesktop ? 0 : Math.round(window.innerHeight * 0.2)}
+          offsetY={mapOffsetY}
           route={route}
           routeOrigin={routeOrigin}
           pickingOrigin={pickingOrigin}
           onPickOrigin={pickOriginOnMap}
         />
       </Suspense>
-      <div className={styles.bottomStack}>
+      <div
+        className={styles.bottomStack}
+        style={{ '--station-sheet-h': `${sheetHeight}px` }}
+      >
         <Tooltip>
           <TooltipTrigger asChild>
             <button type="button" className={styles.fab} onClick={handleLocate} disabled={locating} aria-label="Me localiser">
@@ -168,7 +178,12 @@ export default function Explore({ mode }) {
             onClose={clearRoute}
           />
         ) : selectedStation ? (
-          <StationSheet station={selectedStation} onClose={closeSelectedStation} onDirections={startRoute} />
+          <StationSheet
+            station={selectedStation}
+            onClose={closeSelectedStation}
+            onDirections={startRoute}
+            onHeightChange={setSheetHeight}
+          />
         ) : total === 0 ? (
           <div className={styles.emptyWrap}><EmptyState compact variant="no-results" onAction={resetFilters} /></div>
         ) : null}
@@ -227,10 +242,8 @@ export default function Explore({ mode }) {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <div>
-          <h1 className="type-h-l">Bornes</h1>
-          <p className="type-body-s text-muted" aria-live="polite">{summary}</p>
-        </div>
+        <h1 className="type-h-l">Bornes</h1>
+        <p className="type-body-s text-muted" aria-live="polite">{summary}</p>
       </header>
       {controls}
       {list}

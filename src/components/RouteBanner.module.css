@@ -1,74 +1,119 @@
+/* Compact mobile-first route summary banner (Apple Maps / Google Maps spirit) */
 .banner {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
   width: 100%;
-  padding: var(--space-4) var(--page-gutter) calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+  min-width: 0;
+  height: auto;
+  padding: var(--space-3) var(--space-3_5, 14px);
   background: var(--surface-primary);
   border: 1px solid var(--border-subtle);
   border-bottom: 0;
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   box-shadow: var(--shadow-sheet);
-  animation: ev-sheet-rise var(--duration-base) var(--ease-spring);
+  animation: banner-enter 220ms var(--ease-out);
 }
 
+@keyframes banner-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* A. Compact horizontal header */
 .head {
-  position: relative;
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 0 48px;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
 }
 
 .titleWrap {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  min-width: 0;
-  text-align: center;
+  align-items: flex-start;
+  gap: 1px;
+  text-align: left;
 }
 
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: var(--space-1);
   color: var(--brand-accent);
-  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
 }
 
 .title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  width: 100%;
   color: var(--text-primary);
-  overflow-wrap: anywhere;
-  text-align: center;
+  line-height: 1.22;
+  overflow-wrap: break-word;
+}
+
+.location {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  line-height: 1.25;
 }
 
 .close {
-  position: absolute;
-  top: 0;
-  right: 0;
+  flex: none;
   display: grid;
   place-items: center;
-  flex: none;
   width: 44px;
   height: 44px;
+  padding: 0;
   border: 0;
   border-radius: var(--ev-radius-full);
   background: var(--surface-secondary);
   color: var(--text-secondary);
-  transition: background-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
 }
 .close:hover { background: var(--ev-border); color: var(--text-primary); }
 .close:active { transform: scale(var(--press-scale)); }
-.status { margin: 0; text-align: center; }
+.close:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.status {
+  margin: 0;
+  padding: var(--space-2) 0;
+  text-align: center;
+}
+
+/* B. Balanced 2-column route metrics */
 .metrics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--ev-radius-md);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
   background: var(--surface-secondary);
 }
 
@@ -76,52 +121,166 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
-  gap: 2px;
+  justify-content: center;
+  gap: 1px;
   min-width: 0;
+  padding-inline: var(--space-2);
+  text-align: center;
 }
 
-.metric strong {
+.metric + .metric {
+  border-left: 1px solid var(--border-hairline);
+}
+
+.metricValue {
   color: var(--text-primary);
-  overflow-wrap: anywhere;
+  line-height: 1.2;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
+/* C. Single-line departure row with inline "Changer le départ" action */
+.departure {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+  margin-block: -4px;
+}
+
+.departureInfo {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.departureIcon {
+  flex: none;
+  color: var(--brand-accent);
+}
+
+.departureText {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  line-height: 1.25;
+}
+
+.departureLabel {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.changeOrigin {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  margin-inline-end: calc(-1 * var(--space-2));
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--brand-accent);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .changeOrigin:hover { background: var(--color-accent); }
+}
+.changeOrigin:active { transform: scale(var(--press-scale)); }
+.changeOrigin:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+
+/* Notices */
 .pickHint,
-.notice,
-.fallbackNote {
+.notice {
   margin: 0;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-control);
   background: var(--surface-secondary);
   color: var(--text-primary);
-  text-align: justify;
-  text-justify: inter-word;
-  text-align-last: left;
-  hyphens: auto;
-  -webkit-hyphens: auto;
 }
 
 .fallbackNote {
-  padding: 0;
-  border: 0;
-  background: transparent;
+  margin: 0;
   color: var(--text-secondary);
+  line-height: 1.3;
 }
 
+/* D. Single balanced action row */
 .actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
+  width: 100%;
+}
+
+.actionsSingle {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.actions .actionBtn {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  height: 44px;
+  padding-inline: var(--space-3);
+}
+
+/* Tablet & Desktop (≥ 768px): floating balanced horizontal card */
+@media (min-width: 768px) {
+  .banner {
+    align-self: flex-start;
+    max-width: 460px;
+    padding: var(--space-3_5, 14px) var(--space-4);
+    border-radius: var(--radius-large);
+  }
 }
 
 @media (min-width: 1024px) {
   .banner {
-    max-width: 540px;
-    padding: var(--space-5);
-    border-bottom: 1px solid var(--border-subtle);
-    border-radius: var(--radius-large);
+    max-width: 480px;
+    padding: var(--space-4);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+
+  .actions .actionBtn {
+    width: auto;
+    flex: 1 1 0;
+  }
+
+  .actionsSingle .actionBtn {
+    flex: 0 0 auto;
+    min-width: 140px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner {
+    animation: none;
+  }
+
+  .close,
+  .changeOrigin {
+    transition: none;
   }
 }

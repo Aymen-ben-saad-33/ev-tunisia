@@ -18,7 +18,7 @@ import styles from './StationChargingTools.module.css';
 
 const parseNumber = (value) => (value === '' ? null : Number(value));
 
-export default function StationChargingTools({ station }) {
+export default function StationChargingTools({ station, embedded = false }) {
   const powerOptions = useMemo(
     () => [...new Set(station.powerKw.filter((power) => Number.isFinite(power) && power > 0))],
     [station.powerKw]
@@ -52,10 +52,13 @@ export default function StationChargingTools({ station }) {
   };
 
   return (
-    <section className={styles.section} aria-labelledby="charge-tools-title">
+    <section
+      className={`${styles.section} ${embedded ? styles.embedded : ''}`}
+      aria-labelledby="charge-tools-title"
+    >
       <header className={styles.heading}>
-        <h2 id="charge-tools-title" className="type-h-m">Calculer votre recharge</h2>
-        <p className={`${styles.helper} type-body-s text-muted`}>Indiquez la capacité de votre batterie et vos niveaux de charge.</p>
+        <h2 id="charge-tools-title" className="type-h-s">Calculer votre recharge</h2>
+        <p className={`${styles.helper} type-caption text-muted`}>Indiquez la capacité de votre batterie et vos niveaux de charge.</p>
       </header>
 
       <div className={styles.fields}>
@@ -136,8 +139,8 @@ export default function StationChargingTools({ station }) {
       )}
 
       {showCurveWarning && (
-        <p className={`${styles.curveWarning} type-body-s`} role="status" aria-live="polite">
-          <Icon name="warning" size={20} />
+        <p className={`${styles.curveWarning} type-caption`} role="status" aria-live="polite">
+          <Icon name="warning" size={16} />
           <span>Au-delà de 80%, la puissance de charge ralentit fortement sur la plupart des véhicules. La durée réelle sera plus longue.</span>
         </p>
       )}
@@ -145,7 +148,7 @@ export default function StationChargingTools({ station }) {
       {estimate ? (
         <dl className={styles.results} aria-label="Résultats estimatifs de recharge">
           <div className={styles.result}>
-            <dt className="type-body-s text-muted">Énergie</dt>
+            <dt className="type-caption text-muted">Énergie</dt>
             <dd aria-label={`${formatEnergyValue(estimate.energyKWh)} kilowattheures`}>
               <span className={styles.resultAmount}>
                 <strong className={`${styles.resultValue} type-label-m`}>{formatEnergyValue(estimate.energyKWh)}</strong>
@@ -154,7 +157,7 @@ export default function StationChargingTools({ station }) {
             </dd>
           </div>
           <div className={styles.result}>
-            <dt className="type-body-s text-muted">Coût estimé</dt>
+            <dt className="type-caption text-muted">Coût estimé</dt>
             <dd aria-label={`${formatTndValue(estimate.costTnd)} dinars tunisiens`}>
               <span className={styles.resultAmount}>
                 <strong className={`${styles.resultValue} type-label-m`}>{formatTndValue(estimate.costTnd)}</strong>
@@ -163,10 +166,10 @@ export default function StationChargingTools({ station }) {
             </dd>
           </div>
           <div className={styles.result}>
-            <dt className="type-body-s">Durée théorique</dt>
+            <dt className="type-caption">Durée théorique</dt>
             <dd aria-label={estimate.timeMinutes == null ? 'Puissance non disponible' : `Environ ${formatDuration(estimate.timeMinutes)}`}>
               {estimate.timeMinutes == null ? (
-                <span className={`${styles.resultUnavailable} type-body-s`}>Non estimable</span>
+                <span className={`${styles.resultUnavailable} type-caption`}>Non estimable</span>
               ) : (
                 <span className={styles.resultAmount}>
                   <strong className={`${styles.resultValue} type-label-m`}>{formatDurationValue(estimate.timeMinutes)}</strong>
@@ -177,7 +180,7 @@ export default function StationChargingTools({ station }) {
           </div>
         </dl>
       ) : (
-        <p className={`${styles.validation} type-body-s`} role="status">
+        <p className={`${styles.validation} type-caption`} role="status">
           {validationError}
         </p>
       )}

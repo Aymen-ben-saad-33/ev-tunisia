@@ -1,0 +1,49 @@
+.metaLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: var(--space-1_5);
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+  line-height: 1.25;
+}
+
+.type {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.dot {
+  flex: none;
+  color: var(--color-text-subtle);
+}
+
+.power {
+  flex: none;
+  color: var(--text-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.connectors {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-secondary);
+}
+
+.access {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: var(--space-1);
+}
+
+.access :global([data-access-badge="true"]) {
+  padding: 1px 8px;
+  line-height: 1.25;
+}

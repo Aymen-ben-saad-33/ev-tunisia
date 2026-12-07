@@ -19,6 +19,7 @@ export default function RouteBanner({
   onClose,
 }) {
   const location = useLocation();
+  const showMyLocation = origin?.label !== 'Votre position';
 
   return (
     <section
@@ -29,11 +30,11 @@ export default function RouteBanner({
       <div className={styles.head}>
         <div className={styles.titleWrap}>
           <span className={`${styles.eyebrow} type-label-s`}>
-            <Icon name="directions" size={16} />
-            Itinéraire dans la carte
+            <Icon name="directions" size={14} />
+            <span>Itinéraire</span>
           </span>
           <h2 className={`${styles.title} type-card-title`}>{destination.name}</h2>
-          <p className="type-body-s text-muted">
+          <p className={`${styles.location} type-body-s text-muted`}>
             {destination.locality} · {destination.governorate}
           </p>
         </div>
@@ -43,7 +44,7 @@ export default function RouteBanner({
           onClick={onClose}
           aria-label="Fermer l’itinéraire"
         >
-          <Icon name="close" size={20} />
+          <Icon name="close" size={18} />
         </button>
       </div>
 
@@ -57,43 +58,59 @@ export default function RouteBanner({
         <>
           <div className={styles.metrics}>
             <div className={styles.metric}>
-              <span className="type-body-s text-muted">Distance</span>
-              <strong className="type-h-m">{formatDistance(route.distanceKm)}</strong>
+              <span className="type-caption text-muted">Distance</span>
+              <strong className={`${styles.metricValue} type-h-s`}>
+                {formatDistance(route.distanceKm)}
+              </strong>
             </div>
             <div className={styles.metric}>
-              <span className="type-body-s text-muted">Durée estimée</span>
-              <strong className="type-h-m">
+              <span className="type-caption text-muted">Durée estimée</span>
+              <strong className={`${styles.metricValue} type-h-s`}>
                 {route.durationMinutes != null ? formatDuration(route.durationMinutes) : 'Direct'}
               </strong>
             </div>
-            {origin && (
-              <div className={styles.metric}>
-                <span className="type-body-s text-muted">Départ</span>
-                <strong className="type-label-m">{origin.label}</strong>
-              </div>
-            )}
           </div>
 
+          {origin && (
+            <div className={styles.departure}>
+              <span className={`${styles.departureInfo} type-body-s text-muted`}>
+                <Icon name="location_on" size={16} className={styles.departureIcon} />
+                <span className={styles.departureText}>
+                  Départ : <strong className={styles.departureLabel}>{origin.label}</strong>
+                </span>
+              </span>
+              <button
+                type="button"
+                className={`${styles.changeOrigin} type-label-s`}
+                onClick={onStartPicking}
+              >
+                {pickingOrigin ? 'Cliquez sur la carte…' : 'Changer le départ'}
+              </button>
+            </div>
+          )}
+
           {route.fallback && (
-            <p className={`${styles.fallbackNote} type-body-s`}>
+            <p className={`${styles.fallbackNote} type-caption`}>
               Trajet direct affiché (le service d’itinéraire routier est momentanément indisponible).
             </p>
           )}
 
           {pickingOrigin && (
             <Alert className={styles.pickHint} role="status">
-              <AlertDescription className="type-body-s text-foreground">
+              <AlertDescription className="type-caption text-foreground">
                 Cliquez n’importe où sur la carte pour définir le point de départ.
               </AlertDescription>
             </Alert>
           )}
 
-          <div className={styles.actions}>
-            <Button variant="secondary" onClick={onStartPicking}>
-              {pickingOrigin ? 'Cliquez sur la carte…' : 'Changer le départ'}
-            </Button>
-            {origin?.label !== 'Votre position' && (
-              <Button variant="secondary" icon="my_location" onClick={onRequestLocation}>
+          <div className={`${styles.actions} ${!showMyLocation ? styles.actionsSingle : ''}`}>
+            {showMyLocation && (
+              <Button
+                variant="secondary"
+                icon="my_location"
+                className={styles.actionBtn}
+                onClick={onRequestLocation}
+              >
                 Ma position
               </Button>
             )}
@@ -102,6 +119,7 @@ export default function RouteBanner({
               to={`/bornes/${destination.id}`}
               state={{ backgroundLocation: location }}
               variant="secondary"
+              className={styles.actionBtn}
             >
               Détails
             </Button>
@@ -112,14 +130,21 @@ export default function RouteBanner({
       {!loading && !route && originError && (
         <>
           <Alert className={styles.notice} role="status">
-            <AlertDescription className="type-body-s text-foreground">
+            <AlertDescription className="type-caption text-foreground">
               {originError}
             </AlertDescription>
           </Alert>
           <div className={styles.actions}>
-            <Button onClick={onUseTunis}>Partir de Tunis</Button>
-            <Button variant="secondary" icon="my_location" onClick={onRequestLocation}>
-              Réessayer ma position
+            <Button className={styles.actionBtn} onClick={onUseTunis}>
+              Partir de Tunis
+            </Button>
+            <Button
+              variant="secondary"
+              icon="my_location"
+              className={styles.actionBtn}
+              onClick={onRequestLocation}
+            >
+              Réessayer
             </Button>
           </div>
         </>

@@ -3,18 +3,19 @@
   width: 100%;
   max-width: 720px;
   margin: 0 auto;
-  padding: calc(var(--space-4) + env(safe-area-inset-top, 0px)) var(--page-gutter) var(--space-8);
+  padding: calc(10px + env(safe-area-inset-top, 0px)) var(--page-gutter) var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: var(--content-gap);
+  gap: var(--space-2);
 }
 
 .header {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
-  text-align: center;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  text-align: left;
 }
 
 .controls {
@@ -23,8 +24,8 @@
   z-index: var(--z-sticky);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding-block: var(--space-2);
+  gap: var(--space-1_5);
+  padding-block: var(--space-1);
   background: var(--surface-translucent-bg);
   backdrop-filter: saturate(160%) blur(14px);
   -webkit-backdrop-filter: saturate(160%) blur(14px);
@@ -35,10 +36,10 @@
   grid-template-columns: minmax(0, 1fr);
   grid-auto-rows: 1fr;
   align-items: stretch;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
-.list>li {
+.list > li {
   display: flex;
   min-width: 0;
 }
@@ -50,7 +51,7 @@
 
   .list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-4);
+    gap: var(--space-2);
   }
 }
 
@@ -135,10 +136,25 @@
   box-shadow: var(--shadow-control);
   transition: background-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
 }
-.fab:hover { background: var(--surface-primary); }
-.fab:active { transform: scale(var(--press-scale)); }
-.fab:disabled { opacity: 0.6; cursor: progress; }
-.emptyWrap { width: 100%; padding: 0 var(--space-4) var(--space-4); }
+
+.fab:hover {
+  background: var(--surface-primary);
+}
+
+.fab:active {
+  transform: scale(var(--press-scale));
+}
+
+.fab:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.emptyWrap {
+  width: 100%;
+  padding: 0 var(--space-4) var(--space-4);
+}
+
 .notice {
   padding: var(--space-3) var(--space-4);
   border-radius: var(--ev-radius-md);
@@ -203,7 +219,7 @@
 /* ---- Desktop : deux panneaux ---- */
 .twoPane {
   display: grid;
-  grid-template-columns: minmax(380px, 440px) minmax(0, 1fr);
+  grid-template-columns: minmax(460px, 520px) minmax(0, 1fr);
   height: 100dvh;
   overflow: hidden;
 }
@@ -215,21 +231,31 @@
 .panel {
   display: flex;
   flex-direction: column;
-  gap: var(--content-gap);
+  gap: var(--space-2);
   min-height: 0;
-  padding: clamp(16px, 2vw, 28px);
+  padding: var(--space-3) var(--space-4) var(--space-4);
   overflow-y: auto;
   background: var(--app-background);
   border-right: 1px solid var(--border-hairline);
 }
 
 .panel header {
-  text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  text-align: left;
 }
 
 .panelList {
   display: flex;
   flex-direction: column;
+}
+
+.panelList .list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
 }
 
 .mapPane {
@@ -266,11 +292,6 @@
 
 @media (min-width: 1360px) {
   .twoPane:not(.mapOnly) {
-    grid-template-columns: minmax(620px, 700px) minmax(0, 1fr);
-  }
-
-  .panelList .list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
+    grid-template-columns: minmax(580px, 660px) minmax(0, 1fr);
   }
 }

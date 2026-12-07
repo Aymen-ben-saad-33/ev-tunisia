@@ -2,113 +2,124 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Button from './Button.jsx';
 import Icon from './icons/Icon.jsx';
-import TypeBadge from './TypeBadge.jsx';
-import AccessBadge from './AccessBadge.jsx';
-import { formatConnectors, formatDistance, formatPower } from '../shared/utils/format.js';
+import StationMetaLine from './StationMetaLine.jsx';
+import { formatDistance } from '../shared/utils/format.js';
 import styles from './StationSheet.module.css';
 
-/** Bottom sheet de la borne sélectionnée sur la carte. */
-export default function StationSheet({ station, onClose, onDirections }) {
+/** Aperçu compact non-modal de la borne sélectionnée sur la carte. */
+export default function StationSheet({ station, onClose, onDirections, onHeightChange }) {
   const location = useLocation();
   const { id, name, locality, governorate, powerKw, connectors, chargerType, distanceKm, access } = station;
-  const typeLabel = { AC: 'AC', DC: 'DC', MIXED: 'Mixte' }[chargerType] ?? 'Type inconnu';
+  const sheetRef = useRef(null);
   const dragStartY = useRef(null);
   const dragOffset = useRef(0);
-  const suppressHandleClick = useRef(false);
   const closeButtonRef = useRef(null);
   const [offsetY, setOffsetY] = useState(0);
   const [dragging, setDragging] = useState(false);
-  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     closeButtonRef.current?.focus();
-  }, []);
+  }, [id]);
+
+  useEffect(() => {
+    const node = sheetRef.current;
+    if (!node || !onHeightChange) return undefined;
+    const report = () => onHeightChange(Math.round(node.getBoundingClientRect().height));
+    report();
+    if (typeof ResizeObserver === 'undefined') return () => onHeightChange(0);
+    const observer = new ResizeObserver(report);
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      onHeightChange(0);
+    };
+  }, [onHeightChange]);
 
   const startDrag = (event) => {
     if (event.button !== 0) return;
     dragStartY.current = event.clientY;
     dragOffset.current = 0;
-    suppressHandleClick.current = false;
     setDragging(true);
     event.currentTarget.setPointerCapture(event.pointerId);
   };
+
   const moveDrag = (event) => {
     if (dragStartY.current == null) return;
-    const delta = event.clientY - dragStartY.current;
-    if (Math.abs(delta) > 4) suppressHandleClick.current = true;
+    const delta = Math.max(0, event.clientY - dragStartY.current);
     dragOffset.current = delta;
     setOffsetY(delta);
   };
+
   const endDrag = () => {
     if (dragStartY.current == null) return;
-    const shouldExpand = dragOffset.current < -80;
-    const shouldMoveDown = dragOffset.current > 80;
+    const shouldClose = dragOffset.current > 64;
     dragStartY.current = null;
     dragOffset.current = 0;
     setOffsetY(0);
     setDragging(false);
-    if (shouldExpand) setExpanded(true);
-    else if (shouldMoveDown && expanded) setExpanded(false);
-    else if (shouldMoveDown) onClose();
+    if (shouldClose) onClose();
   };
-  const handleClick = () => {
-    if (suppressHandleClick.current) {
-      suppressHandleClick.current = false;
-      return;
-    }
-    setExpanded((current) => !current);
-  };
+
+  const showDirections = Boolean(station.mapReady && onDirections);
+  const placeText = `${locality} · ${governorate}${distanceKm != null ? ` · ${formatDistance(distanceKm)}` : ''}`;
 
   return (
     <section
-      className={`${styles.sheet} ${expanded ? styles.expanded : ''} ${dragging ? styles.dragging : ''}`}
+      ref={sheetRef}
+      className={`${styles.sheet} ${dragging ? styles.dragging : ''}`}
       style={{ '--sheet-drag-offset': `${offsetY}px` }}
       aria-label={`Borne sélectionnée : ${name}`}
     >
-      <button
-        type="button"
+      <div
         className={styles.handle}
-        onClick={handleClick}
+        data-sheet-drag="true"
+        aria-hidden="true"
         onPointerDown={startDrag}
         onPointerMove={moveDrag}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
-        aria-label={expanded ? 'Réduire les détails de la borne' : 'Afficher les détails de la borne'}
-        aria-expanded={expanded}
-        aria-controls={`station-details-${id}`}
       />
-      <button ref={closeButtonRef} type="button" className={styles.close} onClick={onClose} aria-label="Fermer les détails de la borne">
-        <Icon name="close" size={20} />
-      </button>
-      <div className={styles.mobileSummary}>
-        <h2 className={`${styles.mobileTitle} type-card-title`}>{name}</h2>
-        <p className={`${styles.mobilePower} type-body-s`}>{formatPower(powerKw)} · {typeLabel}</p>
-        <div className={styles.actions}>
-          {station.mapReady && onDirections && (
-            <Button icon="directions" block onClick={() => onDirections(id)}>Itinéraire</Button>
-          )}
-          <Button as={Link} to={`/bornes/${id}`} state={{ backgroundLocation: location }} variant="secondary" block>Détails</Button>
+
+      <div className={styles.headerRow}>
+        <div className={styles.titleBlock}>
+          <h2 className={`${styles.title} type-card-title`}>{name}</h2>
+          <p className={`${styles.place} type-body-s text-muted`}>{placeText}</p>
         </div>
+        <button
+          ref={closeButtonRef}
+          type="button"
+          className={styles.close}
+          onClick={onClose}
+          aria-label="Fermer les détails de la borne"
+        >
+          <Icon name="close" size={18} />
+        </button>
       </div>
-      <div className={styles.desktopDetails} id={`station-details-${id}`}>
-        <div className={styles.titleRow}>
-          <div className={styles.title}>
-            <h2 className="type-h-s">{name}</h2>
-            <p className="type-body-s text-muted">{locality} · {governorate}{distanceKm != null ? ` · ${formatDistance(distanceKm)}` : ''}</p>
-          </div>
-          <TypeBadge chargerType={chargerType} hasLocation={station.mapReady} />
-        </div>
-        <ul className={`${styles.meta} type-body-m text-muted`}>
-          <li><Icon name="bolt" size={16} />{formatPower(powerKw)}</li>
-          <li><Icon name="power" size={16} />{formatConnectors(connectors)}</li>
-          <li><AccessBadge access={access} /></li>
-        </ul>
-        <div className={styles.actions}>
-          {station.mapReady && onDirections && (
-            <Button icon="directions" block onClick={() => onDirections(id)}>Itinéraire</Button>
-          )}
-          <Button as={Link} to={`/bornes/${id}`} state={{ backgroundLocation: location }} variant="secondary" block>Détails</Button>
-        </div>
+
+      <StationMetaLine
+        chargerType={chargerType}
+        powerKw={powerKw}
+        connectors={connectors}
+        access={access}
+        showAccess
+        className={styles.metaLine}
+      />
+
+      <div className={`${styles.actions} ${!showDirections ? styles.actionsSingle : ''}`}>
+        {showDirections && (
+          <Button icon="directions" block onClick={() => onDirections(id)}>
+            Itinéraire
+          </Button>
+        )}
+        <Button
+          as={Link}
+          to={`/bornes/${id}`}
+          state={{ backgroundLocation: location }}
+          variant="secondary"
+          block
+        >
+          Détails
+        </Button>
       </div>
     </section>
   );

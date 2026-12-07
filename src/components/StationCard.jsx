@@ -5,6 +5,12 @@ import { cn } from '@/lib/utils';
 import Icon from './icons/Icon.jsx';
 import TypeBadge from './TypeBadge.jsx';
 import AccessBadge from './AccessBadge.jsx';
+import StationMetaLine, {
+  ACCESS_LABELS,
+  TYPE_LABELS,
+  formatCompactConnectors,
+  formatCompactPower,
+} from './StationMetaLine.jsx';
 import { formatConnectors, formatDistance, formatPower } from '../shared/utils/format.js';
 import styles from './StationCard.module.css';
 
@@ -12,18 +18,43 @@ import styles from './StationCard.module.css';
  * Carte d'une borne — adaptateur mince au-dessus de shadcn/ui Item (@/components/ui/item).
  *  - avec `to`       : la carte est un lien (page détail)
  *  - avec `onSelect` : la carte est un bouton (sélection sur la carte)
+ *  - `variant`       : "default" | "compact" (ligne uniforme 3 lignes sur /bornes)
  */
-function StationCard({ station, to, onSelect, selected = false }) {
+function StationCard({ station, to, onSelect, selected = false, variant = 'default' }) {
   const location = useLocation();
   const { name, locality, governorate, powerKw, connectors, distanceKm, chargerType, mapReady, access } = station;
-  const body = (
+  const placeText = `${locality} · ${governorate}${distanceKm != null ? ` · ${formatDistance(distanceKm)}` : ''}`;
+
+  const isCompact = variant === 'compact';
+
+  const accessibleName = isCompact
+    ? [
+        name,
+        placeText,
+        TYPE_LABELS[chargerType] ?? TYPE_LABELS.UNKNOWN,
+        powerKw?.length ? formatCompactPower(powerKw) : 'Puissance non précisée',
+        connectors?.length ? formatCompactConnectors(connectors) : 'Connecteurs non communiqués',
+        ACCESS_LABELS[access] ?? ACCESS_LABELS.unknown,
+      ].join(', ')
+    : undefined;
+
+  const body = isCompact ? (
+    <>
+      <span className={styles.compactTop}>
+        <span className={`${styles.compactTitle} type-label-m`}>{name}</span>
+        <span className={styles.compactAccess}>
+          <AccessBadge access={access} />
+        </span>
+      </span>
+      <span className={`${styles.compactPlace} type-body-s text-muted`}>{placeText}</span>
+      <StationMetaLine chargerType={chargerType} powerKw={powerKw} connectors={connectors} />
+    </>
+  ) : (
     <>
       <span className={styles.iconBox} aria-hidden="true"><Icon name="ev_station" size={22} /></span>
       <span className={styles.content}>
         <span className={`${styles.title} type-label-m`}>{name}</span>
-        <span className={`${styles.location} type-body-s text-muted`}>
-          {locality} · {governorate}{distanceKm != null ? ` · ${formatDistance(distanceKm)}` : ''}
-        </span>
+        <span className={`${styles.location} type-body-s text-muted`}>{placeText}</span>
       </span>
       <span className={styles.typeBadge}>
         <TypeBadge chargerType={chargerType} hasLocation={mapReady} />
@@ -35,17 +66,33 @@ function StationCard({ station, to, onSelect, selected = false }) {
       </span>
     </>
   );
-  const cls = cn(styles.card, selected && styles.selected);
+
+  const cls = cn(styles.card, isCompact && styles.compact, selected && styles.selected);
   if (to) {
     return (
       <Item asChild variant="default" className={cls}>
-        <Link to={to} state={{ backgroundLocation: location }}>{body}</Link>
+        <Link
+          to={to}
+          state={{ backgroundLocation: location }}
+          aria-label={accessibleName}
+          data-station-id={station.id}
+        >
+          {body}
+        </Link>
       </Item>
     );
   }
   return (
     <Item asChild variant="default" className={cls}>
-      <button type="button" onClick={() => onSelect(station.id)} aria-pressed={selected}>{body}</button>
+      <button
+        type="button"
+        onClick={() => onSelect(station.id)}
+        aria-pressed={selected}
+        aria-label={accessibleName}
+        data-station-id={station.id}
+      >
+        {body}
+      </button>
     </Item>
   );
 }

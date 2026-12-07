@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import Button from '../components/Button.jsx';
 import AccessBadge from '../components/AccessBadge.jsx';
 import EmptyState from '../components/EmptyState.jsx';
@@ -17,7 +18,37 @@ export default function StationDetail({ modal = false }) {
   const { stationsWithDistance, startRoute } = useStations();
   const dialogRef = useRef(null);
   const closeButtonRef = useRef(null);
+  const detailsPanelRef = useRef(null);
+  const chargePanelRef = useRef(null);
+  const [activeTab, setActiveTab] = useState('details');
+  const [canAnimate, setCanAnimate] = useState(false);
   const station = stationsWithDistance.find((item) => item.id === id);
+
+  useEffect(() => {
+    setActiveTab('details');
+  }, [id]);
+
+  // Pas d'animation de la pilule au premier rendu
+  useEffect(() => {
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => setCanAnimate(true));
+    });
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+    };
+  }, []);
+
+  // React 18 : synchronisation impérative de la propriété DOM `inert` sur le panneau inactif
+  useLayoutEffect(() => {
+    if (detailsPanelRef.current) {
+      detailsPanelRef.current.inert = activeTab !== 'details';
+    }
+    if (chargePanelRef.current) {
+      chargePanelRef.current.inert = activeTab !== 'charge';
+    }
+  }, [activeTab, station?.id]);
 
   const goBack = () => (window.history.length > 1 ? navigate(-1) : navigate('/bornes'));
   const closeModal = useCallback(() => {
@@ -34,8 +65,16 @@ export default function StationDetail({ modal = false }) {
     closeButtonRef.current?.focus();
 
     const getFocusableElements = () => Array.from(
-      dialogRef.current?.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])') ?? []
-    ).filter((element) => element.getClientRects().length > 0);
+      dialogRef.current?.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      ) ?? []
+    ).filter((element) => {
+      if (element.tabIndex < 0) return false;
+      if (element.getClientRects().length === 0) return false;
+      if (element.closest('[inert]')) return false;
+      if (window.getComputedStyle(element).visibility === 'hidden') return false;
+      return true;
+    });
 
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
@@ -83,7 +122,7 @@ export default function StationDetail({ modal = false }) {
   const topBar = (
     <div className={`${styles.topBar} ${modal ? styles.modalTopBar : ''}`}>
       {modal && station && (
-        <h1 id="station-detail-title" className={`type-h-m ${styles.modalTitle}`}>
+        <h1 id="station-detail-title" className={`type-h-s ${styles.modalTitle}`}>
           {station.name}
         </h1>
       )}
@@ -107,7 +146,7 @@ export default function StationDetail({ modal = false }) {
         className={`${styles.page} ${modal ? styles.modalPage : ''}`}
         aria-label={modal ? 'Détails de la station' : undefined}
       >
-        {topBar}
+        <div className={styles.header}>{topBar}</div>
         <div className={styles.missing}>
           <EmptyState
             title="Station introuvable"
@@ -135,6 +174,7 @@ export default function StationDetail({ modal = false }) {
   ];
   const hasPossibleDuplicate = Boolean(station.possibleDuplicateOf);
   const showDirections = () => { startRoute(station.id); navigate('/carte'); };
+  const tabIndex = activeTab === 'charge' ? 1 : 0;
 
   const details = (
     <article
@@ -142,68 +182,114 @@ export default function StationDetail({ modal = false }) {
       className={`${styles.page} ${modal ? styles.modalPage : ''}`}
       aria-labelledby={modal ? 'station-detail-title' : undefined}
     >
-      {topBar}
+      <div className={styles.header}>
+        {topBar}
 
-      <div className={styles.layout}>
-        <section className={styles.mainColumn} aria-label="Détails de la station">
-          <header className={styles.titleRow}>
-            <div className={styles.title}>
-              {!modal && <h1 className="type-h-l">{station.name}</h1>}
-              <p className={`${styles.address} type-body-s text-muted`}>
-                {station.locality} · {station.governorate}
-                {station.distanceKm != null ? ` · ${formatDistance(station.distanceKm)}` : ''}
+        <div className={styles.identityWrap}>
+          <div className={styles.identity}>
+            <header className={styles.titleRow}>
+              {!modal && <h1 className={`type-h-m ${styles.routeTitle}`}>{station.name}</h1>}
+              <div className={styles.metaRow}>
+                <p className={`${styles.address} type-body-s text-muted`}>
+                  {station.locality} · {station.governorate}
+                  {station.distanceKm != null ? ` · ${formatDistance(station.distanceKm)}` : ''}
+                </p>
+                <div className={styles.badges}>
+                  <AccessBadge access={station.access} />
+                  <TypeBadge chargerType={station.chargerType} showLocationStatus={false} />
+                </div>
+              </div>
+            </header>
+
+            {!station.mapReady && (
+              <p className={`${styles.positionNotice} type-caption`} role="status">
+                Position GPS non vérifiée, cette station n'est pas affichée sur la carte.
               </p>
-            </div>
-            <div className={styles.badges}>
-              <AccessBadge access={station.access} />
-              <TypeBadge chargerType={station.chargerType} showLocationStatus={false} />
-            </div>
-          </header>
+            )}
 
-          {!station.mapReady && (
-            <p className={`${styles.positionNotice} type-body-s`} role="status">
-              Position GPS non vérifiée, cette station n'est pas affichée sur la carte.
-            </p>
-          )}
-
-          {hasPossibleDuplicate && (
-            <aside className={`${styles.warning} type-body-s`} role="note">
-              <Icon name="warning" size={20} />
-              <span>Doublon possible avec la ou les bornes {station.possibleDuplicateOf}.</span>
-            </aside>
-          )}
-
-          <ul className={styles.tiles} aria-label="Caractéristiques de la station">
-            {specs.map((spec) => (
-              <li key={spec.label} className={styles.tile}>
-                <Icon name={spec.icon} size={16} className={styles.tileIcon} />
-                <span className={styles.specCopy}>
-                  <span className={`${styles.specLabel} type-body-s`}>{spec.label}</span>
-                  <strong className="type-label-m">{spec.value}</strong>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <aside className={styles.sideColumn} aria-label="Estimation de recharge">
-          <StationChargingTools key={station.id} station={station} />
-        </aside>
-
-        <section className={styles.trust} aria-label="Actions sur la carte">
-          <div className={styles.mapActions}>
-            {station.mapReady && (
-              <Button
-                icon="directions"
-                className={styles.directionsAction}
-                onClick={showDirections}
-              >
-                Itinéraire
-              </Button>
+            {hasPossibleDuplicate && (
+              <aside className={`${styles.warning} type-caption`} role="note">
+                <Icon name="warning" size={16} />
+                <span>Doublon possible avec la ou les bornes {station.possibleDuplicateOf}.</span>
+              </aside>
             )}
           </div>
-        </section>
+        </div>
       </div>
+
+      <div className={styles.body} data-station-body="true">
+        <div className={styles.bodyInner}>
+          <Tabs value={activeTab} onValueChange={setActiveTab} className={styles.tabs}>
+            <TabsList
+              className={styles.tabsList}
+              aria-label="Sections de la station"
+              style={{ '--tab-index': tabIndex }}
+            >
+              <span
+                aria-hidden="true"
+                className={`${styles.tabIndicator} ${canAnimate ? styles.tabIndicatorAnimated : ''}`}
+              />
+              <TabsTrigger value="details" className={`${styles.tabTrigger} type-label-m`}>
+                <Icon name="info" size={18} filled={activeTab === 'details'} />
+                <span>Détails</span>
+              </TabsTrigger>
+              <TabsTrigger value="charge" className={`${styles.tabTrigger} type-label-m`}>
+                <Icon name="bolt" size={18} filled={activeTab === 'charge'} />
+                <span>Recharge</span>
+              </TabsTrigger>
+            </TabsList>
+
+            <div className={styles.panelStack}>
+              <TabsContent
+                ref={detailsPanelRef}
+                value="details"
+                forceMount
+                inert={activeTab !== 'details' ? '' : undefined}
+                tabIndex={activeTab === 'details' ? 0 : -1}
+                className={styles.panel}
+              >
+                <section className={styles.detailsPanel} aria-labelledby="station-specs-title">
+                  <h2 id="station-specs-title" className="sr-only">Caractéristiques</h2>
+                  <ul className={styles.tiles} aria-label="Caractéristiques de la station">
+                    {specs.map((spec) => (
+                      <li key={spec.label} className={styles.tile}>
+                        <Icon name={spec.icon} size={16} className={styles.tileIcon} />
+                        <span className={styles.specCopy}>
+                          <span className={`${styles.specLabel} type-label-s`}>{spec.label}</span>
+                          <strong className="type-body-m">{spec.value}</strong>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              </TabsContent>
+
+              <TabsContent
+                ref={chargePanelRef}
+                value="charge"
+                forceMount
+                inert={activeTab !== 'charge' ? '' : undefined}
+                tabIndex={activeTab === 'charge' ? 0 : -1}
+                className={styles.panel}
+              >
+                <StationChargingTools key={station.id} station={station} embedded />
+              </TabsContent>
+            </div>
+          </Tabs>
+        </div>
+      </div>
+
+      {station.mapReady && (
+        <div className={styles.actionDock} data-station-dock="true">
+          <Button
+            icon="directions"
+            className={styles.directionsFab}
+            onClick={showDirections}
+          >
+            Itinéraire
+          </Button>
+        </div>
+      )}
     </article>
   );
 

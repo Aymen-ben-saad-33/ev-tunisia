@@ -3,6 +3,7 @@ import barChart from '../../assets/brand/icons/bar_chart.svg';
 import bolt from '../../assets/brand/icons/bolt.svg';
 import electricCar from '../../assets/brand/icons/electric_car.svg';
 import evStation from '../../assets/brand/icons/ev_station.svg';
+import home from '../../assets/brand/icons/home.svg';
 import info from '../../assets/brand/icons/info.svg';
 import locationOn from '../../assets/brand/icons/location_on.svg';
 import map from '../../assets/brand/icons/map.svg';
@@ -22,6 +23,7 @@ import barChartFilled from '../../assets/brand/icons-filled/bar_chart.svg';
 import boltFilled from '../../assets/brand/icons-filled/bolt.svg';
 import electricCarFilled from '../../assets/brand/icons-filled/electric_car.svg';
 import evStationFilled from '../../assets/brand/icons-filled/ev_station.svg';
+import homeFilled from '../../assets/brand/icons-filled/home.svg';
 import infoFilled from '../../assets/brand/icons-filled/info.svg';
 import locationOnFilled from '../../assets/brand/icons-filled/location_on.svg';
 import mapFilled from '../../assets/brand/icons-filled/map.svg';
@@ -42,6 +44,7 @@ const brandIcons = {
   bolt,
   electric_car: electricCar,
   ev_station: evStation,
+  home,
   info,
   location_on: locationOn,
   map,
@@ -63,6 +66,7 @@ const brandIconsFilled = {
   bolt: boltFilled,
   electric_car: electricCarFilled,
   ev_station: evStationFilled,
+  home: homeFilled,
   info: infoFilled,
   location_on: locationOnFilled,
   map: mapFilled,

@@ -1,5 +1,6 @@
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
-import { FieldLegend, FieldSet } from '@/components/ui/field';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 import Button from './Button.jsx';
 import Chip from './Chip.jsx';
@@ -9,10 +10,10 @@ import { useStations } from '../features/bornes/index.js';
 import styles from './FilterSheet.module.css';
 
 const POWER_OPTIONS = [
-  { value: 0, label: 'Toutes' },
-  { value: 22, label: '≥ 22 kW' },
-  { value: 50, label: '≥ 50 kW' },
-  { value: 100, label: '≥ 100 kW' },
+  { value: '0', label: 'Toutes' },
+  { value: '22', label: '≥ 22' },
+  { value: '50', label: '≥ 50' },
+  { value: '100', label: '≥ 100 kW' },
 ];
 
 const ACCESS_OPTIONS = [
@@ -22,15 +23,33 @@ const ACCESS_OPTIONS = [
   { value: 'restricted', label: 'Adhésion / Autorisation' },
 ];
 
-/** Bottom sheet modale des filtres avancés — adaptateur sur shadcn/ui Sheet + Field. */
+// Nettoyage d'affichage uniquement (les valeurs de filtre et le jeu de données restent inchangés)
+const OPERATOR_DISPLAY_LABELS = {
+  'Non precise (OCM)': 'Non précisé (OCM)',
+  'AGIL (selon intitule OCM)': 'AGIL (selon intitulé OCM)',
+};
+
+const formatOperatorLabel = (name) => OPERATOR_DISPLAY_LABELS[name] ?? name;
+
+/** Bottom sheet modale des filtres avancés — 3 lignes compactes sans défilement sur mobile standard. */
 export default function FilterSheet() {
   const {
     sheetOpen, closeSheet, type, setType, minPower, setMinPower, operator, setOperator,
     governorate, setGovernorate, access, setAccess, operators, governorates,
-    resetFilters, filteredStations,
+    activeFilterCount, resetFilters, filteredStations,
   } = useStations();
 
   const n = filteredStations.length;
+  const ctaLabel = n === 0
+    ? 'Aucune borne'
+    : n === 1
+      ? 'Voir 1 borne'
+      : `Voir ${n} bornes`;
+  const liveAnnouncement = n === 0
+    ? 'Aucune borne ne correspond aux filtres sélectionnés.'
+    : n === 1
+      ? '1 borne correspond aux filtres sélectionnés.'
+      : `${n} bornes correspondent aux filtres sélectionnés.`;
 
   return (
     <Sheet open={sheetOpen} onOpenChange={(open) => { if (!open) closeSheet(); }}>
@@ -40,79 +59,158 @@ export default function FilterSheet() {
         className={cn('mx-auto w-full border-0 p-0', styles.sheet)}
       >
         <span className={styles.handle} aria-hidden="true" />
+
         <div className={styles.head}>
-          <SheetTitle id="filters-title" className="type-h-m">Filtres</SheetTitle>
-          <SheetDescription className="visually-hidden">
-            Filtrer les bornes de recharge par type, puissance minimale, opérateur, accès et gouvernorat.
+          <div className={styles.titleGroup}>
+            <SheetTitle id="filters-title" className="type-h-m">Filtres</SheetTitle>
+            {activeFilterCount > 0 && (
+              <span className={`${styles.activeBadge} type-label-s`} aria-label={`${activeFilterCount} filtre${activeFilterCount > 1 ? 's' : ''} actif${activeFilterCount > 1 ? 's' : ''}`}>
+                {activeFilterCount}
+              </span>
+            )}
+          </div>
+          <SheetDescription className="sr-only">
+            Filtrer les bornes de recharge par type, puissance minimale, accès, opérateur et gouvernorat.
           </SheetDescription>
-          <button type="button" className={styles.close} onClick={closeSheet} aria-label="Fermer les filtres">
-            <Icon name="close" size={20} />
-          </button>
+          <div className={styles.headActions}>
+            <Button
+              variant="tertiary"
+              className={styles.resetBtn}
+              onClick={resetFilters}
+              disabled={activeFilterCount === 0}
+              aria-label="Réinitialiser les filtres"
+              data-filter-reset="true"
+            >
+              Réinitialiser
+            </Button>
+            <button
+              type="button"
+              className={styles.close}
+              onClick={closeSheet}
+              aria-label="Fermer les filtres"
+            >
+              <Icon name="close" size={18} />
+            </button>
+          </div>
         </div>
 
         <div className={styles.body}>
-          <section className={styles.group} aria-labelledby="f-type">
-            <h3 id="f-type" className="type-label-m">Type de borne</h3>
-            <div className={styles.chips}>
+          <fieldset className={styles.group}>
+            <legend className={`${styles.legend} type-label-s`}>Type de borne</legend>
+            <ToggleGroup
+              type="single"
+              value={type}
+              onValueChange={(next) => { if (next) setType(next); }}
+              aria-label="Type de borne"
+              className={cn('w-full', styles.segmented)}
+            >
               {TYPE_OPTIONS.map((option) => (
-                <Chip key={option.id} selected={type === option.id} onClick={() => setType(option.id)}>{option.label}</Chip>
+                <ToggleGroupItem key={option.id} value={option.id} asChild>
+                  <Chip selected={type === option.id} className={styles.segment}>
+                    {option.label}
+                  </Chip>
+                </ToggleGroupItem>
               ))}
-            </div>
-          </section>
+            </ToggleGroup>
+          </fieldset>
 
-          <FieldSet className={styles.group}>
-            <FieldLegend variant="label" className="type-label-m">Puissance minimale</FieldLegend>
-            <div className={styles.radios}>
-              {POWER_OPTIONS.map((o) => (
-                <label key={o.value} className={styles.radio}>
-                  <input type="radio" name="minPower" value={o.value} checked={minPower === o.value} onChange={() => setMinPower(o.value)} />
-                  <span className={styles.mark} aria-hidden="true" />
-                  <span className="type-body-l">{o.label}</span>
-                </label>
+          <fieldset className={styles.group}>
+            <legend className={`${styles.legend} type-label-s`}>Puissance minimale</legend>
+            <ToggleGroup
+              type="single"
+              value={String(minPower)}
+              onValueChange={(next) => { if (next) setMinPower(Number(next)); }}
+              aria-label="Puissance minimale"
+              className={cn('w-full', styles.segmented)}
+            >
+              {POWER_OPTIONS.map((option) => (
+                <ToggleGroupItem key={option.value} value={option.value} asChild>
+                  <Chip selected={String(minPower) === option.value} className={styles.segment}>
+                    {option.label}
+                  </Chip>
+                </ToggleGroupItem>
               ))}
-            </div>
-          </FieldSet>
+            </ToggleGroup>
+          </fieldset>
 
-          <section className={styles.group} aria-labelledby="f-operator">
-            <h3 id="f-operator" className="type-label-m">Opérateur</h3>
-            <div className={styles.chips}>
-              <Chip selected={operator === 'all'} onClick={() => setOperator('all')}>Tous</Chip>
-              {operators.map((name) => (
-                <Chip key={name} selected={operator === name} onClick={() => setOperator(name)}>{name}</Chip>
-              ))}
-            </div>
-          </section>
-
-          <section className={styles.group} aria-labelledby="f-access">
-            <h3 id="f-access" className="type-label-m">Accès</h3>
-            <div className={styles.chips} role="group" aria-label="Filtrer par accès">
+          <fieldset className={styles.group}>
+            <legend className={`${styles.legend} type-label-s`}>Accès</legend>
+            <ToggleGroup
+              type="single"
+              value={access}
+              onValueChange={(next) => { if (next) setAccess(next); }}
+              aria-label="Accès"
+              className={cn('w-full', styles.accessGrid)}
+            >
               {ACCESS_OPTIONS.map((option) => (
-                <Chip
-                  key={option.value}
-                  selected={access === option.value}
-                  className={styles.accessChip}
-                  onClick={() => setAccess(option.value)}
-                >
-                  {option.label}
-                </Chip>
+                <ToggleGroupItem key={option.value} value={option.value} asChild>
+                  <Chip selected={access === option.value} className={styles.accessChip}>
+                    {option.label}
+                  </Chip>
+                </ToggleGroupItem>
               ))}
-            </div>
-          </section>
+            </ToggleGroup>
+          </fieldset>
 
-          <section className={styles.group} aria-labelledby="f-governorate">
-            <h3 id="f-governorate" className="type-label-m">Gouvernorat</h3>
-            <div className={styles.chips}>
-              <Chip selected={governorate === 'all'} onClick={() => setGovernorate('all')}>Tous</Chip>
-              {governorates.map((name) => (
-                <Chip key={name} selected={governorate === name} onClick={() => setGovernorate(name)}>{name}</Chip>
-              ))}
-            </div>
-          </section>
+          <div className={styles.selectRow}>
+            <fieldset className={styles.group}>
+              <legend className={`${styles.legend} type-label-s`}>Opérateur</legend>
+              <Select value={operator} onValueChange={setOperator}>
+                <SelectTrigger
+                  id="filter-operator-select"
+                  aria-label="Opérateur"
+                  className={cn('w-full', styles.selectTrigger)}
+                >
+                  <SelectValue placeholder="Tous" />
+                </SelectTrigger>
+                <SelectContent position="popper" className={cn('z-[1400]', styles.selectContent)}>
+                  <SelectItem value="all">Tous</SelectItem>
+                  {operators.map((name) => (
+                    <SelectItem key={name} value={name}>
+                      {formatOperatorLabel(name)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </fieldset>
+
+            <fieldset className={styles.group}>
+              <legend className={`${styles.legend} type-label-s`}>Gouvernorat</legend>
+              <Select value={governorate} onValueChange={setGovernorate}>
+                <SelectTrigger
+                  id="filter-governorate-select"
+                  aria-label="Gouvernorat"
+                  className={cn('w-full', styles.selectTrigger)}
+                >
+                  <SelectValue placeholder="Tous" />
+                </SelectTrigger>
+                <SelectContent position="popper" className={cn('z-[1400]', styles.selectContent)}>
+                  <SelectItem value="all">Tous</SelectItem>
+                  {governorates.map((name) => (
+                    <SelectItem key={name} value={name}>
+                      {name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </fieldset>
+          </div>
         </div>
 
-        <div className={styles.actions}>
-          <Button variant="secondary" block onClick={resetFilters}>Réinitialiser</Button>
-          <Button block onClick={closeSheet}>Afficher {n} {n === 1 ? 'station' : 'stations'}</Button>
+        <p className="sr-only" role="status" aria-live="polite">
+          {liveAnnouncement}
+        </p>
+
+        <div className={styles.footer}>
+          <Button
+            block
+            onClick={closeSheet}
+            disabled={n === 0}
+            data-filter-cta="true"
+            className={styles.ctaButton}
+          >
+            {ctaLabel}
+          </Button>
         </div>
       </SheetContent>
     </Sheet>

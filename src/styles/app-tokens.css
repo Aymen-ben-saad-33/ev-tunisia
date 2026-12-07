@@ -27,8 +27,9 @@
   --ease-icon: cubic-bezier(0.2, 0, 0, 1);
   --press-scale: 0.96;
 
-  /* Shell layout */
-  --nav-h: 76px;
+  /* Shell layout (64px floating capsule + 12px offset + 12px clearance = 88px) */
+  --nav-h: 88px;
+  --nav-clearance: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
   --side-w: 256px;
   --color-overlay: rgb(23 23 23 / 46%);
 

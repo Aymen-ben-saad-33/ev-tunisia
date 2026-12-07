@@ -21,7 +21,7 @@
   opacity: 1;
   pointer-events: auto;
 }
-.main { flex: 1; min-width: 0; padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); }
+.main { flex: 1; min-width: 0; padding-bottom: var(--nav-clearance); }
 .main:focus { outline: none; }
 .noNav { padding-bottom: 0; }
 @media (min-width: 1024px) { .main { padding-bottom: 0; } }
