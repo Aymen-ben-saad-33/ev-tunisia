@@ -64,6 +64,10 @@
   overscroll-behavior: none;
 }
 
+.mapScreenDriving {
+  height: 100dvh;
+}
+
 .topOverlay {
   position: absolute;
   top: calc(var(--space-3) + env(safe-area-inset-top, 0px));
@@ -102,6 +106,132 @@
   right: auto;
   left: var(--space-4);
   width: min(460px, calc(100% - var(--space-8)));
+}
+
+/* ---- Trip View Top Bar ---- */
+.tripTopBar {
+  position: absolute;
+  top: calc(var(--space-3) + env(safe-area-inset-top, 0px));
+  left: max(var(--space-3), env(safe-area-inset-left, 0px));
+  right: max(var(--space-3), env(safe-area-inset-right, 0px));
+  z-index: var(--z-map-controls);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.tripTopBarDesktop {
+  top: var(--space-4);
+  left: var(--space-4);
+  right: 76px;
+}
+
+.tripBarBtn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1_5, 6px);
+  min-height: 44px;
+  padding: 0 var(--space-3_5, 14px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--ev-radius-full);
+  background: var(--surface-translucent);
+  backdrop-filter: saturate(180%) blur(18px);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-control);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .tripBarBtn:hover:not(:disabled) {
+    background: var(--surface-primary);
+  }
+}
+
+.tripBarBtn:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+
+.tripBarBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tripBarBtn:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.tripBarBtnAccent {
+  border-color: var(--brand-accent);
+  color: var(--brand-accent);
+}
+
+.bottomStackTrip .fab {
+  margin-bottom: 0;
+}
+
+.perspectiveBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  align-self: flex-end;
+  min-height: 44px;
+  margin-inline-end: max(var(--space-3), env(safe-area-inset-right, 0px));
+  padding: 0 var(--space-3_5, 14px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--ev-radius-full);
+  background: var(--surface-translucent);
+  backdrop-filter: saturate(180%) blur(18px);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-control);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .perspectiveBtn:hover {
+    background: var(--surface-primary);
+  }
+}
+
+.perspectiveBtn:active {
+  transform: scale(var(--press-scale));
+}
+
+.perspectiveBtn:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (min-width: 1024px) {
+  .perspectiveBtn {
+    margin-inline-end: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tripBarBtn,
+  .perspectiveBtn {
+    transition: none;
+  }
 }
 
 .bottomStack {

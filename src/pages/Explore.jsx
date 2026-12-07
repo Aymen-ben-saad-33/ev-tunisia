@@ -1,7 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Spinner } from '@/components/ui/spinner';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import ArrivalCard from '../components/ArrivalCard.jsx';
+import DrivingBottomPanel from '../components/DrivingBottomPanel.jsx';
+import DrivingTopPanel from '../components/DrivingTopPanel.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import FilterChips from '../components/FilterChips.jsx';
 import Icon from '../components/icons/Icon.jsx';
@@ -9,13 +13,15 @@ import RouteBanner from '../components/RouteBanner.jsx';
 import SearchBar from '../components/SearchBar.jsx';
 import StationCard from '../components/StationCard.jsx';
 import StationSheet from '../components/StationSheet.jsx';
-import { useGeolocation, useRoute, useStations } from '../features/bornes/index.js';
+import { useDrivingNavigation, useGeolocation, useRoute, useStations } from '../features/bornes/index.js';
+import { isWebGLSupported } from '../features/navigation/services/mapStyleService.js';
 import useMediaQuery from '../hooks/useMediaQuery.js';
 import useOnline from '../hooks/useOnline.js';
 import { plural } from '../shared/utils/format.js';
 import styles from './Explore.module.css';
 
 const StationMap = lazy(() => import('../components/StationMap.jsx'));
+const TripMap3D = lazy(() => import('../features/navigation/components/TripMap3D.jsx'));
 
 /**
  * Pages /carte (mode "map") et /bornes (mode "list").
@@ -23,14 +29,31 @@ const StationMap = lazy(() => import('../components/StationMap.jsx'));
  *  - desktop (>= 1024 px) : deux panneaux, liste à gauche et carte à droite
  */
 export default function Explore({ mode }) {
+  const outletContext = useOutletContext();
+  const theme = outletContext?.theme ?? 'light';
   const {
     filteredStations, selectedStation, selectedId, select, resetFilters,
-    routeStation, startRoute, clearRoute,
+    routeStation, tripMode, mapPerspective, startRoute, clearRoute,
+    startDriving, pauseDriving, resumeDriving, markArrived,
+    setMapPerspective, toggleMapPerspective,
     query, setQuery, openSheet, sheetOpen, activeFilterCount, userLocation, setUserLocation,
   } = useStations();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const online = useOnline();
+  const [webglEnabled, setWebglEnabled] = useState(() => isWebGLSupported());
   const [sheetHeight, setSheetHeight] = useState(0);
+  const [routeBannerHeight, setRouteBannerHeight] = useState(0);
+  const [drivingTopHeight, setDrivingTopHeight] = useState(0);
+  const [drivingBottomHeight, setDrivingBottomHeight] = useState(0);
+  const [arrivalCardHeight, setArrivalCardHeight] = useState(0);
+  const [routePanned, setRoutePanned] = useState(false);
+  const [refitKey, setRefitKey] = useState(0);
+  const isTripView = Boolean(routeStation);
+  const isDrivingMode = Boolean(routeStation && (tripMode === 'driving' || tripMode === 'paused'));
+  const isDrivingPaused = tripMode === 'paused';
+  const isArrived = Boolean(routeStation && tripMode === 'arrived');
+  const isFullScreenTrip = isDrivingMode || isArrived;
+  const useTripMap3D = isTripView && webglEnabled;
   const {
     locate,
     locating,
@@ -50,21 +73,78 @@ export default function Explore({ mode }) {
     pickOriginOnMap,
     startPickingOrigin,
     resetCustomOrigin,
+    rerouteFrom,
   } = useRoute({
     destination: routeStation,
     userLocation,
     onUserLocation: setUserLocation,
+    freezeRoute: isFullScreenTrip,
+  });
+
+  const {
+    vehiclePosition,
+    gpsStatus,
+    gpsMessage,
+    rerouteStatus,
+    rerouteMessage,
+    following,
+    recenterCount,
+    progress: drivingProgress,
+    handleManualPan: handleDrivingPan,
+    recenter: handleRecenterVehicle,
+    retryLocation: handleRetryDrivingLocation,
+    retryReroute: handleRetryReroute,
+  } = useDrivingNavigation({
+    active: isDrivingMode,
+    paused: isDrivingPaused,
+    route,
+    destination: routeStation,
+    initialPosition: routeOrigin,
+    onReroute: rerouteFrom,
+    onArrive: markArrived,
   });
 
   const handleSelectStation = useCallback((id) => {
+    // Keep the selected destination locked while actively driving
+    if (isDrivingMode) return;
     if (routeStation && id !== routeStation.id) clearRoute();
     select(id);
-  }, [clearRoute, routeStation, select]);
+  }, [clearRoute, isDrivingMode, routeStation, select]);
 
   const handleLocate = useCallback(() => {
     resetCustomOrigin();
     locate();
   }, [locate, resetCustomOrigin]);
+
+  const handleUserPan = useCallback(() => {
+    if (isDrivingMode) handleDrivingPan();
+    else setRoutePanned(true);
+  }, [handleDrivingPan, isDrivingMode]);
+
+  const handleRefitRoute = useCallback(() => {
+    setRoutePanned(false);
+    setRefitKey((value) => value + 1);
+  }, []);
+
+  const handleTogglePause = useCallback(() => {
+    if (isDrivingPaused) resumeDriving();
+    else pauseDriving();
+  }, [isDrivingPaused, pauseDriving, resumeDriving]);
+
+  const handleRecenter = useCallback(() => {
+    if (mapPerspective !== 'driving') setMapPerspective('driving');
+    handleRecenterVehicle();
+  }, [handleRecenterVehicle, mapPerspective, setMapPerspective]);
+
+  const handle3DFallback = useCallback(() => {
+    setWebglEnabled(false);
+    toast('Vue 3D indisponible — bascule automatique vers la carte 2D.');
+  }, []);
+
+  useEffect(() => {
+    setRoutePanned(false);
+    if (!routeStation) setRouteBannerHeight(0);
+  }, [routeStation?.id, route]);
 
   const closeSelectedStation = useCallback(() => {
     if (selectedId == null) return;
@@ -83,16 +163,17 @@ export default function Explore({ mode }) {
     if (notice) toast(notice);
   }, [notice]);
 
-  // Échap ferme l'itinéraire ou la fiche de la borne sélectionnée (si la fenêtre de filtres n'est pas ouverte)
+  // Échap ferme l'aperçu d'itinéraire ou la fiche de la borne (jamais une conduite active par erreur)
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key !== 'Escape' || sheetOpen) return;
+      if (e.key !== 'Escape' || e.defaultPrevented || sheetOpen || isDrivingMode) return;
+      if (document.querySelector('[role="menu"]')) return;
       if (routeStation) clearRoute();
       else if (selectedId != null) closeSelectedStation();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [sheetOpen, routeStation, clearRoute, selectedId, closeSelectedStation]);
+  }, [sheetOpen, isDrivingMode, routeStation, clearRoute, selectedId, closeSelectedStation]);
 
   const total = filteredStations.length;
   const summary = plural(total, 'borne de recharge', 'bornes de recharge');
@@ -125,6 +206,67 @@ export default function Explore({ mode }) {
       : Math.round(((sheetHeight || 164) + 88 - 136) / 2))
     : 0;
 
+  const effectiveBannerH = route && !routeLoading
+    ? Math.max(routeBannerHeight, isDesktop ? 236 : 224)
+    : (isDesktop ? 240 : 236);
+  const routePaddingTopLeft = isDesktop ? [48, 76] : [28, 72];
+  const routePaddingBottomRight = isDesktop
+    ? [68, effectiveBannerH + 56]
+    : [28, effectiveBannerH + 28];
+
+  const noticeEl = notice ? <p role="status" className={`${styles.notice} type-body-s`}>{notice}</p> : null;
+
+  const tripTopOverlay = isDrivingMode ? (
+    <DrivingTopPanel
+      destination={routeStation}
+      route={route}
+      progress={drivingProgress}
+      paused={isDrivingPaused}
+      gpsStatus={gpsStatus}
+      gpsMessage={gpsMessage}
+      rerouteStatus={rerouteStatus}
+      rerouteMessage={rerouteMessage}
+      onRetryLocation={handleRetryDrivingLocation}
+      onRetryReroute={handleRetryReroute}
+      onHeightChange={setDrivingTopHeight}
+      isDesktop={isDesktop}
+    />
+  ) : isArrived ? (
+    <div className={`${styles.tripTopBar} ${isDesktop ? styles.tripTopBarDesktop : ''}`}>
+      <button
+        type="button"
+        className={`${styles.tripBarBtn} type-label-m`}
+        onClick={clearRoute}
+        aria-label="Fermer le trajet et revenir à la carte"
+      >
+        <Icon name="arrow_back" size={18} />
+        <span>Carte</span>
+      </button>
+    </div>
+  ) : isTripView ? (
+    <div className={`${styles.tripTopBar} ${isDesktop ? styles.tripTopBarDesktop : ''}`}>
+      <button
+        type="button"
+        className={`${styles.tripBarBtn} type-label-m`}
+        onClick={clearRoute}
+        aria-label="Fermer l’itinéraire et revenir à la carte"
+      >
+        <Icon name="arrow_back" size={18} />
+        <span>Fermer</span>
+      </button>
+      <button
+        type="button"
+        className={`${styles.tripBarBtn} ${routePanned ? styles.tripBarBtnAccent : ''} type-label-m`}
+        onClick={handleRefitRoute}
+        disabled={!route?.coordinates?.length}
+        aria-label="Recadrer tout l’itinéraire"
+      >
+        <Icon name="map" size={18} />
+        <span>{routePanned ? 'Recentrer le trajet' : 'Vue globale'}</span>
+      </button>
+    </div>
+  ) : null;
+
   // Zone carte : carte + bouton « Ma position » + fiche de la borne sélectionnée
   const mapArea = online ? (
     <>
@@ -138,32 +280,109 @@ export default function Explore({ mode }) {
           </div>
         )}
       >
-        <StationMap
-          stations={filteredStations}
-          selectedId={selectedId}
-          onSelect={handleSelectStation}
-          userLocation={userLocation}
-          onMap={setMap}
-          offsetY={mapOffsetY}
-          route={route}
-          routeOrigin={routeOrigin}
-          pickingOrigin={pickingOrigin}
-          onPickOrigin={pickOriginOnMap}
-        />
+        {useTripMap3D ? (
+          <TripMap3D
+            theme={theme}
+            tripMode={tripMode}
+            mapPerspective={mapPerspective}
+            destination={routeStation}
+            route={route}
+            routeOrigin={routeOrigin}
+            vehiclePosition={vehiclePosition}
+            following={following}
+            recenterCount={recenterCount}
+            refitKey={refitKey}
+            allowAutoRefit={!routePanned}
+            pickingOrigin={pickingOrigin}
+            onPickOrigin={pickOriginOnMap}
+            onUserPan={handleUserPan}
+            onFallback={handle3DFallback}
+            topPadding={isDrivingMode ? (drivingTopHeight || 88) + 12 : (isDesktop ? 76 : 72)}
+            bottomPadding={
+              isArrived
+                ? (arrivalCardHeight || 224) + 24
+                : isDrivingMode
+                  ? (drivingBottomHeight || 140) + 16
+                  : effectiveBannerH + (isDesktop ? 48 : 24)
+            }
+            isDesktop={isDesktop}
+          />
+        ) : (
+          <StationMap
+            stations={filteredStations}
+            selectedId={selectedId}
+            onSelect={handleSelectStation}
+            userLocation={userLocation}
+            onMap={setMap}
+            offsetY={mapOffsetY}
+            route={route}
+            routeOrigin={routeOrigin}
+            pickingOrigin={pickingOrigin}
+            onPickOrigin={pickOriginOnMap}
+            tripView={isTripView}
+            drivingMode={isDrivingMode}
+            arrivedDestination={isArrived ? routeStation : null}
+            arrivedPaddingBottom={(arrivalCardHeight || 220) + 24}
+            vehiclePosition={vehiclePosition}
+            followVehicle={following}
+            recenterCount={recenterCount}
+            drivingPaddingTop={(drivingTopHeight || 88) + 16}
+            drivingPaddingBottom={(drivingBottomHeight || 148) + 24}
+            routeDestinationId={routeStation?.id ?? null}
+            routePaddingTopLeft={routePaddingTopLeft}
+            routePaddingBottomRight={routePaddingBottomRight}
+            refitKey={refitKey}
+            allowAutoRefit={!routePanned}
+            onUserPan={handleUserPan}
+          />
+        )}
       </Suspense>
       <div
-        className={styles.bottomStack}
+        className={`${styles.bottomStack} ${isTripView ? styles.bottomStackTrip : ''}`}
         style={{ '--station-sheet-h': `${sheetHeight}px` }}
       >
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <button type="button" className={styles.fab} onClick={handleLocate} disabled={locating} aria-label="Me localiser">
-              <Icon name="my_location" size={24} />
-            </button>
-          </TooltipTrigger>
-          <TooltipContent side="left">Me localiser</TooltipContent>
-        </Tooltip>
-        {routeStation ? (
+        {isDrivingMode && useTripMap3D && (
+          <button
+            type="button"
+            className={`${styles.perspectiveBtn} type-label-s`}
+            onClick={toggleMapPerspective}
+            aria-label={mapPerspective === 'driving' ? 'Passer en vue globale du trajet' : 'Revenir en vue conduite 3D'}
+          >
+            <Icon name={mapPerspective === 'driving' ? 'map' : 'navigation'} size={18} />
+            <span>{mapPerspective === 'driving' ? 'Aperçu' : 'Vue 3D'}</span>
+          </button>
+        )}
+        {!isFullScreenTrip && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button type="button" className={styles.fab} onClick={handleLocate} disabled={locating} aria-label="Me localiser">
+                <Icon name="my_location" size={24} />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="left">Me localiser</TooltipContent>
+          </Tooltip>
+        )}
+        {isArrived ? (
+          <ArrivalCard
+            destination={routeStation}
+            onCloseTrip={clearRoute}
+            onHeightChange={setArrivalCardHeight}
+          />
+        ) : isDrivingMode ? (
+          <DrivingBottomPanel
+            destination={routeStation}
+            route={route}
+            progress={drivingProgress}
+            vehiclePosition={vehiclePosition}
+            rerouteStatus={rerouteStatus}
+            paused={isDrivingPaused}
+            following={following && mapPerspective === 'driving'}
+            onRecenter={handleRecenter}
+            onTogglePause={handleTogglePause}
+            onEndTrip={clearRoute}
+            onHeightChange={setDrivingBottomHeight}
+          />
+        ) : routeStation ? (
           <RouteBanner
             destination={routeStation}
             origin={routeOrigin}
@@ -172,10 +391,12 @@ export default function Explore({ mode }) {
             locatingOrigin={locatingOrigin}
             originError={originError}
             pickingOrigin={pickingOrigin}
+            onStartDriving={startDriving}
             onRequestLocation={requestUserOrigin}
             onUseTunis={useTunisOrigin}
             onStartPicking={startPickingOrigin}
             onClose={clearRoute}
+            onHeightChange={setRouteBannerHeight}
           />
         ) : selectedStation ? (
           <StationSheet
@@ -193,7 +414,6 @@ export default function Explore({ mode }) {
     <div className={styles.offline}><EmptyState variant="offline" onAction={() => window.location.reload()} /></div>
   );
 
-  const noticeEl = notice ? <p role="status" className={`${styles.notice} type-body-s`}>{notice}</p> : null;
   const mapControls = (
     <div className={`${styles.topOverlay} ${styles.desktopOverlay}`}>
       {controls}
@@ -215,10 +435,12 @@ export default function Explore({ mode }) {
             <div className={styles.panelList}>{list}</div>
           </section>
         )}
-        <section className={styles.mapPane} aria-label="Carte des bornes">
+        <section className={styles.mapPane} aria-label="Carte des bornes" data-trip-mode={tripMode}>
           {mode === 'map' && <h1 className="visually-hidden">Carte des bornes de recharge</h1>}
           {mapArea}
-          {mode === 'map' ? mapControls : noticeEl && <div className={styles.deskNotice}>{noticeEl}</div>}
+          {isTripView
+            ? tripTopOverlay
+            : (mode === 'map' ? mapControls : noticeEl && <div className={styles.deskNotice}>{noticeEl}</div>)}
         </section>
       </div>
     );
@@ -227,13 +449,18 @@ export default function Explore({ mode }) {
   // ---------- Mobile : carte plein écran ----------
   if (mode === 'map') {
     return (
-      <div className={styles.mapScreen}>
+      <div
+        className={`${styles.mapScreen} ${isFullScreenTrip ? styles.mapScreenDriving : ''}`}
+        data-trip-mode={tripMode}
+      >
         <h1 className="visually-hidden">Carte des bornes de recharge</h1>
         {mapArea}
-        <div className={styles.topOverlay}>
-          {controls}
-          {noticeEl}
-        </div>
+        {isTripView ? tripTopOverlay : (
+          <div className={styles.topOverlay}>
+            {controls}
+            {noticeEl}
+          </div>
+        )}
       </div>
     );
   }

@@ -6,6 +6,37 @@ import { countActiveFilters, filterStations } from '../src/features/bornes/domai
 import { normalizeStations } from '../src/features/bornes/domain/normalizeStations.js';
 import { sortByDistance } from '../src/features/bornes/domain/sorting.js';
 import { DEFAULT_TUNIS_ORIGIN, OSRM_BASE_URL, canReroute, configureRoutingRuntime, fetchDrivingRoute, fetchRoadMatrix, markReroute, resetRoutingState } from '../src/features/bornes/services/routingService.js';
+import {
+  buildRouteSteps,
+  computeBearingDeg,
+  computeNavigationProgress,
+  formatManeuver,
+  formatStepDistance,
+  hasArrivedAtDestination,
+  haversineMeters,
+  isPositionOffRoute,
+  projectPointOnPolyline,
+} from '../src/features/bornes/domain/navigation.js';
+import {
+  CAMERA_MIN_UPDATE_INTERVAL_MS,
+  computeDrivingPadding,
+  computeDrivingZoom,
+  normalizeBearing,
+  routeToGeoJSON,
+  shortestAngleDelta,
+  shouldApplyCameraUpdate,
+  smoothBearing,
+} from '../src/features/navigation/domain/camera.js';
+import { getMapStyleUrl, isWebGLSupported } from '../src/features/navigation/services/mapStyleService.js';
+import {
+  COMPATIBILITY_STATUS,
+  VEHICLE_STORAGE_KEY,
+  clearVehicleProfile,
+  getStationCompatibility,
+  loadVehicleProfile,
+  saveVehicleProfile,
+  validateVehicleInput,
+} from '../src/features/bornes/domain/vehicle.js';
 import { FALLBACK_ROAD_FACTOR, MAX_CANDIDATES, RECOMMEND_MODES, recommendStations, selectRecommendationCandidates } from '../src/features/bornes/domain/recommend.js';
 import {
   countByType,
@@ -19,6 +50,7 @@ import {
   uniqueSiteCountNote,
 } from '../src/features/statistiques/domain/inventoryDisclosure.js';
 import {
+  formatArrivalTime,
   formatConnectors,
   formatDate,
   formatDistance,
@@ -433,4 +465,194 @@ try {
   resetRoutingState();
 }
 
-console.log('✅ check.mjs — inventaire, GeoJSON, calculs, validation, formatage, recommandations et routage vérifiés');
+// ---- Phase 2 : Trip Preview arrival time formatting (Africa/Tunis) ----
+// 2026-06-15T12:00:00Z = 13:00 Tunis, +45 min = 13:45
+assert.equal(formatArrivalTime(45, Date.parse('2026-06-15T12:00:00Z')), '13:45');
+assert.equal(formatArrivalTime(0, Date.parse('2026-06-15T23:05:00Z')), '00:05');
+assert.equal(formatArrivalTime(null), null);
+assert.equal(formatArrivalTime(-5), null);
+
+// ---- Phase 3 : In-app Driving Mode navigation domain tests ----
+assert.ok(Math.abs(haversineMeters({ lat: 36.8, lng: 10.18 }, { lat: 36.8, lng: 10.18 })) < 1e-6);
+const bearingNorth = computeBearingDeg({ lat: 36.8, lng: 10.18 }, { lat: 36.81, lng: 10.18 });
+assert.ok(bearingNorth != null && (bearingNorth < 1 || bearingNorth > 359));
+const bearingEast = computeBearingDeg({ lat: 36.8, lng: 10.18 }, { lat: 36.8, lng: 10.19 });
+assert.ok(bearingEast != null && Math.abs(bearingEast - 90) < 1);
+
+assert.equal(formatStepDistance(14), '10 m');
+assert.equal(formatStepDistance(260), '250 m');
+assert.equal(formatStepDistance(1450), '1,5 km');
+
+assert.equal(formatManeuver(null), null);
+assert.equal(formatManeuver({ maneuver: { type: 'turn', modifier: 'right' }, name: 'Avenue Habib Bourguiba', distance: 250, duration: 20 }).instruction, 'Tournez à droite');
+assert.equal(formatManeuver({ maneuver: { type: 'turn', modifier: 'left' }, name: '', distance: 120, duration: 10 }).instruction, 'Tournez à gauche');
+assert.equal(formatManeuver({ maneuver: { type: 'roundabout', exit: 2 }, name: 'N1', distance: 80, duration: 8 }).instruction, 'Au rond-point, prenez la 2e sortie');
+assert.equal(formatManeuver({ maneuver: { type: 'roundabout', exit: 1 }, name: 'N1', distance: 80, duration: 8 }).instruction, 'Au rond-point, prenez la 1re sortie');
+assert.equal(formatManeuver({ maneuver: { type: 'off ramp', modifier: 'slight right' }, name: 'A1', distance: 150, duration: 12 }).instruction, 'Prenez la sortie à droite');
+assert.equal(formatManeuver({ maneuver: { type: 'arrive' }, name: '', distance: 0, duration: 0 }).instruction, 'Vous êtes arrivé à destination');
+
+// Polyline projection & live step advancement
+const mockRoute = {
+  coordinates: [
+    [36.8000, 10.1800],
+    [36.8050, 10.1800],
+    [36.8100, 10.1800],
+  ],
+  distanceKm: 1.112,
+  durationMinutes: 4,
+  fallback: false,
+  steps: [
+    { maneuver: { type: 'depart', modifier: 'straight', location: [10.18, 36.8] }, name: 'Rue A', distance: 556, duration: 120 },
+    { maneuver: { type: 'turn', modifier: 'right', location: [10.18, 36.805] }, name: 'Avenue B', distance: 556, duration: 120 },
+    { maneuver: { type: 'arrive', location: [10.18, 36.81] }, name: '', distance: 0, duration: 0 },
+  ],
+};
+const builtSteps = buildRouteSteps(mockRoute);
+assert.equal(builtSteps.length, 3);
+assert.deepEqual(buildRouteSteps({ ...mockRoute, fallback: true }), []);
+
+const projMid = projectPointOnPolyline({ lat: 36.8025, lng: 10.1800 }, mockRoute.coordinates);
+assert.ok(projMid.distanceFromRouteMeters < 1);
+assert.ok(projMid.traveledMeters > 250 && projMid.traveledMeters < 300);
+
+const prog1 = computeNavigationProgress({ position: { lat: 36.8025, lng: 10.1800 }, route: mockRoute, steps: builtSteps });
+assert.equal(prog1.activeStep.instruction, 'Tournez à droite');
+assert.equal(prog1.activeStep.roadName, 'Avenue B');
+assert.ok(prog1.distanceToNextManeuverMeters > 250 && prog1.distanceToNextManeuverMeters < 300);
+assert.ok(prog1.remainingMinutes > 2.8 && prog1.remainingMinutes < 3.2);
+
+const prog2 = computeNavigationProgress({ position: { lat: 36.8075, lng: 10.1800 }, route: mockRoute, steps: builtSteps });
+assert.equal(prog2.activeStep.instruction, 'Vous êtes arrivé à destination');
+assert.ok(prog2.remainingKm < prog1.remainingKm);
+assert.ok(prog2.remainingMinutes < prog1.remainingMinutes);
+
+const fallbackProg = computeNavigationProgress({
+  position: { lat: 36.8025, lng: 10.1800 },
+  route: { ...mockRoute, fallback: true, durationMinutes: null, steps: [] },
+});
+assert.equal(fallbackProg.activeStep, null);
+assert.equal(fallbackProg.remainingMinutes, null);
+
+// ---- Phase 4 : Off-route & destination arrival detection tests ----
+assert.equal(isPositionOffRoute({ distanceFromRouteMeters: 30, accuracy: 10 }), false);
+assert.equal(isPositionOffRoute({ distanceFromRouteMeters: 75, accuracy: 15 }), true);
+assert.equal(isPositionOffRoute({ distanceFromRouteMeters: 75, accuracy: 90 }), false, 'Accuracy larger than deviation must not false-trigger');
+assert.equal(isPositionOffRoute({ distanceFromRouteMeters: 200, accuracy: 140 }), false, 'Coarse >100m GPS must not trigger off-route');
+
+const destPt = { lat: 36.7333, lng: 10.2244 };
+assert.equal(hasArrivedAtDestination({ position: { lat: 36.7333, lng: 10.2244, accuracy: 12 }, destination: destPt }).arrived, true);
+assert.equal(hasArrivedAtDestination({ position: { lat: 36.7333, lng: 10.2244, accuracy: 12, seeded: true }, destination: destPt }).arrived, false, 'Seeded preview coordinates must never trigger arrival');
+assert.equal(hasArrivedAtDestination({ position: { lat: 36.7333, lng: 10.2244, accuracy: 120 }, destination: destPt }).arrived, false, 'Inaccurate >75m GPS fix must not trigger arrival');
+assert.equal(hasArrivedAtDestination({ position: { lat: 36.7345, lng: 10.2244, accuracy: 10 }, destination: destPt }).arrived, false);
+
+// ---- Phase 3 (3D Driving View) : Camera math & fallback safety tests ----
+assert.equal(normalizeBearing(-30), 330);
+assert.equal(normalizeBearing(375), 15);
+assert.equal(shortestAngleDelta(355, 5), 10);
+assert.equal(shortestAngleDelta(5, 355), -10);
+
+// Heading smoothing holds steady when GPS heading is unavailable or jittery at low speed
+assert.equal(smoothBearing({ currentBearing: 142, targetBearing: null }), 142);
+assert.equal(smoothBearing({ currentBearing: 142, targetBearing: 146, speedMps: 0.5, accuracyMeters: 12 }), 142);
+const blended = smoothBearing({ currentBearing: 355, targetBearing: 15, speedMps: 15, accuracyMeters: 10 });
+assert.ok(blended > 0 && blended < 15, `Expected shortest-path wrap blend in (0, 15), got ${blended}`);
+
+// Speed & accuracy adaptive zoom
+assert.equal(computeDrivingZoom({ speedMps: 5, accuracyMeters: 10 }), 17.2);
+assert.equal(computeDrivingZoom({ speedMps: 15, accuracyMeters: 10 }), 16.4);
+assert.equal(computeDrivingZoom({ speedMps: 30, accuracyMeters: 10 }), 15.6);
+assert.equal(computeDrivingZoom({ speedMps: 5, accuracyMeters: 90 }), 15.8);
+
+// Padding safely clamps on compact screens
+const tinyPad = computeDrivingPadding({ viewportHeight: 400, topPanelHeight: 160, bottomPanelHeight: 220 });
+assert.ok(tinyPad.top + tinyPad.bottom <= Math.floor(400 * 0.82));
+const phonePad = computeDrivingPadding({ viewportHeight: 844, topPanelHeight: 72, bottomPanelHeight: 130 });
+assert.ok(phonePad.top > phonePad.bottom, 'Driving padding should push focal center to bottom-center');
+
+// Camera update throttle & deadband
+assert.equal(shouldApplyCameraUpdate({
+  prevCenter: { lat: 36.8, lng: 10.18 },
+  nextCenter: { lat: 36.80001, lng: 10.18 },
+  prevBearing: 160,
+  nextBearing: 161,
+  prevZoom: 16.5,
+  nextZoom: 16.5,
+  elapsedMs: 100,
+}), false);
+assert.equal(shouldApplyCameraUpdate({
+  prevCenter: { lat: 36.8, lng: 10.18 },
+  nextCenter: { lat: 36.8005, lng: 10.18 },
+  prevBearing: 160,
+  nextBearing: 160,
+  prevZoom: 16.5,
+  nextZoom: 16.5,
+  elapsedMs: CAMERA_MIN_UPDATE_INTERVAL_MS,
+}), true);
+
+// Route GeoJSON coordinate order ([lat, lng] -> [lng, lat]) & style URLs + safe WebGL probe in Node
+const geo = routeToGeoJSON({ coordinates: [[36.8, 10.18], [36.73, 10.22]], fallback: false });
+assert.deepEqual(geo.geometry.coordinates, [[10.18, 36.8], [10.22, 36.73]]);
+assert.ok(getMapStyleUrl('light').endsWith('/liberty'));
+assert.ok(getMapStyleUrl('dark').endsWith('/dark'));
+assert.equal(isWebGLSupported(), false, 'Node environment without DOM/WebGL must safely report false');
+
+// ---- Vehicle profile, versioned storage & connector compatibility tests ----
+const invalidVehicle = validateVehicleInput({ brand: '', model: '', connectors: [], year: '1999', maxAcKw: '99' });
+assert.equal(invalidVehicle.valid, false);
+assert.ok(invalidVehicle.errors.brand && invalidVehicle.errors.model && invalidVehicle.errors.connectors);
+assert.ok(invalidVehicle.errors.year && invalidVehicle.errors.maxAcKw);
+
+const mockStoreMap = new Map();
+const mockStorage = {
+  getItem: (k) => (mockStoreMap.has(k) ? mockStoreMap.get(k) : null),
+  setItem: (k, v) => mockStoreMap.set(k, String(v)),
+  removeItem: (k) => mockStoreMap.delete(k),
+};
+const savedRes = saveVehicleProfile({
+  brand: 'BYD',
+  model: 'Atto 3',
+  year: '2024',
+  connectors: ['Type 2', 'CCS2'],
+  maxAcKw: '11',
+  maxDcKw: '88',
+}, mockStorage);
+assert.equal(savedRes.valid, true);
+assert.ok(mockStoreMap.has(VEHICLE_STORAGE_KEY));
+const reloadedVehicle = loadVehicleProfile(mockStorage);
+assert.deepEqual(reloadedVehicle, {
+  version: 1,
+  brand: 'BYD',
+  model: 'Atto 3',
+  year: 2024,
+  connectors: ['Type 2', 'CCS2'],
+  maxAcKw: 11,
+  maxDcKw: 88,
+});
+
+// Corrupted / outdated storage is ignored safely
+mockStorage.setItem(VEHICLE_STORAGE_KEY, '{invalid-json');
+assert.equal(loadVehicleProfile(mockStorage), null);
+mockStorage.setItem(VEHICLE_STORAGE_KEY, JSON.stringify({ version: 0, brand: 'Old', model: 'Car', connectors: ['Type 2'] }));
+assert.equal(loadVehicleProfile(mockStorage), null);
+clearVehicleProfile(mockStorage);
+assert.equal(loadVehicleProfile(mockStorage), null);
+
+// Compatibility matching on real 31-station dataset
+const ccsOnlyVehicle = { version: 1, brand: 'Test', model: 'EV', connectors: ['CCS2'] };
+const unknownStation = stations.find((s) => s.connectors.length === 0);
+const ccsStation = stations.find((s) => s.connectors.includes('CCS2'));
+const type2OnlyStation = stations.find((s) => s.connectors.length > 0 && !s.connectors.includes('CCS2'));
+assert.ok(unknownStation && ccsStation && type2OnlyStation);
+
+assert.equal(getStationCompatibility(ccsStation, null), null);
+assert.equal(getStationCompatibility(unknownStation, ccsOnlyVehicle).status, COMPATIBILITY_STATUS.UNKNOWN);
+assert.equal(getStationCompatibility(ccsStation, ccsOnlyVehicle).status, COMPATIBILITY_STATUS.COMPATIBLE);
+assert.equal(getStationCompatibility(type2OnlyStation, ccsOnlyVehicle).status, COMPATIBILITY_STATUS.INCOMPATIBLE);
+
+const compatibleFiltered = filterStations(stations, { compatibleOnly: true, vehicle: ccsOnlyVehicle });
+assert.ok(compatibleFiltered.length > 0);
+assert.ok(compatibleFiltered.every((s) => s.connectors.includes('CCS2')));
+assert.ok(!compatibleFiltered.some((s) => s.id === unknownStation.id), 'Unknown connector stations must never pass compatibleOnly filter');
+assert.equal(countActiveFilters({ type: 'all', minPower: 0, operator: 'all', governorate: 'all', access: 'all', compatibleOnly: true }), 1);
+
+console.log('✅ check.mjs — inventaire, GeoJSON, calculs, validation, formatage, recommandations, routage, navigation, caméra 3D et profil véhicule vérifiés');

@@ -1,3 +1,11 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
 .row {
   flex: none;
   display: flex;
@@ -8,12 +16,71 @@
   background: var(--surface-secondary);
   scrollbar-width: none;
 }
-.row::-webkit-scrollbar { display: none; }
-.row > button {
+
+.row::-webkit-scrollbar {
+  display: none;
+}
+
+.row>button {
   flex: 1 0 auto;
   border-color: transparent;
   border-radius: var(--ev-radius-sm);
 }
-.row > button[aria-pressed="true"] {
+
+.row>button[aria-pressed="true"] {
   box-shadow: 0 1px 3px rgb(16 20 18 / 12%);
+}
+
+.vehicleBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--ev-radius-full);
+  background: var(--surface-primary);
+  color: var(--text-primary);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .vehicleBtn:hover:not(.vehicleBtnActive) {
+    background: var(--surface-secondary);
+  }
+}
+
+.vehicleBtn:active {
+  transform: scale(var(--press-scale));
+}
+
+.vehicleBtn:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.vehicleBtnActive {
+  border-color: var(--ev-green);
+  background: var(--ev-green-tint);
+  color: var(--brand-accent);
+}
+
+.vehicleCheck {
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vehicleBtn {
+    transition: none;
+  }
 }

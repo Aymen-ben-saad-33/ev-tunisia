@@ -5,6 +5,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import BottomNav from './BottomNav.jsx';
 import FilterSheet from './FilterSheet.jsx';
 import SideNav from './SideNav.jsx';
+import { useStations } from '../features/bornes/index.js';
 import styles from './AppShell.module.css';
 
 function getInitialTheme() {
@@ -20,10 +21,12 @@ function getInitialTheme() {
 /** Structure de l'application : SideNav (desktop) / BottomNav (mobile) + contenu de la page. */
 export default function AppShell() {
   const { pathname } = useLocation();
+  const { tripMode } = useStations();
   const [theme, setTheme] = useState(getInitialTheme);
   const mainRef = useRef(null);
-  // La page détail a sa propre barre d'action fixe : on masque la BottomNav
-  const hideNav = /^\/bornes\/[^/]+/.test(pathname);
+  const isDriving = tripMode === 'driving' || tripMode === 'paused' || tripMode === 'arrived';
+  // La page détail et le mode conduite masquent la BottomNav pour libérer l'écran
+  const hideNav = /^\/bornes\/[^/]+/.test(pathname) || isDriving;
 
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   useLayoutEffect(() => {

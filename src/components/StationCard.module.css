@@ -131,7 +131,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.metaItem > :first-child {
+.metaItem> :first-child {
   flex: none;
   color: var(--color-text-subtle);
 }
@@ -195,6 +195,19 @@
   text-overflow: ellipsis;
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
+}
+
+.compactBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.compactMetaLine {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .compactMeta {

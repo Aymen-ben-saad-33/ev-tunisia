@@ -4,6 +4,12 @@ const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
   year: 'numeric',
   timeZone: 'UTC',
 });
+const arrivalTimeFormatter = new Intl.DateTimeFormat('fr-FR', {
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+  timeZone: 'Africa/Tunis',
+});
 const energyFormatter = new Intl.NumberFormat('fr-TN', { maximumFractionDigits: 1 });
 const currencyFormatter = new Intl.NumberFormat('fr-TN', {
   minimumFractionDigits: 2,
@@ -36,6 +42,11 @@ export const formatDuration = (minutes) => {
 export const formatDurationValue = (minutes) => {
   const { hours, minutes: remainder } = durationParts(minutes);
   return hours ? `${hours} h ${remainder}` : String(remainder);
+};
+export const formatArrivalTime = (durationMinutes, nowMs = Date.now()) => {
+  if (!Number.isFinite(durationMinutes) || durationMinutes < 0) return null;
+  const arrivalDate = new Date(nowMs + Math.round(durationMinutes) * 60_000);
+  return arrivalTimeFormatter.format(arrivalDate);
 };
 export const formatDistance = (km) => (km < 10 ? `${new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(km)} km` : `${Math.round(km)} km`);
 export const plural = (count, one, many) => `${count} ${count > 1 ? many : one}`;

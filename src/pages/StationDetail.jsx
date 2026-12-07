@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import Button from '../components/Button.jsx';
 import AccessBadge from '../components/AccessBadge.jsx';
+import CompatibilityBadge from '../components/CompatibilityBadge.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import Icon from '../components/icons/Icon.jsx';
 import StationChargingTools from '../components/StationChargingTools.jsx';
@@ -197,6 +198,7 @@ export default function StationDetail({ modal = false }) {
                 <div className={styles.badges}>
                   <AccessBadge access={station.access} />
                   <TypeBadge chargerType={station.chargerType} showLocationStatus={false} />
+                  {station.compatibility && <CompatibilityBadge compatibility={station.compatibility} />}
                 </div>
               </div>
             </header>

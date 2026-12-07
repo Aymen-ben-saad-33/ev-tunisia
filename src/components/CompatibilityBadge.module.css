@@ -1,0 +1,45 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--ev-radius-full);
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.compact {
+  padding: 1px 7px;
+  font-size: 0.72rem;
+}
+
+.icon {
+  flex: none;
+}
+
+.label {
+  line-height: 1.2;
+}
+
+.compatible {
+  background: var(--ev-green-tint);
+  color: var(--brand-accent);
+}
+
+.incompatible {
+  background: color-mix(in srgb, var(--ev-status-fault) 11%, transparent);
+  color: var(--ev-status-fault);
+}
+
+:global([data-theme="dark"]) .incompatible,
+:global(.dark) .incompatible {
+  background: rgb(248 113 113 / 15%);
+  color: #f87171;
+}
+
+.unknown {
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+}

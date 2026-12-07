@@ -1,0 +1,104 @@
+.mapContainer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--surface-secondary);
+  font-family: var(--font-sans);
+}
+
+/* EV Tunisia themed MapLibre zoom controls (desktop only) */
+.mapContainer :global(.maplibregl-ctrl-group) {
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--surface-translucent);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  box-shadow: var(--shadow-control);
+}
+
+.mapContainer :global(.maplibregl-ctrl-group button) {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.mapContainer :global(.maplibregl-ctrl-group button + button) {
+  border-top: 1px solid var(--border-hairline);
+}
+
+.mapContainer :global(.maplibregl-ctrl-group button:hover) {
+  background: var(--surface-primary);
+}
+
+:global([data-theme="dark"]) .mapContainer :global(.maplibregl-ctrl-icon),
+:global(.dark) .mapContainer :global(.maplibregl-ctrl-icon) {
+  filter: invert(1);
+}
+
+/* Destination pin wrapper */
+.destMarker {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+/* Preview origin double-ring marker */
+.originMarker {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+}
+
+.originHalo {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--ev-blue-500) 24%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--ev-blue-500) 42%, transparent);
+}
+
+.originCore {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--ev-blue-500);
+  border: 3px solid var(--ev-white);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 28%);
+}
+
+/* First-person 3D vehicle puck aligned flat to the road plane */
+.vehicleMarker {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  pointer-events: none;
+}
+
+.vehicleHalo {
+  position: absolute;
+  inset: 2px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--ev-green) 28%, transparent);
+  border: 2px solid color-mix(in srgb, var(--ev-green-deep) 55%, transparent);
+}
+
+.vehiclePuck {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  background: var(--ev-green-deep);
+  border: 3px solid var(--ev-white);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 35%);
+}

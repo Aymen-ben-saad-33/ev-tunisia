@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import Icon from './icons/Icon.jsx';
 import TypeBadge from './TypeBadge.jsx';
 import AccessBadge from './AccessBadge.jsx';
+import CompatibilityBadge from './CompatibilityBadge.jsx';
 import StationMetaLine, {
   ACCESS_LABELS,
   TYPE_LABELS,
@@ -22,7 +23,7 @@ import styles from './StationCard.module.css';
  */
 function StationCard({ station, to, onSelect, selected = false, variant = 'default' }) {
   const location = useLocation();
-  const { name, locality, governorate, powerKw, connectors, distanceKm, chargerType, mapReady, access } = station;
+  const { name, locality, governorate, powerKw, connectors, distanceKm, chargerType, mapReady, access, compatibility } = station;
   const placeText = `${locality} · ${governorate}${distanceKm != null ? ` · ${formatDistance(distanceKm)}` : ''}`;
 
   const isCompact = variant === 'compact';
@@ -35,7 +36,8 @@ function StationCard({ station, to, onSelect, selected = false, variant = 'defau
         powerKw?.length ? formatCompactPower(powerKw) : 'Puissance non précisée',
         connectors?.length ? formatCompactConnectors(connectors) : 'Connecteurs non communiqués',
         ACCESS_LABELS[access] ?? ACCESS_LABELS.unknown,
-      ].join(', ')
+        compatibility?.label ?? null,
+      ].filter(Boolean).join(', ')
     : undefined;
 
   const body = isCompact ? (
@@ -47,7 +49,10 @@ function StationCard({ station, to, onSelect, selected = false, variant = 'defau
         </span>
       </span>
       <span className={`${styles.compactPlace} type-body-s text-muted`}>{placeText}</span>
-      <StationMetaLine chargerType={chargerType} powerKw={powerKw} connectors={connectors} />
+      <span className={styles.compactBottom}>
+        <StationMetaLine chargerType={chargerType} powerKw={powerKw} connectors={connectors} className={styles.compactMetaLine} />
+        {compatibility && <CompatibilityBadge compatibility={compatibility} compact />}
+      </span>
     </>
   ) : (
     <>
@@ -63,6 +68,7 @@ function StationCard({ station, to, onSelect, selected = false, variant = 'defau
         <span className={`${styles.metaItem} type-body-s`}><Icon name="bolt" size={16} />{formatPower(powerKw)}</span>
         <span className={`${styles.metaItem} type-body-s`}><Icon name="power" size={16} />{formatConnectors(connectors)}</span>
         <AccessBadge access={access} />
+        {compatibility && <CompatibilityBadge compatibility={compatibility} />}
       </span>
     </>
   );

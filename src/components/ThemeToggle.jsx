@@ -18,6 +18,7 @@ export default function ThemeToggle({ theme, onToggle, className = '' }) {
       type="single"
       value={isDark ? 'dark' : 'light'}
       onValueChange={selectTheme}
+      spacing={2}
       className={className}
       aria-label="Choisir l’apparence"
     >
@@ -27,18 +28,17 @@ export default function ThemeToggle({ theme, onToggle, className = '' }) {
           data-active={!isDark ? 'true' : 'false'}
           aria-pressed={!isDark}
         >
-          <Icon name="light_mode" size={18} />
+          <Icon name="light_mode" size={16} />
           <span>Clair</span>
         </button>
       </ToggleGroupItem>
-      {' '}
       <ToggleGroupItem value="dark" asChild>
         <button
           type="button"
           data-active={isDark ? 'true' : 'false'}
           aria-pressed={isDark}
         >
-          <Icon name="dark_mode" size={18} />
+          <Icon name="dark_mode" size={16} />
           <span>Sombre</span>
         </button>
       </ToggleGroupItem>

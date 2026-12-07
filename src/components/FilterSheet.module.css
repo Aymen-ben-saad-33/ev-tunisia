@@ -115,6 +115,93 @@
   padding: 0 var(--space-4) var(--space-1);
 }
 
+.vehicleToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--space-2_5, 10px) var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--surface-primary);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.vehicleToggle:active {
+  transform: scale(var(--press-scale));
+}
+
+.vehicleToggle:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.vehicleToggleActive {
+  border-color: var(--brand-accent);
+  background: var(--ev-green-tint);
+}
+
+.vehicleToggleLead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2_5, 10px);
+  min-width: 0;
+}
+
+.vehicleToggleIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--ev-green-tint);
+  color: var(--brand-accent);
+}
+
+.vehicleToggleCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.vehicleToggleTitle {
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.vehicleToggleSub {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.vehicleSwitch {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--ev-radius-full);
+  border: 1.5px solid var(--border-subtle);
+  background: var(--surface-secondary);
+  color: var(--ev-ink-900);
+}
+
+.vehicleSwitchOn {
+  border-color: var(--ev-green);
+  background: var(--ev-green);
+}
+
 .group {
   display: flex;
   flex-direction: column;
@@ -280,6 +367,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .close,
   .selectTrigger {
     transition: none;

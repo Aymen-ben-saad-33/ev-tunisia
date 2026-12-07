@@ -1,13 +1,14 @@
-import { useCallback, useEffect, useState } from 'react';
-import { DEFAULT_TUNIS_ORIGIN, fetchDrivingRoute } from '../services/routingService.js';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { DEFAULT_TUNIS_ORIGIN, canReroute, fetchDrivingRoute } from '../services/routingService.js';
 
-export function useRoute({ destination, userLocation, onUserLocation }) {
+export function useRoute({ destination, userLocation, onUserLocation, freezeRoute = false }) {
   const [customOrigin, setCustomOrigin] = useState(null);
   const [route, setRoute] = useState(null);
   const [loading, setLoading] = useState(false);
   const [locatingOrigin, setLocatingOrigin] = useState(false);
   const [originError, setOriginError] = useState('');
   const [pickingOrigin, setPickingOrigin] = useState(false);
+  const rerouteAbortRef = useRef(null);
 
   const origin = customOrigin ?? (
     userLocation ? { ...userLocation, label: 'Votre position' } : null
@@ -45,6 +46,8 @@ export function useRoute({ destination, userLocation, onUserLocation }) {
   // Clear route state when destination is cleared
   useEffect(() => {
     if (!destination) {
+      rerouteAbortRef.current?.abort();
+      rerouteAbortRef.current = null;
       setRoute(null);
       setLoading(false);
       setLocatingOrigin(false);
@@ -53,21 +56,26 @@ export function useRoute({ destination, userLocation, onUserLocation }) {
     }
   }, [destination]);
 
+  useEffect(() => () => {
+    rerouteAbortRef.current?.abort();
+  }, []);
+
   // Auto-request geolocation when a destination is selected and no origin exists yet
   useEffect(() => {
     if (!destination || origin || locatingOrigin || originError) return;
     requestUserOrigin();
   }, [destination, origin, locatingOrigin, originError, requestUserOrigin]);
 
-  // Fetch OSRM driving route whenever origin & destination are both available
+  // Fetch OSRM driving route whenever origin & destination are both available (frozen during active driving)
   useEffect(() => {
+    if (freezeRoute) return undefined;
     if (!destination || !origin) {
       setRoute(null);
       return undefined;
     }
     const controller = new AbortController();
     setLoading(true);
-    fetchDrivingRoute(origin, destination, { signal: controller.signal })
+    fetchDrivingRoute(origin, destination, { signal: controller.signal, steps: true })
       .then((result) => {
         setRoute(result);
         setLoading(false);
@@ -76,7 +84,7 @@ export function useRoute({ destination, userLocation, onUserLocation }) {
         if (error?.name !== 'AbortError') setLoading(false);
       });
     return () => controller.abort();
-  }, [destination?.id, origin?.lat, origin?.lng]);
+  }, [freezeRoute, destination?.id, origin?.lat, origin?.lng]);
 
   const useTunisOrigin = useCallback(() => {
     setCustomOrigin(DEFAULT_TUNIS_ORIGIN);
@@ -102,6 +110,47 @@ export function useRoute({ destination, userLocation, onUserLocation }) {
     setCustomOrigin(null);
   }, []);
 
+  /**
+   * Controlled off-route recalculation respecting OSRM throttling (canReroute >= 15s).
+   * Preserves the last valid road route if recalculation fails.
+   */
+  const rerouteFrom = useCallback(async (coords) => {
+    if (!destination || !coords || !Number.isFinite(coords.lat) || !Number.isFinite(coords.lng)) {
+      return { status: 'skipped' };
+    }
+    if (!canReroute()) {
+      return { status: 'throttled' };
+    }
+
+    rerouteAbortRef.current?.abort();
+    const controller = new AbortController();
+    rerouteAbortRef.current = controller;
+
+    try {
+      const nextRoute = await fetchDrivingRoute(coords, destination, {
+        signal: controller.signal,
+        steps: true,
+        isReroute: true,
+      });
+      if (controller.signal.aborted) return { status: 'aborted' };
+
+      if (nextRoute && !nextRoute.fallback && nextRoute.coordinates?.length >= 2) {
+        setRoute(nextRoute);
+        return { status: 'updated', route: nextRoute };
+      }
+
+      // Preserve the previous valid route on OSRM failure instead of replacing with a straight line
+      return { status: 'failed' };
+    } catch (error) {
+      if (error?.name === 'AbortError') return { status: 'aborted' };
+      return { status: 'failed' };
+    } finally {
+      if (rerouteAbortRef.current === controller) {
+        rerouteAbortRef.current = null;
+      }
+    }
+  }, [destination]);
+
   return {
     origin,
     route,
@@ -114,5 +163,6 @@ export function useRoute({ destination, userLocation, onUserLocation }) {
     pickOriginOnMap,
     startPickingOrigin,
     resetCustomOrigin,
+    rerouteFrom,
   };
 }

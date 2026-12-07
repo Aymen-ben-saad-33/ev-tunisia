@@ -35,8 +35,8 @@ const formatOperatorLabel = (name) => OPERATOR_DISPLAY_LABELS[name] ?? name;
 export default function FilterSheet() {
   const {
     sheetOpen, closeSheet, type, setType, minPower, setMinPower, operator, setOperator,
-    governorate, setGovernorate, access, setAccess, operators, governorates,
-    activeFilterCount, resetFilters, filteredStations,
+    governorate, setGovernorate, access, setAccess, vehicle, compatibleOnly, setCompatibleOnly,
+    operators, governorates, activeFilterCount, resetFilters, filteredStations,
   } = useStations();
 
   const n = filteredStations.length;
@@ -95,6 +95,33 @@ export default function FilterSheet() {
         </div>
 
         <div className={styles.body}>
+          {vehicle && (
+            <button
+              type="button"
+              className={`${styles.vehicleToggle} ${compatibleOnly ? styles.vehicleToggleActive : ''}`}
+              onClick={() => setCompatibleOnly(!compatibleOnly)}
+              aria-pressed={compatibleOnly}
+              data-vehicle-filter-sheet="true"
+            >
+              <span className={styles.vehicleToggleLead}>
+                <span className={styles.vehicleToggleIcon} aria-hidden="true">
+                  <Icon name="electric_car" size={18} />
+                </span>
+                <span className={styles.vehicleToggleCopy}>
+                  <span className={`${styles.vehicleToggleTitle} type-label-m`}>
+                    Compatible avec mon véhicule
+                  </span>
+                  <span className={`${styles.vehicleToggleSub} type-caption text-muted`}>
+                    {vehicle.brand} {vehicle.model} · {vehicle.connectors.join(', ')}
+                  </span>
+                </span>
+              </span>
+              <span className={`${styles.vehicleSwitch} ${compatibleOnly ? styles.vehicleSwitchOn : ''}`} aria-hidden="true">
+                {compatibleOnly && <Icon name="check" size={14} />}
+              </span>
+            </button>
+          )}
+
           <fieldset className={styles.group}>
             <legend className={`${styles.legend} type-label-s`}>Type de borne</legend>
             <ToggleGroup

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { CircleMarker, MapContainer, Marker, Polyline, TileLayer, ZoomControl, useMap, useMapEvents } from 'react-leaflet';
+import { Circle, CircleMarker, MapContainer, Marker, Polyline, TileLayer, ZoomControl, useMap, useMapEvents } from 'react-leaflet';
 import Pin, { PIN_TARGET_SIZE } from './Pin.jsx';
 
 const TUNISIA_CENTER = [34.0, 9.5];
@@ -13,6 +13,11 @@ const readCssToken = (name, fallback) => {
   const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   return value || fallback;
 };
+
+const prefersReducedMotion = () => (
+  typeof window !== 'undefined'
+  && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+);
 
 // Un divIcon par statut d’accès : le HTML vient du composant <Pin />.
 const makeIcon = (type) => {
@@ -30,6 +35,13 @@ const ICONS = {
   selected: makeIcon('selected'),
 };
 
+const VEHICLE_ICON = L.divIcon({
+  className: 'ev-vehicle-pin',
+  html: '<div class="ev-vehicle-wrap"><span class="ev-vehicle-halo"></span><span class="ev-vehicle-arrow"><svg viewBox="0 0 24 24" width="16" height="16" fill="#FFFFFF" aria-hidden="true"><path d="M12 3l6.5 16.5L12 15.8l-6.5 3.7L12 3z"/></svg></span></div>',
+  iconSize: [44, 44],
+  iconAnchor: [22, 22],
+});
+
 /** Centre la carte sur la borne sélectionnée (décalée vers le haut pour laisser la place à la bottom sheet). */
 function FlyToSelected({ station, offsetY, disabled }) {
   const map = useMap();
@@ -37,26 +49,236 @@ function FlyToSelected({ station, offsetY, disabled }) {
     if (!station || disabled) return;
     const zoom = Math.max(map.getZoom(), 10);
     const target = map.unproject(map.project([station.lat, station.lng], zoom).add([0, offsetY]), zoom);
-    map.flyTo(target, zoom, { duration: 0.8 });
+    if (prefersReducedMotion()) {
+      map.setView(target, zoom, { animate: false });
+    } else {
+      map.flyTo(target, zoom, { duration: 0.8 });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [station?.id, disabled]);
   return null;
 }
 
-/** Ajuste le cadrage de la carte pour afficher l’ensemble de l’itinéraire. */
-function FitRouteBounds({ route }) {
+/** Ajuste le cadrage de la carte pour afficher l’ensemble de l’itinéraire dans la zone visible. */
+function FitRouteBounds({
+  route,
+  disabled = false,
+  paddingTopLeft,
+  paddingBottomRight,
+  refitKey,
+  allowAutoRefit,
+}) {
+  const map = useMap();
+  const padLeft = paddingTopLeft?.[0] ?? 36;
+  const padTop = paddingTopLeft?.[1] ?? 76;
+  const padRight = paddingBottomRight?.[0] ?? 36;
+  const padBottom = paddingBottomRight?.[1] ?? 260;
+  const prevRouteRef = useRef(null);
+  const prevRefitRef = useRef(refitKey);
+  const fittedBottomRef = useRef(null);
+
+  useEffect(() => {
+    if (disabled || !route?.coordinates?.length) {
+      if (!route?.coordinates?.length) {
+        prevRouteRef.current = null;
+        fittedBottomRef.current = null;
+      }
+      return undefined;
+    }
+
+    const routeChanged = prevRouteRef.current !== route;
+    const manualRefit = prevRefitRef.current !== refitKey;
+    const paddingSettled = allowAutoRefit && (
+      fittedBottomRef.current === null
+      || Math.abs(fittedBottomRef.current - padBottom) >= 16
+    );
+
+    if (!routeChanged && !manualRefit && !paddingSettled) return undefined;
+
+    const bounds = L.latLngBounds(route.coordinates);
+    if (!bounds.isValid()) return undefined;
+
+    const frameId = requestAnimationFrame(() => {
+      map.invalidateSize({ animate: false });
+      const size = map.getSize();
+      const safePadLeft = Math.min(padLeft, Math.floor(size.x * 0.25));
+      const safePadRight = Math.min(padRight, Math.floor(size.x * 0.25));
+      const safePadTop = Math.min(padTop, Math.floor(size.y * 0.3));
+      const safePadBottom = Math.min(padBottom, Math.floor(size.y * 0.62));
+
+      map.stop();
+      map.fitBounds(bounds, {
+        paddingTopLeft: [safePadLeft, safePadTop],
+        paddingBottomRight: [safePadRight, safePadBottom],
+        maxZoom: 15,
+        animate: !prefersReducedMotion(),
+      });
+
+      prevRouteRef.current = route;
+      prevRefitRef.current = refitKey;
+      fittedBottomRef.current = padBottom;
+    });
+
+    return () => cancelAnimationFrame(frameId);
+  }, [map, disabled, route, refitKey, allowAutoRefit, padLeft, padTop, padRight, padBottom]);
+
+  return null;
+}
+
+/** Suit le véhicule en mode conduite avec anticipation dans la direction du trajet. */
+function FollowVehicleCamera({
+  enabled,
+  follow,
+  position,
+  recenterCount,
+  paddingTop = 104,
+  paddingBottom = 180,
+}) {
+  const map = useMap();
+  const lastRecenterRef = useRef(recenterCount);
+  const enteredRef = useRef(false);
+
+  useEffect(() => {
+    if (!enabled) {
+      enteredRef.current = false;
+      return undefined;
+    }
+    if (!follow || !position || !Number.isFinite(position.lat) || !Number.isFinite(position.lng)) {
+      return undefined;
+    }
+
+    const forceRecenter = !enteredRef.current || lastRecenterRef.current !== recenterCount;
+    const targetZoom = forceRecenter
+      ? 16
+      : Math.min(18, Math.max(15, map.getZoom()));
+
+    const frameId = requestAnimationFrame(() => {
+      map.invalidateSize({ animate: false });
+      const size = map.getSize();
+      const vehiclePx = map.project([position.lat, position.lng], targetZoom);
+
+      const corridorOffsetY = Math.round((paddingBottom - paddingTop) / 2);
+      const headingRad = ((position.heading ?? 0) * Math.PI) / 180;
+      const lookAheadPx = Math.min(48, Math.round(size.y * 0.08));
+      const lookAheadX = Math.sin(headingRad) * lookAheadPx;
+      const lookAheadY = -Math.cos(headingRad) * lookAheadPx;
+
+      const cameraCenterPx = vehiclePx.add([lookAheadX, corridorOffsetY + lookAheadY]);
+      const cameraCenterLatLng = map.unproject(cameraCenterPx, targetZoom);
+
+      const currentCenterPx = map.project(map.getCenter(), targetZoom);
+      const deltaPx = currentCenterPx.distanceTo(cameraCenterPx);
+      if (!forceRecenter && map.getZoom() === targetZoom && deltaPx < 6) {
+        return;
+      }
+
+      map.setView(cameraCenterLatLng, targetZoom, {
+        animate: !prefersReducedMotion(),
+        duration: forceRecenter ? 0.65 : 0.45,
+      });
+
+      enteredRef.current = true;
+      lastRecenterRef.current = recenterCount;
+    });
+
+    return () => cancelAnimationFrame(frameId);
+  }, [
+    map,
+    enabled,
+    follow,
+    position?.lat,
+    position?.lng,
+    position?.heading,
+    recenterCount,
+    paddingTop,
+    paddingBottom,
+  ]);
+
+  return null;
+}
+
+/** Centre la borne d’arrivée au-dessus de la carte de confirmation. */
+function FocusArrivalDestination({ destination, paddingBottom = 220 }) {
   const map = useMap();
   useEffect(() => {
-    if (!route?.coordinates?.length) return;
-    const bounds = L.latLngBounds(route.coordinates);
-    if (!bounds.isValid()) return;
-    map.fitBounds(bounds, {
-      paddingTopLeft: [48, 128],
-      paddingBottomRight: [48, 220],
-      maxZoom: 14,
-      animate: true,
+    if (!destination || !Number.isFinite(destination.lat) || !Number.isFinite(destination.lng)) return undefined;
+    const frameId = requestAnimationFrame(() => {
+      map.invalidateSize({ animate: false });
+      const zoom = Math.max(map.getZoom(), 16);
+      const offsetY = Math.round(paddingBottom / 2);
+      const target = map.unproject(
+        map.project([destination.lat, destination.lng], zoom).add([0, offsetY]),
+        zoom
+      );
+      map.setView(target, zoom, {
+        animate: !prefersReducedMotion(),
+        duration: 0.55,
+      });
     });
-  }, [map, route]);
+    return () => cancelAnimationFrame(frameId);
+  }, [map, destination?.id, paddingBottom]);
+  return null;
+}
+
+/** Marqueur directionnel du véhicule en mode conduite (rotation CSS fluide sans recréation). */
+function VehicleMarker({ position }) {
+  const markerRef = useRef(null);
+
+  useEffect(() => {
+    const el = markerRef.current?.getElement();
+    const arrow = el?.querySelector('.ev-vehicle-arrow');
+    if (arrow) {
+      arrow.style.transform = `rotate(${Math.round(position.heading ?? 0)}deg)`;
+    }
+  }, [position.heading, position.lat, position.lng]);
+
+  const showAccuracy = Number.isFinite(position.accuracy)
+    && position.accuracy >= 20
+    && position.accuracy <= 200;
+
+  return (
+    <>
+      {showAccuracy && (
+        <Circle
+          center={[position.lat, position.lng]}
+          radius={position.accuracy}
+          interactive={false}
+          pathOptions={{ className: 'ev-vehicle-accuracy' }}
+        />
+      )}
+      <Marker
+        ref={markerRef}
+        position={[position.lat, position.lng]}
+        icon={VEHICLE_ICON}
+        zIndexOffset={1400}
+        interactive={false}
+      />
+    </>
+  );
+}
+
+/** Met à jour la taille interne Leaflet lors d’un redimensionnement du conteneur. */
+function MapResizeSync() {
+  const map = useMap();
+  useEffect(() => {
+    const container = map.getContainer();
+    if (!container || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize({ animate: false });
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [map]);
+  return null;
+}
+
+/** Détecte les déplacements manuels de l’utilisateur pour proposer le recentrage du trajet. */
+function MapPanListener({ enabled, onUserPan }) {
+  useMapEvents({
+    dragstart() {
+      if (enabled && onUserPan) onUserPan();
+    },
+  });
   return null;
 }
 
@@ -80,7 +302,7 @@ function OriginPicker({ enabled, onPick }) {
   return null;
 }
 
-function SelectableMarker({ station, icon, selected, onSelect }) {
+function SelectableMarker({ station, icon, selected, opacity = 1, zIndexOffset, onSelect }) {
   const markerRef = useRef(null);
 
   useEffect(() => {
@@ -105,7 +327,8 @@ function SelectableMarker({ station, icon, selected, onSelect }) {
       ref={markerRef}
       position={[station.lat, station.lng]}
       icon={icon}
-      zIndexOffset={selected ? 1000 : 0}
+      opacity={opacity}
+      zIndexOffset={zIndexOffset ?? (selected ? 1000 : 0)}
       title={station.name}
       alt={station.name}
       eventHandlers={{ click: () => onSelect(station.id) }}
@@ -125,9 +348,27 @@ export default function StationMap({
   routeOrigin = null,
   pickingOrigin = false,
   onPickOrigin = null,
+  tripView = false,
+  drivingMode = false,
+  arrivedDestination = null,
+  arrivedPaddingBottom = 220,
+  vehiclePosition = null,
+  followVehicle = false,
+  recenterCount = 0,
+  drivingPaddingTop = 104,
+  drivingPaddingBottom = 180,
+  routeDestinationId = null,
+  routePaddingTopLeft = null,
+  routePaddingBottomRight = null,
+  refitKey = 0,
+  allowAutoRefit = true,
+  onUserPan = null,
 }) {
   const selected = stations.find((s) => s.id === selectedId) ?? null;
   const activeOrigin = routeOrigin ?? userLocation;
+  const destinationId = routeDestinationId ?? selectedId;
+  const showVehicleMarker = drivingMode && Boolean(vehiclePosition);
+
   return (
     <MapContainer
       ref={onMap}
@@ -150,8 +391,8 @@ export default function StationMap({
             positions={route.coordinates}
             pathOptions={{
               color: readCssToken('--ev-green-900', '#005429'),
-              weight: 9,
-              opacity: 0.35,
+              weight: 10,
+              opacity: 0.45,
               lineCap: 'round',
               lineJoin: 'round',
             }}
@@ -160,9 +401,9 @@ export default function StationMap({
             positions={route.coordinates}
             pathOptions={{
               color: readCssToken('--color-primary', '#40E182'),
-              weight: 5,
-              opacity: 0.95,
-              dashArray: route.fallback ? '8 8' : undefined,
+              weight: 5.5,
+              opacity: 1,
+              dashArray: route.fallback ? '8 10' : undefined,
               lineCap: 'round',
               lineJoin: 'round',
             }}
@@ -170,19 +411,71 @@ export default function StationMap({
         </>
       )}
       {stations.filter((station) => station.mapReady).map((station) => {
-        const type = station.id === selectedId
+        const isDestination = tripView && station.id === destinationId;
+        const isSelected = isDestination || (!tripView && station.id === selectedId);
+        const type = isSelected
           ? 'selected'
           : PUBLIC_ACCESS.has(station.access)
             ? 'public'
             : 'restricted';
-        return <SelectableMarker key={station.id} station={station} icon={ICONS[type]} selected={type === 'selected'} onSelect={onSelect} />;
+        const markerOpacity = tripView && !isDestination ? 0.32 : 1;
+        const markerZIndex = isDestination ? 1200 : (isSelected ? 1000 : 0);
+        return (
+          <SelectableMarker
+            key={station.id}
+            station={station}
+            icon={ICONS[type]}
+            selected={isSelected}
+            opacity={markerOpacity}
+            zIndexOffset={markerZIndex}
+            onSelect={onSelect}
+          />
+        );
       })}
-      {activeOrigin && (
+      {showVehicleMarker ? (
+        <VehicleMarker position={vehiclePosition} />
+      ) : activeOrigin && (tripView ? (
+        <>
+          <CircleMarker
+            center={[activeOrigin.lat, activeOrigin.lng]}
+            radius={16}
+            interactive={false}
+            pathOptions={{ className: 'trip-origin-halo' }}
+          />
+          <CircleMarker
+            center={[activeOrigin.lat, activeOrigin.lng]}
+            radius={7}
+            interactive={false}
+            pathOptions={{ className: 'trip-origin-core' }}
+          />
+        </>
+      ) : (
         <CircleMarker center={[activeOrigin.lat, activeOrigin.lng]} radius={8} pathOptions={{ className: 'user-location' }} />
-      )}
-      <FlyToSelected station={selected} offsetY={offsetY} disabled={Boolean(route)} />
-      <FitRouteBounds route={route} />
-      <OriginPicker enabled={pickingOrigin} onPick={onPickOrigin} />
+      ))}
+      <FlyToSelected station={selected} offsetY={offsetY} disabled={Boolean(route) || tripView || drivingMode || Boolean(arrivedDestination)} />
+      <FitRouteBounds
+        route={route}
+        disabled={drivingMode || Boolean(arrivedDestination)}
+        paddingTopLeft={routePaddingTopLeft}
+        paddingBottomRight={routePaddingBottomRight}
+        refitKey={refitKey}
+        allowAutoRefit={allowAutoRefit}
+      />
+      <FollowVehicleCamera
+        enabled={drivingMode}
+        follow={followVehicle}
+        position={vehiclePosition}
+        recenterCount={recenterCount}
+        paddingTop={drivingPaddingTop}
+        paddingBottom={drivingPaddingBottom}
+      />
+      <FocusArrivalDestination
+        destination={arrivedDestination}
+        paddingBottom={arrivedPaddingBottom}
+      />
+      <MapResizeSync />
+      <MapPanListener enabled={tripView || drivingMode} onUserPan={onUserPan} />
+      <OriginPicker enabled={pickingOrigin && !drivingMode} onPick={onPickOrigin} />
     </MapContainer>
   );
 }
