@@ -15,6 +15,12 @@ export const ACCESS_LABELS = {
   unknown: 'Accès non précisé',
 };
 
+export const AVAILABILITY_LABELS = {
+  operational: 'En service',
+  out_of_service: 'Hors service',
+  unknown: 'Statut à confirmer',
+};
+
 export const CHARGER_TYPE_LABELS = {
   AC: 'AC (courant alternatif)',
   DC: 'DC (courant continu)',
@@ -62,6 +68,7 @@ export function computeNetworkStats(stations) {
 
   const connectorCounts = {};
   const accessCounts = {};
+  const availabilityCounts = { operational: 0, out_of_service: 0, unknown: 0 };
   for (let i = 0; i < list.length; i += 1) {
     const station = list[i];
     if (Array.isArray(station.connectors)) {
@@ -72,6 +79,8 @@ export function computeNetworkStats(stations) {
     }
     const access = station.access ?? 'unknown';
     accessCounts[access] = (accessCounts[access] ?? 0) + 1;
+    const avail = station.availability in availabilityCounts ? station.availability : 'unknown';
+    availabilityCounts[avail] += 1;
   }
 
   const connectors = Object.entries(connectorCounts).sort(
@@ -91,6 +100,15 @@ export function computeNetworkStats(stations) {
       value: Math.max(0, total - publicAccess - clientAccess - typeRestricted),
       fill: 'var(--color-unknown)',
     },
+  ].filter(({ value }) => value > 0);
+
+  const operationalCount = availabilityCounts.operational;
+  const outOfServiceCount = availabilityCounts.out_of_service;
+  const unknownAvailabilityCount = availabilityCounts.unknown;
+  const availabilityBreakdown = [
+    { key: 'operational', label: AVAILABILITY_LABELS.operational, value: operationalCount, fill: 'var(--color-operational)' },
+    { key: 'out_of_service', label: AVAILABILITY_LABELS.out_of_service, value: outOfServiceCount, fill: 'var(--color-out_of_service)' },
+    { key: 'unknown', label: AVAILABILITY_LABELS.unknown, value: unknownAvailabilityCount, fill: 'var(--color-unknown)' },
   ].filter(({ value }) => value > 0);
 
   const powerBreakdown = [
@@ -120,6 +138,10 @@ export function computeNetworkStats(stations) {
     clientAccess,
     typeRestricted,
     accessBreakdown,
+    operationalCount,
+    outOfServiceCount,
+    unknownAvailabilityCount,
+    availabilityBreakdown,
     powerBreakdown,
   };
 

@@ -4,6 +4,7 @@ import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { renderToStaticMarkup } from 'react-dom/server';
 import Pin from '../../../components/Pin.jsx';
+import { MapLibreUserVehicleMarker } from '../../../components/user-vehicle/UserVehicleMarker.jsx';
 import { useDrivingCamera } from '../hooks/useDrivingCamera.js';
 import { applyEvTunisiaStyleEnhancements, getMapStyleUrl } from '../services/mapStyleService.js';
 import styles from './TripMap3D.module.css';
@@ -11,6 +12,7 @@ import styles from './TripMap3D.module.css';
 // Configure MapLibre v6 worker asset URL explicitly so Vite dev & production (base './') load it reliably
 setWorkerUrl(maplibreWorkerUrl);
 
+const MAPLIBRE_MARKER_API = { Marker };
 const TUNISIA_MAX_BOUNDS = [[5.5, 29.0], [13.5, 39.0]];
 const STYLE_LOAD_TIMEOUT_MS = 10000;
 
@@ -19,30 +21,6 @@ function createDestinationElement(label) {
   el.className = styles.destMarker;
   el.setAttribute('aria-label', label || 'Destination');
   el.innerHTML = renderToStaticMarkup(<Pin type="selected" />);
-  return el;
-}
-
-function createOriginElement() {
-  const el = document.createElement('div');
-  el.className = styles.originMarker;
-  el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = `<span class="${styles.originHalo}"></span><span class="${styles.originCore}"></span>`;
-  return el;
-}
-
-function createVehicleElement() {
-  const el = document.createElement('div');
-  el.className = styles.vehicleMarker;
-  el.dataset.vehicle3d = 'true';
-  el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = `
-    <span class="${styles.vehicleHalo}"></span>
-    <span class="${styles.vehiclePuck}">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="#FFFFFF" aria-hidden="true">
-        <path d="M12 2.5L19.5 20L12 16.2L4.5 20L12 2.5Z" />
-      </svg>
-    </span>
-  `;
   return el;
 }
 
@@ -74,9 +52,8 @@ export default function TripMap3D({
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const destMarkerRef = useRef(null);
-  const originMarkerRef = useRef(null);
-  const vehicleMarkerRef = useRef(null);
 
+  const [mapInstance, setMapInstance] = useState(null);
   const [mapReady, setMapReady] = useState(false);
 
   const themeRef = useRef(theme);
@@ -129,6 +106,7 @@ export default function TripMap3D({
     }
 
     mapRef.current = map;
+    setMapInstance(map);
     appliedThemeRef.current = themeRef.current;
     styleLoadedRef.current = false;
 
@@ -203,12 +181,9 @@ export default function TripMap3D({
       resizeObserver?.disconnect();
       canvas?.removeEventListener('webglcontextlost', handleContextLost);
       destMarkerRef.current?.remove();
-      originMarkerRef.current?.remove();
-      vehicleMarkerRef.current?.remove();
       destMarkerRef.current = null;
-      originMarkerRef.current = null;
-      vehicleMarkerRef.current = null;
       mapRef.current = null;
+      setMapInstance(null);
       setMapReady(false);
       map.remove();
     };
@@ -261,65 +236,13 @@ export default function TripMap3D({
     }
   }, [destination?.id, destination?.lat, destination?.lng, destination?.name]);
 
-  // 6. Departure Origin Marker (Preview only; replaced by directional vehicle puck while driving)
+  // 6. Active user/vehicle fix for the 3D wireframe EV marker (lies flat on the 3D map plane)
   const isDrivingMode = tripMode === 'driving' || tripMode === 'paused';
-  useEffect(() => {
-    const map = mapRef.current;
-    const showOrigin = !isDrivingMode
-      && tripMode !== 'arrived'
-      && routeOrigin
-      && Number.isFinite(routeOrigin.lat)
-      && Number.isFinite(routeOrigin.lng);
+  const activeFix = isDrivingMode
+    ? vehiclePosition
+    : (tripMode !== 'arrived' ? routeOrigin : null);
 
-    if (!map || !showOrigin) {
-      originMarkerRef.current?.remove();
-      originMarkerRef.current = null;
-      return;
-    }
-
-    if (!originMarkerRef.current) {
-      originMarkerRef.current = new Marker({
-        element: createOriginElement(),
-        anchor: 'center',
-      })
-        .setLngLat([routeOrigin.lng, routeOrigin.lat])
-        .addTo(map);
-    } else {
-      originMarkerRef.current.setLngLat([routeOrigin.lng, routeOrigin.lat]);
-    }
-  }, [isDrivingMode, tripMode, routeOrigin?.lat, routeOrigin?.lng]);
-
-  // 7. Directional EV Tunisia Vehicle Puck (lies flat on the 3D road plane in driving mode)
-  useEffect(() => {
-    const map = mapRef.current;
-    const showVehicle = isDrivingMode
-      && vehiclePosition
-      && Number.isFinite(vehiclePosition.lat)
-      && Number.isFinite(vehiclePosition.lng);
-
-    if (!map || !showVehicle) {
-      vehicleMarkerRef.current?.remove();
-      vehicleMarkerRef.current = null;
-      return;
-    }
-
-    if (!vehicleMarkerRef.current) {
-      vehicleMarkerRef.current = new Marker({
-        element: createVehicleElement(),
-        anchor: 'center',
-        rotationAlignment: 'map',
-        pitchAlignment: 'map',
-      })
-        .setLngLat([vehiclePosition.lng, vehiclePosition.lat])
-        .setRotation(vehiclePosition.heading ?? 0)
-        .addTo(map);
-    } else {
-      vehicleMarkerRef.current.setLngLat([vehiclePosition.lng, vehiclePosition.lat]);
-      vehicleMarkerRef.current.setRotation(vehiclePosition.heading ?? 0);
-    }
-  }, [isDrivingMode, vehiclePosition?.lat, vehiclePosition?.lng, vehiclePosition?.heading]);
-
-  // 8. Camera controller (Overview / First-Person 3D Driving Perspective / Arrival)
+  // 7. Camera controller (Overview / First-Person 3D Driving Perspective / Arrival)
   useDrivingCamera({
     mapRef,
     mapReady,
@@ -338,12 +261,21 @@ export default function TripMap3D({
   });
 
   return (
-    <div
-      ref={containerRef}
-      className={styles.mapContainer}
-      data-map-engine="maplibre-3d"
-      data-map-perspective={mapPerspective}
-      aria-label="Carte de navigation 3D"
-    />
+    <>
+      <div
+        ref={containerRef}
+        className={styles.mapContainer}
+        data-map-engine="maplibre-3d"
+        data-map-perspective={mapPerspective}
+        aria-label="Carte de navigation 3D"
+      />
+      {activeFix && (
+        <MapLibreUserVehicleMarker
+          maplibre={MAPLIBRE_MARKER_API}
+          map={mapInstance}
+          fix={activeFix}
+        />
+      )}
+    </>
   );
 }

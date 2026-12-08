@@ -14,36 +14,10 @@ import styles from '../../../pages/Stats.module.css';
  */
 function StatsKpiCards({
   total,
-  governorateCount,
-  topGovernorate,
-  acCount,
-  dcCount,
-  mixedCount,
   fastCount,
   standardCount,
 }) {
   const items = [
-    {
-      id: 'stations',
-      label: 'Stations recensées',
-      value: String(total),
-      detail: 'Inventaire non exhaustif en Tunisie',
-      accent: true,
-    },
-    {
-      id: 'governorates',
-      label: 'Gouvernorats couverts',
-      value: String(governorateCount),
-      detail: topGovernorate
-        ? `En tête : ${topGovernorate.governorate} (${topGovernorate.count})`
-        : 'Répartition territoriale',
-    },
-    {
-      id: 'types',
-      label: 'AC / DC / Mixte',
-      value: `${acCount} / ${dcCount} / ${mixedCount}`,
-      detail: 'Répartition par type de courant',
-    },
     {
       id: 'fast',
       label: 'Bornes ≥ 50 kW',

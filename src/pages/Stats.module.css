@@ -12,20 +12,20 @@
 .header {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-3);
-  text-align: center;
+  text-align: left;
 }
 
 .header>div {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
 }
 
 .header h1 {
   margin: 0;
-  text-align: center;
+  text-align: left;
   text-wrap: balance;
 }
 
@@ -372,20 +372,16 @@
   grid-column: 2 / -1;
 }
 
-.accessKeypublic {
+.availabilityKeyoperational {
   background: var(--chart-1);
 }
 
-.accessKeyclients {
-  background: var(--chart-2);
+.availabilityKeyout_of_service {
+  background: var(--ev-status-fault);
 }
 
-.accessKeyrestricted {
+.availabilityKeyunknown {
   background: var(--chart-3);
-}
-
-.accessKeyunknown {
-  background: var(--chart-4);
 }
 
 .legendRow span,
@@ -401,9 +397,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-.legendRow[data-access="public"] span,
-.legendRow[data-access="public"] strong,
-.legendRow[data-access="public"] small {
+.legendRow[data-availability="operational"] span,
+.legendRow[data-availability="operational"] strong,
+.legendRow[data-availability="operational"] small {
   color: var(--brand-accent);
 }
 
@@ -798,12 +794,6 @@
   color: var(--text-secondary);
 }
 
-@media (min-width: 520px) {
-  .kpiGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 520px) {
   .updateDate strong {
     display: inline;
@@ -840,10 +830,6 @@
 }
 
 @media (min-width: 1080px) {
-  .kpiGrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
   .donutLayout {
     flex-direction: row;
     align-items: center;

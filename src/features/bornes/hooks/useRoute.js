@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_TUNIS_ORIGIN, canReroute, fetchDrivingRoute } from '../services/routingService.js';
 
 export function useRoute({ destination, userLocation, onUserLocation, freezeRoute = false }) {
@@ -10,9 +10,10 @@ export function useRoute({ destination, userLocation, onUserLocation, freezeRout
   const [pickingOrigin, setPickingOrigin] = useState(false);
   const rerouteAbortRef = useRef(null);
 
-  const origin = customOrigin ?? (
-    userLocation ? { ...userLocation, label: 'Votre position' } : null
-  );
+  const origin = useMemo(() => {
+    if (customOrigin) return customOrigin;
+    return userLocation ? { ...userLocation, label: 'Votre position' } : null;
+  }, [customOrigin, userLocation]);
 
   const requestUserOrigin = useCallback(() => {
     if (!navigator.geolocation) {
@@ -24,7 +25,15 @@ export function useRoute({ destination, userLocation, onUserLocation, freezeRout
     setOriginError('');
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        const loc = { lat: position.coords.latitude, lng: position.coords.longitude };
+        const { latitude, longitude, accuracy, heading, speed } = position.coords;
+        const loc = {
+          lat: latitude,
+          lng: longitude,
+          accuracy: Number.isFinite(accuracy) ? accuracy : null,
+          heading: Number.isFinite(heading) ? heading : null,
+          speed: Number.isFinite(speed) ? speed : null,
+          timestamp: Number.isFinite(position.timestamp) ? position.timestamp : Date.now(),
+        };
         setCustomOrigin(null);
         setPickingOrigin(false);
         setLocatingOrigin(false);

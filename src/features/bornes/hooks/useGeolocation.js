@@ -19,10 +19,18 @@ export function useGeolocation(onLocation) {
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        const location = { lat: position.coords.latitude, lng: position.coords.longitude };
+        const { latitude, longitude, accuracy, heading, speed } = position.coords;
+        const location = {
+          lat: latitude,
+          lng: longitude,
+          accuracy: Number.isFinite(accuracy) ? accuracy : null,
+          heading: Number.isFinite(heading) ? heading : null,
+          speed: Number.isFinite(speed) ? speed : null,
+          timestamp: Number.isFinite(position.timestamp) ? position.timestamp : Date.now(),
+        };
         onLocation(location);
         setLocating(false);
-        map?.flyTo([location.lat, location.lng], 11);
+        map?.flyTo([location.lat, location.lng], Math.max(map.getZoom(), 15));
       },
       (error) => {
         setLocating(false);

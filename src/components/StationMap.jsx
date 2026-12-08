@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Circle, CircleMarker, MapContainer, Marker, Polyline, TileLayer, ZoomControl, useMap, useMapEvents } from 'react-leaflet';
+import { MapContainer, Marker, Polyline, TileLayer, ZoomControl, useMap, useMapEvents } from 'react-leaflet';
 import Pin, { PIN_TARGET_SIZE } from './Pin.jsx';
+import { LeafletUserVehicleMarker } from './user-vehicle/UserVehicleMarker.jsx';
 
 const TUNISIA_CENTER = [34.0, 9.5];
 const TUNISIA_BOUNDS = [[29.0, 6.0], [39.0, 13.5]];
@@ -34,13 +35,6 @@ const ICONS = {
   restricted: makeIcon('restricted'),
   selected: makeIcon('selected'),
 };
-
-const VEHICLE_ICON = L.divIcon({
-  className: 'ev-vehicle-pin',
-  html: '<div class="ev-vehicle-wrap"><span class="ev-vehicle-halo"></span><span class="ev-vehicle-arrow"><svg viewBox="0 0 24 24" width="16" height="16" fill="#FFFFFF" aria-hidden="true"><path d="M12 3l6.5 16.5L12 15.8l-6.5 3.7L12 3z"/></svg></span></div>',
-  iconSize: [44, 44],
-  iconAnchor: [22, 22],
-});
 
 /** Centre la carte sur la borne sélectionnée (décalée vers le haut pour laisser la place à la bottom sheet). */
 function FlyToSelected({ station, offsetY, disabled }) {
@@ -220,41 +214,10 @@ function FocusArrivalDestination({ destination, paddingBottom = 220 }) {
   return null;
 }
 
-/** Marqueur directionnel du véhicule en mode conduite (rotation CSS fluide sans recréation). */
-function VehicleMarker({ position }) {
-  const markerRef = useRef(null);
-
-  useEffect(() => {
-    const el = markerRef.current?.getElement();
-    const arrow = el?.querySelector('.ev-vehicle-arrow');
-    if (arrow) {
-      arrow.style.transform = `rotate(${Math.round(position.heading ?? 0)}deg)`;
-    }
-  }, [position.heading, position.lat, position.lng]);
-
-  const showAccuracy = Number.isFinite(position.accuracy)
-    && position.accuracy >= 20
-    && position.accuracy <= 200;
-
-  return (
-    <>
-      {showAccuracy && (
-        <Circle
-          center={[position.lat, position.lng]}
-          radius={position.accuracy}
-          interactive={false}
-          pathOptions={{ className: 'ev-vehicle-accuracy' }}
-        />
-      )}
-      <Marker
-        ref={markerRef}
-        position={[position.lat, position.lng]}
-        icon={VEHICLE_ICON}
-        zIndexOffset={1400}
-        interactive={false}
-      />
-    </>
-  );
+/** Marqueur véhicule électrique personnalisé de l’utilisateur (Leaflet 2D). */
+function UserVehicleLayer({ fix }) {
+  const map = useMap();
+  return <LeafletUserVehicleMarker L={L} map={map} fix={fix} />;
 }
 
 /** Met à jour la taille interne Leaflet lors d’un redimensionnement du conteneur. */
@@ -365,9 +328,10 @@ export default function StationMap({
   onUserPan = null,
 }) {
   const selected = stations.find((s) => s.id === selectedId) ?? null;
-  const activeOrigin = routeOrigin ?? userLocation;
   const destinationId = routeDestinationId ?? selectedId;
-  const showVehicleMarker = drivingMode && Boolean(vehiclePosition);
+  const activeFix = (drivingMode && vehiclePosition)
+    ? vehiclePosition
+    : (routeOrigin ?? userLocation);
 
   return (
     <MapContainer
@@ -432,26 +396,7 @@ export default function StationMap({
           />
         );
       })}
-      {showVehicleMarker ? (
-        <VehicleMarker position={vehiclePosition} />
-      ) : activeOrigin && (tripView ? (
-        <>
-          <CircleMarker
-            center={[activeOrigin.lat, activeOrigin.lng]}
-            radius={16}
-            interactive={false}
-            pathOptions={{ className: 'trip-origin-halo' }}
-          />
-          <CircleMarker
-            center={[activeOrigin.lat, activeOrigin.lng]}
-            radius={7}
-            interactive={false}
-            pathOptions={{ className: 'trip-origin-core' }}
-          />
-        </>
-      ) : (
-        <CircleMarker center={[activeOrigin.lat, activeOrigin.lng]} radius={8} pathOptions={{ className: 'user-location' }} />
-      ))}
+      {activeFix && <UserVehicleLayer fix={activeFix} />}
       <FlyToSelected station={selected} offsetY={offsetY} disabled={Boolean(route) || tripView || drivingMode || Boolean(arrivedDestination)} />
       <FitRouteBounds
         route={route}

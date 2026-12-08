@@ -250,13 +250,13 @@ export function useDrivingNavigation({
         heading: resolvedHeading,
         speed: Number.isFinite(speed) ? speed : null,
         accuracy: Number.isFinite(accuracy) ? accuracy : null,
-        timestamp: now,
+        timestamp: Number.isFinite(geoPos.timestamp) ? geoPos.timestamp : now,
         seeded: false,
       };
 
       lastAcceptedRef.current = nextFix;
       setPosition(nextFix);
-      onLocationUpdateRef.current?.({ lat: latitude, lng: longitude });
+      onLocationUpdateRef.current?.(nextFix);
 
       if (Number.isFinite(accuracy) && accuracy > LOW_ACCURACY_THRESHOLD_M) {
         setGpsStatus('low_accuracy');

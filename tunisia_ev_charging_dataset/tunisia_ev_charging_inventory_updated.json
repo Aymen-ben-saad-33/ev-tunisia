@@ -115,7 +115,8 @@
       "coordinates_source": "TotalEnergies Google Maps pin",
       "possible_duplicate_of": null,
       "distance_to_ocm_m": null,
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "station_id": "TN-002",
@@ -156,7 +157,8 @@
       "coordinates_source": "TotalEnergies Google Maps pin",
       "possible_duplicate_of": null,
       "distance_to_ocm_m": 12,
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "station_id": "TN-003",
@@ -200,7 +202,8 @@
       "coordinates_source": "TotalEnergies Google Maps pin",
       "possible_duplicate_of": null,
       "distance_to_ocm_m": 2463,
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "station_id": "TN-004",
@@ -241,7 +244,8 @@
       "coordinates_source": "TotalEnergies Google Maps pin",
       "possible_duplicate_of": null,
       "distance_to_ocm_m": 34,
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "station_id": "TN-005",
@@ -282,7 +286,8 @@
       "coordinates_source": "TotalEnergies Google Maps pin",
       "possible_duplicate_of": null,
       "distance_to_ocm_m": 15,
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "station_id": "TN-006",
@@ -323,7 +328,8 @@
       "coordinates_source": "TotalEnergies Google Maps pin",
       "possible_duplicate_of": null,
       "distance_to_ocm_m": 13,
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "station_id": "TN-007",
@@ -362,7 +368,8 @@
       "coordinates_source": "TotalEnergies Google Maps pin",
       "possible_duplicate_of": null,
       "distance_to_ocm_m": null,
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "station_id": "TN-008",
@@ -401,7 +408,8 @@
       "coordinates_source": "TotalEnergies Google Maps pin",
       "possible_duplicate_of": null,
       "distance_to_ocm_m": null,
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "station_id": "TN-009",
@@ -440,7 +448,8 @@
       "coordinates_source": "TotalEnergies Google Maps pin",
       "possible_duplicate_of": null,
       "distance_to_ocm_m": null,
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "station_id": "TN-010",
@@ -479,7 +488,8 @@
       "coordinates_source": "TotalEnergies Google Maps pin",
       "possible_duplicate_of": null,
       "distance_to_ocm_m": null,
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "station_id": "TN-012",
@@ -518,7 +528,8 @@
       "distance_to_ocm_m": null,
       "google_maps_url": "https://www.google.com/maps/search/?api=1&query=33.89577579000985%2C10.075005711477388",
       "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=33.89577579000985%2C10.075005711477388&travelmode=driving",
-      "map_ready": true
+      "map_ready": true,
+      "availability": "unknown"
     },
     {
       "station_id": "TN-021",
@@ -560,7 +571,8 @@
       "distance_to_ocm_m": null,
       "google_maps_url": "https://www.google.com/maps/search/?api=1&query=36.58038602530614%2C10.494660660603245",
       "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.58038602530614%2C10.494660660603245&travelmode=driving",
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "station_id": "TN-022",
@@ -599,7 +611,8 @@
       "distance_to_ocm_m": null,
       "google_maps_url": "https://www.google.com/maps/search/?api=1&query=36.247161607668616%2C10.425836973245396",
       "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.247161607668616%2C10.425836973245396&travelmode=driving",
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "station_id": "TN-032",
@@ -638,7 +651,8 @@
       "distance_to_ocm_m": null,
       "google_maps_url": "https://www.google.com/maps/search/?api=1&query=35.9032998695984%2C10.544724586897246",
       "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=35.9032998695984%2C10.544724586897246&travelmode=driving",
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "station_id": "TN-039",
@@ -679,7 +693,8 @@
       "distance_to_ocm_m": null,
       "google_maps_url": "https://www.google.com/maps/search/?api=1&query=34.73209689537957%2C10.764369402374655",
       "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=34.73209689537957%2C10.764369402374655&travelmode=driving",
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "partnership_or_network": null,
@@ -718,7 +733,8 @@
       "google_maps_url": "https://www.google.com/maps/search/?api=1&query=34.83899603761557%2C10.764692355925376",
       "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=34.83899603761557%2C10.764692355925376&travelmode=driving",
       "station_id": "TN-041",
-      "map_ready": true
+      "map_ready": true,
+      "availability": "unknown"
     },
     {
       "partnership_or_network": null,
@@ -757,7 +773,8 @@
       "google_maps_url": "https://www.google.com/maps/search/?api=1&query=34.77263492260646%2C10.611341261111761",
       "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=34.77263492260646%2C10.611341261111761&travelmode=driving",
       "station_id": "TN-042",
-      "map_ready": true
+      "map_ready": true,
+      "availability": "unknown"
     },
     {
       "partnership_or_network": null,
@@ -798,7 +815,8 @@
       "google_maps_url": "https://www.google.com/maps/search/?api=1&query=36.73332923168846%2C10.224416470214237",
       "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.73332923168846%2C10.224416470214237&travelmode=driving",
       "station_id": "TN-043",
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "partnership_or_network": null,
@@ -837,7 +855,8 @@
       "google_maps_url": "https://www.google.com/maps/search/?api=1&query=36.7380919660895%2C10.221893425115354",
       "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.7380919660895%2C10.221893425115354&travelmode=driving",
       "station_id": "TN-044",
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "partnership_or_network": null,
@@ -874,7 +893,8 @@
       "google_maps_url": "https://www.google.com/maps/search/?api=1&query=36.82897587111563%2C10.202283722250968",
       "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.82897587111563%2C10.202283722250968&travelmode=driving",
       "station_id": "TN-045",
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "partnership_or_network": null,
@@ -913,7 +933,8 @@
       "google_maps_url": "https://www.google.com/maps/search/?api=1&query=36.8700651377041%2C10.308513248096688",
       "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.8700651377041%2C10.308513248096688&travelmode=driving",
       "station_id": "TN-046",
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "partnership_or_network": null,
@@ -952,7 +973,8 @@
       "google_maps_url": "https://www.google.com/maps/search/?api=1&query=36.83451992305517%2C10.222202845933111",
       "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.83451992305517%2C10.222202845933111&travelmode=driving",
       "station_id": "TN-047",
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "partnership_or_network": null,
@@ -991,7 +1013,8 @@
       "google_maps_url": "https://www.google.com/maps/search/?api=1&query=36.81835117530487%2C10.289099465199797",
       "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.81835117530487%2C10.289099465199797&travelmode=driving",
       "station_id": "TN-048",
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "partnership_or_network": null,
@@ -1030,7 +1053,8 @@
       "google_maps_url": "https://www.google.com/maps/search/?api=1&query=35.74515159828809%2C10.823100786747887",
       "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=35.74515159828809%2C10.823100786747887&travelmode=driving",
       "station_id": "TN-049",
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "partnership_or_network": null,
@@ -1069,7 +1093,8 @@
       "google_maps_url": "https://www.google.com/maps/search/?api=1&query=36.835465815665515%2C10.248846620979407",
       "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.835465815665515%2C10.248846620979407&travelmode=driving",
       "station_id": "TN-050",
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "partnership_or_network": null,
@@ -1108,7 +1133,8 @@
       "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=35.84295963608389%2C10.627171499128508&travelmode=driving",
       "station_id": "TN-051",
       "notes": "",
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "partnership_or_network": null,
@@ -1145,7 +1171,8 @@
       "google_maps_url": "https://www.google.com/maps/search/?api=1&query=34.730106652106244%2C10.75765409526366",
       "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=34.730106652106244%2C10.75765409526366&travelmode=driving",
       "station_id": "TN-052",
-      "map_ready": true
+      "map_ready": true,
+      "availability": "unknown"
     },
     {
       "partnership_or_network": null,
@@ -1184,7 +1211,8 @@
       "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.42473905753083%2C10.677037952439548&travelmode=driving",
       "station_id": "TN-053",
       "notes": "",
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "partnership_or_network": null,
@@ -1223,7 +1251,8 @@
       "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.42479567842595%2C10.678364889433482&travelmode=driving",
       "station_id": "TN-054",
       "notes": "",
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "partnership_or_network": null,
@@ -1262,7 +1291,8 @@
       "google_maps_url": "https://www.google.com/maps/search/?api=1&query=36.559696119539936%2C10.857744315970422",
       "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.559696119539936%2C10.857744315970422&travelmode=driving",
       "station_id": "TN-055",
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     },
     {
       "partnership_or_network": null,
@@ -1301,7 +1331,8 @@
       "google_directions_url": "https://www.google.com/maps/dir/?api=1&destination=36.954322589774534%2C8.79228058463707&travelmode=driving",
       "station_id": "TN-056",
       "notes": "",
-      "map_ready": true
+      "map_ready": true,
+      "availability": "operational"
     }
   ]
 }

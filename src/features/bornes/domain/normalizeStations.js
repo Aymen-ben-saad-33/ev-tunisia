@@ -27,6 +27,7 @@ export function normalizeStations(
       notes: station.notes,
       conflictsOrCaveats: Array.isArray(station.conflicts_or_caveats) ? station.conflicts_or_caveats : [],
       access: station.access,
+      availability: station.availability ?? 'unknown',
       coordinatesSource: station.coordinates_source,
       possibleDuplicateOf: station.possible_duplicate_of,
       source: { name: station.source_name, url: station.source_url },

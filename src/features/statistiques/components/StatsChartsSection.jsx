@@ -15,16 +15,15 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart';
-import { ACCESS_LABELS } from '../domain/computeNetworkStats.js';
+import { AVAILABILITY_LABELS } from '../domain/computeNetworkStats.js';
 import StatsDimensionChart from './StatsDimensionChart.jsx';
 import styles from '../../../pages/Stats.module.css';
 
-const accessChartConfig = {
+const availabilityChartConfig = {
   value: { label: 'Stations' },
-  public: { label: ACCESS_LABELS.public, color: 'var(--chart-1)' },
-  clients: { label: ACCESS_LABELS.clients, color: 'var(--chart-2)' },
-  restricted: { label: ACCESS_LABELS.restricted, color: 'var(--chart-3)' },
-  unknown: { label: ACCESS_LABELS.unknown, color: 'var(--chart-4)' },
+  operational: { label: AVAILABILITY_LABELS.operational, color: 'var(--chart-1)' },
+  out_of_service: { label: AVAILABILITY_LABELS.out_of_service, color: 'var(--ev-status-fault)' },
+  unknown: { label: AVAILABILITY_LABELS.unknown, color: 'var(--chart-3)' },
 };
 
 const powerChartConfig = {
@@ -56,14 +55,15 @@ function StatsChartsSection({ stats, isWide, prefersReducedMotion }) {
     topOperators,
     operatorCount,
     typeRows,
-    publicAccess,
-    clientAccess,
-    typeRestricted,
     accessBreakdown,
+    operationalCount,
+    outOfServiceCount,
+    unknownAvailabilityCount,
+    availabilityBreakdown,
     powerBreakdown,
   } = stats;
 
-  const accessAriaLabel = accessBreakdown
+  const availabilityAriaLabel = availabilityBreakdown
     .map(({ label, value }) => `${label} : ${value} (${percentage(value, total)}%)`)
     .join(', ');
   const powerAriaLabel = `${fast} bornes rapides de 50 kW ou plus, ${standard} bornes de moins de 50 kW, ${powerUnknown} sans puissance précisée`;
@@ -82,15 +82,15 @@ function StatsChartsSection({ stats, isWide, prefersReducedMotion }) {
         prefersReducedMotion={prefersReducedMotion}
       />
 
-      <section className={styles.insights} aria-label="Accès et niveaux de puissance">
-        <article className={styles.card} aria-labelledby="access-title">
+      <section className={styles.insights} aria-label="État de service et niveaux de puissance">
+        <article className={styles.card} aria-labelledby="availability-title">
           <div className={styles.cardHeading}>
-            <h2 id="access-title" className="type-h-m">Disponibilité & accès</h2>
-            <p className="type-body-s">Les conditions d’accès indiquées par les opérateurs.</p>
+            <h2 id="availability-title" className="type-h-m">État de service</h2>
+            <p className="type-body-s">Répartition des stations en service, hors service ou à confirmer.</p>
           </div>
           <div className={styles.donutLayout}>
-            <div className={styles.donutStage} role="img" aria-label={`Conditions d’accès : ${accessAriaLabel}`}>
-              <ChartContainer config={accessChartConfig} className={styles.donutChartContainer}>
+            <div className={styles.donutStage} role="img" aria-label={`État de service : ${availabilityAriaLabel}`}>
+              <ChartContainer config={availabilityChartConfig} className={styles.donutChartContainer}>
                 <PieChart>
                   <ChartTooltip
                     cursor={false}
@@ -108,7 +108,7 @@ function StatsChartsSection({ stats, isWide, prefersReducedMotion }) {
                     }
                   />
                   <Pie
-                    data={accessBreakdown}
+                    data={availabilityBreakdown}
                     dataKey="value"
                     nameKey="key"
                     innerRadius={52}
@@ -154,9 +154,9 @@ function StatsChartsSection({ stats, isWide, prefersReducedMotion }) {
               </ChartContainer>
             </div>
             <div className={styles.legend}>
-              {accessBreakdown.map(({ key, label, value }) => (
-                <div className={`${styles.legendRow} type-body-s`} data-access={key} key={key}>
-                  <i className={styles[`accessKey${key}`]} aria-hidden="true" />
+              {availabilityBreakdown.map(({ key, label, value }) => (
+                <div className={`${styles.legendRow} type-body-s`} data-availability={key} key={key}>
+                  <i className={styles[`availabilityKey${key}`]} aria-hidden="true" />
                   <span>{label}</span>
                   <strong className="type-label-s">{percentage(value, total)}%</strong>
                   <small className="type-body-s">{value} {value > 1 ? 'stations' : 'station'}</small>
@@ -165,8 +165,9 @@ function StatsChartsSection({ stats, isWide, prefersReducedMotion }) {
             </div>
           </div>
           <p className={`${styles.insight} type-body-s`}>
-            {percentage(publicAccess, total)}% des stations affichent un accès public; {percentage(clientAccess, total)}% sont réservées aux clients.
-            {typeRestricted > 0 && ` ${percentage(typeRestricted, total)}% nécessitent une adhésion ou une autorisation.`}
+            {percentage(operationalCount, total)}% des stations recensées sont signalées en service
+            {outOfServiceCount > 0 ? `, ${percentage(outOfServiceCount, total)}% hors service` : ''}
+            {unknownAvailabilityCount > 0 ? ` et ${percentage(unknownAvailabilityCount, total)}% restent à confirmer.` : '.'}
           </p>
           <p className={`${styles.disclaimer} type-body-s`}>
             La disponibilité en temps réel n’est pas fournie par les opérateurs. Vérifiez l’état sur place.

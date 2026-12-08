@@ -1,0 +1,129 @@
+/* ==========================================================================
+   Marqueur « véhicule de l'utilisateur » — préfixe .uvm (global, volontairement :
+   le DOM est construit hors React, donc pas de CSS Modules).
+   ========================================================================== */
+
+/* Enveloppe L.divIcon : supprime la boîte blanche par défaut de Leaflet. */
+.uvm-leaflet-icon {
+  background: none;
+  border: 0;
+}
+
+.uvm {
+  --uvm-green: #40e182; /* brand-tokens.css → primaire */
+  --uvm-ring: rgba(13, 122, 62, 0.6); /* vert profond : contraste sur tuiles claires */
+  --uvm-fill: rgba(64, 225, 130, 0.16);
+  --uvm-size: 72px;
+  --uvm-accuracy: 58px; /* diamètre, piloté en JS selon la précision et le zoom */
+
+  /* Pas de `position` ici : en Leaflet l'enveloppe est déjà positionnée, en MapLibre
+     c'est .maplibregl-marker (absolute) qui s'applique à cet élément. Dans les deux cas
+     les enfants absolus se calent sur la boîte --uvm-size. */
+  width: var(--uvm-size);
+  height: var(--uvm-size);
+  pointer-events: none; /* ne vole jamais un geste à la carte */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+[data-theme='dark'] .uvm {
+  --uvm-ring: rgba(64, 225, 130, 0.78);
+  --uvm-fill: rgba(64, 225, 130, 0.12);
+}
+
+/* ------------------------------------------------ disque de précision + pulse */
+
+.uvm__accuracy,
+.uvm__pulse {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--uvm-accuracy);
+  height: var(--uvm-accuracy);
+  margin: calc(var(--uvm-accuracy) / -2) 0 0 calc(var(--uvm-accuracy) / -2);
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.uvm__accuracy {
+  background: var(--uvm-fill);
+  border: 1.5px solid var(--uvm-ring);
+}
+
+/* Précision inconnue : pas de disque, mais on garde un petit halo de contact au sol. */
+.uvm[data-accuracy='off'] .uvm__accuracy {
+  display: none;
+}
+
+.uvm__pulse {
+  border: 2px solid var(--uvm-green);
+  opacity: 0;
+  transform: scale(0.3);
+  will-change: transform, opacity;
+  animation: uvm-pulse 2.6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+
+@keyframes uvm-pulse {
+  0% {
+    transform: scale(0.3);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------------- voiture */
+
+.uvm__rotor {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-origin: 50% 50%;
+  /* Couche composite : la rotation par frame ne re-rastérise pas le SVG et sa lueur. */
+  will-change: transform;
+}
+
+.uvm__rotor > svg,
+.uvm__rotor > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ------------------------------------------------------------- point de secours */
+
+.uvm__dot {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--uvm-green);
+  border: 3px solid #fff;
+  box-shadow:
+    0 0 0 1px rgba(3, 21, 11, 0.35),
+    0 0 12px rgba(64, 225, 130, 0.85);
+}
+
+.uvm[data-fallback='true'] .uvm__rotor {
+  display: none;
+}
+
+.uvm[data-fallback='true'] .uvm__dot {
+  display: block;
+}
+
+/* ----------------------------------------------------------- mouvement réduit */
+
+@media (prefers-reduced-motion: reduce) {
+  .uvm__pulse {
+    animation: none;
+    opacity: 0;
+  }
+}

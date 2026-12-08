@@ -91,6 +91,7 @@ const validAccess = new Set([
   'membership_required',
   'private_notice_required',
 ]);
+const validAvailability = new Set(['operational', 'out_of_service', 'unknown']);
 assert.ok(stations.every((station) => (
   station.id
   && station.name
@@ -98,6 +99,7 @@ assert.ok(stations.every((station) => (
   && Number.isFinite(station.lat) && station.lat >= -90 && station.lat <= 90
   && Number.isFinite(station.lng) && station.lng >= -180 && station.lng <= 180
   && validAccess.has(station.access)
+  && validAvailability.has(station.availability)
   && Array.isArray(station.powerKw)
   && station.powerKw.every((power) => Number.isFinite(power) && power > 0)
   && Array.isArray(station.connectors)

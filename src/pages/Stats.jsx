@@ -10,9 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { loadStationsTable, loadStatsCharts } from '../app/routePrefetch.js';
 import Button from '../components/Button.jsx';
 import { inventoryMetadata, useStations } from '../features/bornes/index.js';
-import { uniqueSiteCountNote } from '../features/statistiques/index.js';
 import { computeNetworkStats } from '../features/statistiques/domain/computeNetworkStats.js';
-import StatsKpiCards from '../features/statistiques/components/StatsKpiCards.jsx';
 import useMediaQuery from '../hooks/useMediaQuery.js';
 import { formatDate } from '../shared/utils/format.js';
 import styles from './Stats.module.css';
@@ -61,41 +59,13 @@ export default function Stats() {
   const isTabletOrDesktop = useMediaQuery('(min-width: 768px)');
 
   const stats = useMemo(() => computeNetworkStats(stations), [stations]);
-  const {
-    total,
-    fast,
-    standard,
-    duplicateDisclosure,
-    governorateCount,
-    topGovernorates,
-    acCount,
-    dcCount,
-    mixedCount,
-    connectors,
-  } = stats;
+  const { connectors } = stats;
 
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <div>
-          <h1 className="type-h-l">L’inventaire en un coup d’œil</h1>
-          <p className={`${styles.subtitle} type-body-m`}>Stations recensées, accès indiqué et puissances publiées.</p>
-          <p className={`${styles.inventoryNote} type-body-s`} role="note">
-            Inventaire non exhaustif : {duplicateDisclosure.text} {uniqueSiteCountNote}
-          </p>
-        </div>
+        <h1 className="type-h-l">Statistiques</h1>
       </header>
-
-      <StatsKpiCards
-        total={total}
-        governorateCount={governorateCount}
-        topGovernorate={topGovernorates[0]}
-        acCount={acCount}
-        dcCount={dcCount}
-        mixedCount={mixedCount}
-        fastCount={fast}
-        standardCount={standard}
-      />
 
       <Suspense fallback={<ChartsSkeleton />}>
         <StatsChartsSection
