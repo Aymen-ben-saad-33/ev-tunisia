@@ -891,40 +891,83 @@ export default function EVHero3D({ theme = 'dark' }) {
     resizeObserver?.observe(stage);
 
     let inViewport = true;
+    let pageHidden = document.hidden;
+    let loopActive = false;
+
+    const clock = new Clock();
+    const tick = () => {
+      const dt = Math.min(clock.getDelta(), 0.1);
+      interactionRef.current.elapsed += dt;
+      renderFrame(interactionRef.current.elapsed);
+    };
+
+    const syncLoop = () => {
+      if (reducedMotion || disposed) return;
+      const shouldRun = !pageHidden && inViewport;
+      if (shouldRun && !loopActive) {
+        loopActive = true;
+        clock.getDelta();
+        renderer.setAnimationLoop(tick);
+      } else if (!shouldRun && loopActive) {
+        loopActive = false;
+        renderer.setAnimationLoop(null);
+      }
+    };
+
     const io = typeof IntersectionObserver !== 'undefined'
-      ? new IntersectionObserver(([entry]) => { inViewport = entry?.isIntersecting ?? true; }, { threshold: 0.05 })
+      ? new IntersectionObserver(([entry]) => {
+        inViewport = entry?.isIntersecting ?? true;
+        syncLoop();
+      }, { threshold: 0.05 })
       : null;
     io?.observe(stage);
 
+    const handleVisibility = () => {
+      pageHidden = document.hidden;
+      syncLoop();
+    };
+    const handlePageHide = () => {
+      pageHidden = true;
+      syncLoop();
+    };
+    const handlePageShow = () => {
+      pageHidden = document.hidden;
+      syncLoop();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('pageshow', handlePageShow);
+
     const handleContextLost = (ev) => {
       ev.preventDefault();
+      loopActive = false;
+      renderer.setAnimationLoop(null);
       setWebglFailed(true);
     };
     canvas.addEventListener('webglcontextlost', handleContextLost, false);
 
-    const clock = new Clock();
     let staticTimer = null;
     if (reducedMotion) {
       interactionRef.current.elapsed = 9.5;
       renderFrame(9.5);
       staticTimer = window.setTimeout(() => renderFrame(9.5), 750);
     } else {
-      renderer.setAnimationLoop(() => {
-        const dt = Math.min(clock.getDelta(), 0.1);
-        if (document.hidden || !inViewport) return;
-        interactionRef.current.elapsed += dt;
-        renderFrame(interactionRef.current.elapsed);
-      });
+      syncLoop();
     }
 
     return () => {
       disposed = true;
+      loopActive = false;
       themeControllerRef.current = null;
       interactionRef.current.renderNow = null;
       if (staticTimer) window.clearTimeout(staticTimer);
       renderer.setAnimationLoop(null);
       resizeObserver?.disconnect();
       io?.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('pageshow', handlePageShow);
       canvas.removeEventListener('webglcontextlost', handleContextLost);
       disposables.geometries.forEach((g) => g.dispose());
       disposables.materials.forEach((m) => m.dispose());

@@ -39,8 +39,12 @@ export default function App() {
       : null
   );
 
-  // Préchauffe en arrière-plan les pages légères après le premier rendu sans bloquer le thread principal
+  // Préchauffe en arrière-plan les pages légères après le premier rendu sans concurrencer le chargement initial ni le mode économie de données
   useEffect(() => {
+    const conn = navigator.connection;
+    if (conn?.saveData || conn?.effectiveType === '2g' || conn?.effectiveType === 'slow-2g') {
+      return undefined;
+    }
     const warmRoutes = () => {
       loadStats();
       loadProfile();
@@ -48,10 +52,10 @@ export default function App() {
       loadStationDetail();
     };
     if (typeof window.requestIdleCallback === 'function') {
-      const idleId = window.requestIdleCallback(warmRoutes, { timeout: 1500 });
+      const idleId = window.requestIdleCallback(warmRoutes, { timeout: 2600 });
       return () => window.cancelIdleCallback(idleId);
     }
-    const timer = window.setTimeout(warmRoutes, 900);
+    const timer = window.setTimeout(warmRoutes, 1800);
     return () => window.clearTimeout(timer);
   }, []);
 
