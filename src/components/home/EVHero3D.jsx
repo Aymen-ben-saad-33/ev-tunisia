@@ -572,16 +572,20 @@ export default function EVHero3D({ theme = 'dark' }) {
     trail.frustumCulled = false;
     scene.add(trail);
 
-    const buildCableCurve = (stationPos, targetPos) => {
-      const p0 = stationPos.clone().add(new Vector3(0.1, 0.1, 0.04));
-      const p1 = targetPos.clone().add(new Vector3(-0.1, 0.09, 0));
+    const computeCarStopU = (c) => cl(1 - 0.38 / Math.max(0.8, c.getLength()), 0.72, 0.94);
+    let carStopU = computeCarStopU(curve);
+    let parkPt = curve.getPointAt(carStopU);
+
+    const buildCableCurve = (stationPos, carParkPos) => {
+      const p0 = stationPos.clone().add(new Vector3(0, 0.15, 0));
+      const p1 = carParkPos.clone().add(new Vector3(0, 0.08, 0));
       return new CatmullRomCurve3([
         p0,
-        p0.clone().lerp(p1, 0.5).add(new Vector3(0, -0.04, 0.04)),
+        p0.clone().lerp(p1, 0.5).add(new Vector3(0, -0.03, 0)),
         p1,
       ]);
     };
-    let cabCurve = buildCableCurve(stationGroup.position, endPt);
+    let cabCurve = buildCableCurve(stationGroup.position, parkPt);
     let cabGeom = trackGeom(new TubeGeometry(cabCurve, 32, 0.007, 6, false));
     const cabMat = trackMat(new MeshStandardMaterial({ color: 0x1d2824, roughness: 0.5, metalness: 0.4 }));
     const cab = new Mesh(cabGeom, cabMat);
@@ -631,6 +635,8 @@ export default function EVHero3D({ theme = 'dark' }) {
       curve = new CatmullRomCurve3(coords.map(([lo, la]) => P(lo, la)), false, 'centripetal');
       startPt = curve.getPointAt(0);
       endPt = curve.getPointAt(1);
+      carStopU = computeCarStopU(curve);
+      parkPt = curve.getPointAt(carStopU);
 
       tubeGeom = swapTrackedGeom(tubeGeom, new TubeGeometry(curve, N, 0.026, 6, false));
       routeMesh.geometry = tubeGeom;
@@ -647,7 +653,7 @@ export default function EVHero3D({ theme = 'dark' }) {
       beam.position.copy(stationGroup.position).add(new Vector3(0, 0.45, 0));
       sweep.position.set(endPt.x, 0.25, endPt.z);
 
-      cabCurve = buildCableCurve(stationGroup.position, endPt);
+      cabCurve = buildCableCurve(stationGroup.position, parkPt);
       cabGeom = swapTrackedGeom(cabGeom, new TubeGeometry(cabCurve, 32, 0.007, 6, false));
       cab.geometry = cabGeom;
     };
@@ -839,7 +845,8 @@ export default function EVHero3D({ theme = 'dark' }) {
       tireMat.opacity = a;
       lineMat.opacity = 0;
 
-      const q = Math.max(u, 0.0005);
+      // Park the car cleanly behind/before the borne (never intersecting stationGroup)
+      const q = Math.max(u * carStopU, 0.0005);
       const tan = curve.getTangentAt(q);
       carGroup.position.copy(curve.getPointAt(q));
       carGroup.rotation.y = Math.atan2(tan.x, tan.z);
