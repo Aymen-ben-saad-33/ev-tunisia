@@ -16,6 +16,14 @@ import {
   resolveHeading,
   shortestAngleDelta,
 } from '../src/features/navigation/domain/userVehicle.js';
+import {
+  CAR_LENGTH_METERS,
+  MODEL_YAW_OFFSET,
+  YAW_SIGN,
+  computeAccuracyRingRadiusMeters,
+  computeCarVisualScale,
+  headingToModelYawRad,
+} from '../src/features/navigation/domain/userCar3dMath.js';
 
 const approx = (actual, expected, eps, msg) =>
   assert.ok(Math.abs(actual - expected) <= eps, `${msg ?? ''} attendu ${expected}±${eps}, reçu ${actual}`);
@@ -147,6 +155,32 @@ test('tween : glisse, prend le plus court chemin, snappe les grands sauts', () =
   tween.push({ lat: 37.5, lng: 10.18, heading: 0 }); // ~78 km : téléportation
   assert.equal(frames.at(-1).lat, 37.5);
   assert.equal(queue.length, 0);
+});
+
+test('voiture 3D : visualScale, yaw et rayon de précision métrique', () => {
+  const s18 = computeCarVisualScale({ lat: 36.8065, zoom: 18, targetPx: 104 });
+  const px18 = (CAR_LENGTH_METERS * s18) / metersPerPixel(36.8065, 18, 512);
+  approx(px18, 104, 0.5, 'longueur écran à zoom 18');
+
+  const s16 = computeCarVisualScale({ lat: 36.8065, zoom: 16, targetPx: 104 });
+  const px16 = (CAR_LENGTH_METERS * s16) / metersPerPixel(36.8065, 16, 512);
+  approx(px16, 104, 0.5, 'longueur écran à zoom 16');
+
+  // Bornes [1, 40]
+  assert.equal(computeCarVisualScale({ lat: 36.8065, zoom: 24 }), 1);
+  assert.equal(computeCarVisualScale({ lat: 36.8065, zoom: 10 }), 40);
+
+  // Mapping cap -> yaw (sens horaire cohérent)
+  approx(headingToModelYawRad(0), MODEL_YAW_OFFSET, 1e-9);
+  approx(headingToModelYawRad(90) - headingToModelYawRad(0), YAW_SIGN * (Math.PI / 2), 1e-9);
+  approx(headingToModelYawRad(180) - headingToModelYawRad(0), YAW_SIGN * Math.PI, 1e-9);
+
+  // Rayon de précision métrique borné à [empreinte * 1.2, 150 m]
+  assert.equal(computeAccuracyRingRadiusMeters({ accuracyMeters: null, visualScale: 5 }), null);
+  const minR = (CAR_LENGTH_METERS * 5 / 2) * 1.2;
+  approx(computeAccuracyRingRadiusMeters({ accuracyMeters: 5, visualScale: 5 }), minR, 1e-9);
+  assert.equal(computeAccuracyRingRadiusMeters({ accuracyMeters: 500, visualScale: 5 }), 150);
+  assert.equal(computeAccuracyRingRadiusMeters({ accuracyMeters: 45, visualScale: 5 }), 45);
 });
 
 console.log(`\n${passed} groupes de vérifications OK`);

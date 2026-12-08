@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { Map as MapLibreMap, Marker, NavigationControl, setWorkerUrl } from 'maplibre-gl';
+import { Map as MapLibreMap, Marker, MercatorCoordinate, NavigationControl, setWorkerUrl } from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { renderToStaticMarkup } from 'react-dom/server';
 import Pin from '../../../components/Pin.jsx';
 import { MapLibreUserVehicleMarker } from '../../../components/user-vehicle/UserVehicleMarker.jsx';
 import { useDrivingCamera } from '../hooks/useDrivingCamera.js';
-import { applyEvTunisiaStyleEnhancements, getMapStyleUrl } from '../services/mapStyleService.js';
+import { applyEvTunisiaStyleEnhancements, getMapStyleUrl, isWebGLSupported } from '../services/mapStyleService.js';
 import styles from './TripMap3D.module.css';
 
 // Configure MapLibre v6 worker asset URL explicitly so Vite dev & production (base './') load it reliably
 setWorkerUrl(maplibreWorkerUrl);
 
-const MAPLIBRE_MARKER_API = { Marker };
+const MAPLIBRE_MARKER_API = { Marker, MercatorCoordinate };
 const TUNISIA_MAX_BOUNDS = [[5.5, 29.0], [13.5, 39.0]];
 const STYLE_LOAD_TIMEOUT_MS = 10000;
 
@@ -52,9 +52,11 @@ export default function TripMap3D({
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const destMarkerRef = useRef(null);
+  const car3dRef = useRef(null);
 
   const [mapInstance, setMapInstance] = useState(null);
   const [mapReady, setMapReady] = useState(false);
+  const [car3dReady, setCar3dReady] = useState(false);
 
   const themeRef = useRef(theme);
   const routeRef = useRef(route);
@@ -236,11 +238,84 @@ export default function TripMap3D({
     }
   }, [destination?.id, destination?.lat, destination?.lng, destination?.name]);
 
-  // 6. Active user/vehicle fix for the 3D wireframe EV marker (lies flat on the 3D map plane)
+  // 6. Active user/vehicle fix for the 3D EV car layer + DOM accessibility anchor (.uvm)
   const isDrivingMode = tripMode === 'driving' || tripMode === 'paused';
   const activeFix = isDrivingMode
     ? vehiclePosition
     : (tripMode !== 'arrived' ? routeOrigin : null);
+  const hasActiveFix = Boolean(activeFix);
+  const activeFixRef = useRef(activeFix);
+  activeFixRef.current = activeFix;
+
+  // Lazy-load Three.js 3D car custom layer only when a route preview or driving session has a fix
+  useEffect(() => {
+    if (!mapInstance || !hasActiveFix || !isWebGLSupported()) {
+      car3dRef.current?.destroy();
+      car3dRef.current = null;
+      setCar3dReady(false);
+      return undefined;
+    }
+
+    let cancelled = false;
+    import('./userCar3dLayer.js')
+      .then(({ attachMapLibreUserCar3D }) => {
+        if (cancelled) return;
+        const controller = attachMapLibreUserCar3D({
+          maplibre: MAPLIBRE_MARKER_API,
+          map: mapInstance,
+          fix: activeFixRef.current,
+          theme: themeRef.current,
+          active: tripMode === 'driving',
+          onReady: () => {
+            if (!cancelled) setCar3dReady(true);
+          },
+          onError: () => {
+            if (!cancelled) setCar3dReady(false);
+          },
+        });
+        car3dRef.current = controller;
+      })
+      .catch(() => {
+        if (!cancelled) setCar3dReady(false);
+      });
+
+    return () => {
+      cancelled = true;
+      car3dRef.current?.destroy();
+      car3dRef.current = null;
+      setCar3dReady(false);
+    };
+    // Mount once per mapInstance + activeFix presence; live updates flow through effects below
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapInstance, hasActiveFix]);
+
+  // Push live GPS fixes to the 3D car layer outside React render work
+  useEffect(() => {
+    if (activeFix) car3dRef.current?.update(activeFix);
+  }, [activeFix]);
+
+  // Sync light/dark theme and active driving pulse state to the 3D car layer
+  useEffect(() => {
+    car3dRef.current?.setTheme(theme);
+  }, [theme]);
+
+  useEffect(() => {
+    car3dRef.current?.setActive(tripMode === 'driving');
+  }, [tripMode]);
+
+  // Toggle data-car3d on the .uvm DOM marker so SVG hides while 3D car renders and returns on fallback
+  useEffect(() => {
+    const uvm = containerRef.current?.querySelector('.uvm');
+    if (!uvm) return undefined;
+    if (car3dReady) {
+      uvm.dataset.car3d = 'true';
+    } else {
+      delete uvm.dataset.car3d;
+    }
+    return () => {
+      delete uvm.dataset.car3d;
+    };
+  }, [car3dReady, hasActiveFix, activeFix]);
 
   // 7. Camera controller (Overview / First-Person 3D Driving Perspective / Arrival)
   useDrivingCamera({

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MapContainer, Marker, Polyline, TileLayer, ZoomControl, useMap, useMapEvents } from 'react-leaflet';
@@ -8,6 +8,7 @@ import { LeafletUserVehicleMarker } from './user-vehicle/UserVehicleMarker.jsx';
 const TUNISIA_CENTER = [34.0, 9.5];
 const TUNISIA_BOUNDS = [[29.0, 6.0], [39.0, 13.5]];
 const PUBLIC_ACCESS = new Set(['public', 'public_operator_listed']);
+const OSM_TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 
 const readCssToken = (name, fallback) => {
   if (typeof window === 'undefined') return fallback;
@@ -220,17 +221,25 @@ function UserVehicleLayer({ fix }) {
   return <LeafletUserVehicleMarker L={L} map={map} fix={fix} />;
 }
 
-/** Met à jour la taille interne Leaflet lors d’un redimensionnement du conteneur. */
+/** Met à jour la taille interne Leaflet au montage et lors d’un redimensionnement du conteneur. */
 function MapResizeSync() {
   const map = useMap();
   useEffect(() => {
+    const frameId = requestAnimationFrame(() => {
+      map.invalidateSize({ animate: false });
+    });
     const container = map.getContainer();
-    if (!container || typeof ResizeObserver === 'undefined') return undefined;
+    if (!container || typeof ResizeObserver === 'undefined') {
+      return () => cancelAnimationFrame(frameId);
+    }
     const observer = new ResizeObserver(() => {
       map.invalidateSize({ animate: false });
     });
     observer.observe(container);
-    return () => observer.disconnect();
+    return () => {
+      cancelAnimationFrame(frameId);
+      observer.disconnect();
+    };
   }, [map]);
   return null;
 }
@@ -327,6 +336,10 @@ export default function StationMap({
   allowAutoRefit = true,
   onUserPan = null,
 }) {
+  const [tileError, setTileError] = useState(false);
+  const handleTileError = useCallback(() => setTileError(true), []);
+  const handleTileLoad = useCallback(() => setTileError(false), []);
+
   const selected = stations.find((s) => s.id === selectedId) ?? null;
   const destinationId = routeDestinationId ?? selectedId;
   const activeFix = (drivingMode && vehiclePosition)
@@ -346,8 +359,18 @@ export default function StationMap({
       style={{ width: '100%', height: '100%' }}
     >
       <TileLayer
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        url={OSM_TILE_URL}
+        maxZoom={19}
+        eventHandlers={{
+          tileerror: handleTileError,
+          tileload: handleTileLoad,
+        }}
       />
+      {tileError && (
+        <div className="leaflet-tile-error-banner type-caption" role="status" aria-live="polite">
+          Certaines tuiles de carte n’ont pas pu charger. Vérifiez votre connexion.
+        </div>
+      )}
       <ZoomControl position="topright" />
       {route?.coordinates?.length >= 2 && (
         <>

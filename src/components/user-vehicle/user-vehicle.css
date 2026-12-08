@@ -119,6 +119,15 @@
   display: block;
 }
 
+/* ----------------------------------------------------------- mode voiture 3D */
+
+/* Quand la couche WebGL 3D (user-car-3d) est active, le marqueur DOM reste l'ancre
+   d'accessibilité (role="img" + aria-label) mais masque le SVG 2D. Tout échec retire
+   data-car3d et réaffiche instantanément le SVG. */
+.uvm[data-car3d='true'] > * {
+  display: none;
+}
+
 /* ----------------------------------------------------------- mouvement réduit */
 
 @media (prefers-reduced-motion: reduce) {

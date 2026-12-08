@@ -7,6 +7,17 @@
   min-width: 0;
   padding: var(--space-4);
   background: var(--surface-primary);
+  transition:
+    box-shadow var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+
+@media (hover: hover) {
+  .card:hover {
+    box-shadow: var(--shadow-border-hover);
+    transform: translateY(-1px);
+  }
 }
 .valueRow {
   display: flex;
@@ -15,10 +26,12 @@
   gap: var(--space-3);
   min-width: 0;
 }
+
 .value {
   white-space: nowrap;
   color: var(--text-primary);
 }
+
 .iconBox {
   display: grid;
   place-items: center;

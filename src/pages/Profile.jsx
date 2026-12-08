@@ -24,11 +24,12 @@ import { inventoryMetadata, useStations } from '../features/bornes/index.js';
 import { formatDate } from '../shared/utils/format.js';
 import styles from './Profile.module.css';
 
+const FORMATTED_UPDATE_DATE = formatDate(inventoryMetadata.generated_on);
+
 /** Page Paramètres : Mon véhicule, Préférences et À propos (compacte, alignée à gauche). */
 export default function Profile() {
   const { theme, onToggleTheme } = useOutletContext();
   const { vehicle, saveVehicle, removeVehicle } = useStations();
-  const updateDate = formatDate(inventoryMetadata.generated_on);
 
   return (
     <div className={styles.page}>
@@ -141,7 +142,7 @@ export default function Profile() {
               <ItemContent className={styles.rowCopy}>
                 <ItemTitle className="type-label-m">Sources des données</ItemTitle>
                 <ItemDescription className={`${styles.aboutText} type-body-s text-muted`}>
-                  Open Charge Map (CC BY 4.0), BYD / Helios, TotalEnergies et charge.tn · Mise à jour du {updateDate}.
+                  Open Charge Map (CC BY 4.0), BYD / Helios, TotalEnergies et charge.tn · Mise à jour du {FORMATTED_UPDATE_DATE}.
                 </ItemDescription>
               </ItemContent>
             </Item>

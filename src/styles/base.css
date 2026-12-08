@@ -209,6 +209,41 @@
   background: var(--surface-secondary);
 }
 
+[data-theme="dark"] .leaflet-container {
+  background: #141716;
+}
+
+/* Mode sombre natif sur les tuiles OpenStreetMap (sans clé API, marqueurs et tracés préservés) */
+[data-theme="dark"] .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(85%);
+}
+
+.leaflet-tile-error-banner {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 600;
+  padding: 6px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--ev-radius-full);
+  background: var(--surface-translucent);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-soft);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+[data-theme="dark"] .leaflet-bar a {
+  background-color: var(--surface-primary);
+  color: var(--text-primary);
+  border-bottom-color: var(--border-hairline);
+}
+
+[data-theme="dark"] .leaflet-bar a:hover {
+  background-color: var(--surface-secondary);
+}
+
 .ev-pin {
   display: grid;
   place-items: center;

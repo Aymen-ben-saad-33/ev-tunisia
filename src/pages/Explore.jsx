@@ -202,13 +202,13 @@ export default function Explore({ mode }) {
     </div>
   );
 
-  const renderStationItem = (s) => (
+  const renderStationItem = useCallback((s) => (
     <li key={s.id}>
       {isDesktop
         ? <StationCard variant="compact" station={s} selected={s.id === selectedId} onSelect={handleSelectStation} />
         : <StationCard variant="compact" station={s} to={`/bornes/${s.id}`} />}
     </li>
-  );
+  ), [handleSelectStation, isDesktop, selectedId]);
 
   // Liste des bornes (.map) ou état vide — mode filtre véhicule intelligent ou liste complète
   const list = isVehicleFilterActive ? (

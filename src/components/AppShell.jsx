@@ -38,9 +38,10 @@ export default function AppShell() {
   const hideNav = /^\/bornes\/[^/]+/.test(pathname) || isDriving;
   const transitionKey = getRouteTransitionKey(pathname);
 
+  // Ne réinitialise le scroll que lors d'un changement de section principale (évite les sauts entre /carte, /bornes et la modale détail)
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-  }, [pathname]);
+  }, [transitionKey]);
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;

@@ -45,6 +45,7 @@ export default function App() {
       loadStats();
       loadProfile();
       loadExplore();
+      loadStationDetail();
     };
     if (typeof window.requestIdleCallback === 'function') {
       const idleId = window.requestIdleCallback(warmRoutes, { timeout: 1500 });

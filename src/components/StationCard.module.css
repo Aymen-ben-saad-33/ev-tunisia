@@ -33,6 +33,10 @@
   .card:hover {
     box-shadow: var(--shadow-border-hover);
   }
+
+  .card:not(.compact):hover {
+    transform: translateY(-1px);
+  }
 }
 
 .card:active {
@@ -208,43 +212,6 @@
 .compactMetaLine {
   flex: 1 1 auto;
   min-width: 0;
-}
-
-.compactMeta {
-  display: flex;
-  align-items: center;
-  flex-wrap: nowrap;
-  gap: var(--space-1_5);
-  min-width: 0;
-  white-space: nowrap;
-  line-height: 1.25;
-}
-
-.compactType {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-}
-
-.compactDot {
-  flex: none;
-  color: var(--color-text-subtle);
-}
-
-.compactPower {
-  flex: none;
-  color: var(--text-primary);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.compactConnectors {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: var(--text-secondary);
 }
 
 @media (max-width: 380px) {

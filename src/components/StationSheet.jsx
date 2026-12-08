@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { prefetchRoute } from '../app/routePrefetch.js';
 import Button from './Button.jsx';
 import Icon from './icons/Icon.jsx';
 import StationMetaLine from './StationMetaLine.jsx';
@@ -7,7 +8,7 @@ import { formatDistance } from '../shared/utils/format.js';
 import styles from './StationSheet.module.css';
 
 /** Aperçu compact non-modal de la borne sélectionnée sur la carte. */
-export default function StationSheet({ station, onClose, onDirections, onHeightChange }) {
+function StationSheet({ station, onClose, onDirections, onHeightChange }) {
   const location = useLocation();
   const { id, name, locality, governorate, powerKw, connectors, chargerType, distanceKm, access } = station;
   const sheetRef = useRef(null);
@@ -117,6 +118,8 @@ export default function StationSheet({ station, onClose, onDirections, onHeightC
           state={{ backgroundLocation: location }}
           variant="secondary"
           block
+          onPointerEnter={() => prefetchRoute(`/bornes/${id}`)}
+          onFocus={() => prefetchRoute(`/bornes/${id}`)}
         >
           Détails
         </Button>
@@ -124,3 +127,5 @@ export default function StationSheet({ station, onClose, onDirections, onHeightC
     </section>
   );
 }
+
+export default memo(StationSheet);
