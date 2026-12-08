@@ -192,13 +192,17 @@ export default function StationDetail({ modal = false }) {
             <header className={styles.titleRow}>
               {!modal && <h1 className={`type-h-m ${styles.routeTitle}`}>{station.name}</h1>}
               <div className={styles.metaRow}>
-                <p className={`${styles.address} type-body-s text-muted`}>
-                  {station.locality} · {station.governorate}
-                  {station.distanceKm != null ? ` · ${formatDistance(station.distanceKm)}` : ''}
-                </p>
+                <div className={styles.metaTop}>
+                  <p className={`${styles.address} type-body-s text-muted`}>
+                    {station.locality} · {station.governorate}
+                    {station.distanceKm != null ? ` · ${formatDistance(station.distanceKm)}` : ''}
+                  </p>
+                  <span className={styles.typeRight}>
+                    <TypeBadge chargerType={station.chargerType} showLocationStatus={false} />
+                  </span>
+                </div>
                 <div className={styles.badges}>
                   <AccessBadge access={station.access} />
-                  <TypeBadge chargerType={station.chargerType} showLocationStatus={false} />
                   <AvailabilityBadge availability={station.availability} />
                   {station.compatibility && <CompatibilityBadge compatibility={station.compatibility} />}
                 </div>
