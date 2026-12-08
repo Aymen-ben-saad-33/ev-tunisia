@@ -14,15 +14,17 @@ export const YAW_SIGN = -1;
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
 /**
- * Computes visualScale so the 4.4 m 3D car stays ~90–120 px long across zooms 15–19.
+ * Computes visualScale so the 4.4 m 3D car keeps the exact same ~92 px screen length
+ * as the 2D Leaflet 3D car marker across all zooms (overview 8–14 and driving 15–19),
+ * eliminating any sudden shrinking when switching from 2D to Itinéraire (3D overview).
  */
 export function computeCarVisualScale({
   lat,
   zoom,
-  targetPx = 104,
+  targetPx = 92,
   carLengthMeters = CAR_LENGTH_METERS,
   minScale = 1,
-  maxScale = 40,
+  maxScale = 4000,
 }) {
   if (!Number.isFinite(lat) || !Number.isFinite(zoom)) return minScale;
   const mpp = metersPerPixel(lat, zoom, 512);

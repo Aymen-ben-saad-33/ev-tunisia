@@ -162,17 +162,21 @@ test('tween : glisse, prend le plus court chemin, snappe les grands sauts', () =
 });
 
 test('voiture 3D : visualScale, yaw et rayon de précision métrique', () => {
-  const s18 = computeCarVisualScale({ lat: 36.8065, zoom: 18, targetPx: 104 });
+  const s18 = computeCarVisualScale({ lat: 36.8065, zoom: 18, targetPx: 92 });
   const px18 = (CAR_LENGTH_METERS * s18) / metersPerPixel(36.8065, 18, 512);
-  approx(px18, 104, 0.5, 'longueur écran à zoom 18');
+  approx(px18, 92, 0.5, 'longueur écran à zoom 18');
 
-  const s16 = computeCarVisualScale({ lat: 36.8065, zoom: 16, targetPx: 104 });
-  const px16 = (CAR_LENGTH_METERS * s16) / metersPerPixel(36.8065, 16, 512);
-  approx(px16, 104, 0.5, 'longueur écran à zoom 16');
+  const s12 = computeCarVisualScale({ lat: 36.8065, zoom: 12, targetPx: 92 });
+  const px12 = (CAR_LENGTH_METERS * s12) / metersPerPixel(36.8065, 12, 512);
+  approx(px12, 92, 0.5, 'longueur écran constante en aperçu itinéraire zoom 12');
 
-  // Bornes [1, 40]
+  const s10 = computeCarVisualScale({ lat: 36.8065, zoom: 10, targetPx: 92 });
+  const px10 = (CAR_LENGTH_METERS * s10) / metersPerPixel(36.8065, 10, 512);
+  approx(px10, 92, 0.5, 'longueur écran constante en aperçu régional zoom 10');
+
+  // Bornes [1, 4000]
   assert.equal(computeCarVisualScale({ lat: 36.8065, zoom: 24 }), 1);
-  assert.equal(computeCarVisualScale({ lat: 36.8065, zoom: 10 }), 40);
+  assert.equal(computeCarVisualScale({ lat: 36.8065, zoom: 2 }), 4000);
 
   // Mapping cap -> yaw (sens horaire cohérent)
   approx(headingToModelYawRad(0), MODEL_YAW_OFFSET, 1e-9);
