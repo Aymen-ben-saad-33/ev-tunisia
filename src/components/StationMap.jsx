@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MapContainer, Marker, Polyline, TileLayer, ZoomControl, useMap, useMapEvents } from 'react-leaflet';
+import { Circle, CircleMarker, MapContainer, Marker, Polyline, TileLayer, ZoomControl, useMap, useMapEvents } from 'react-leaflet';
 import Pin, { PIN_TARGET_SIZE } from './Pin.jsx';
-import { LeafletUserVehicleMarker } from './user-vehicle/UserVehicleMarker.jsx';
 
 const TUNISIA_CENTER = [34.0, 9.5];
 const TUNISIA_BOUNDS = [[29.0, 6.0], [39.0, 13.5]];
@@ -38,10 +37,16 @@ const ICONS = {
 };
 
 /** Centre la carte sur la borne sélectionnée (décalée vers le haut pour laisser la place à la bottom sheet). */
-function FlyToSelected({ station, offsetY, disabled }) {
+function FlyToSelected({ station, offsetY, disabled, skipInitialId = null }) {
   const map = useMap();
+  const prevIdRef = useRef(skipInitialId);
   useEffect(() => {
-    if (!station || disabled) return;
+    if (!station || disabled) {
+      prevIdRef.current = station?.id ?? null;
+      return;
+    }
+    if (prevIdRef.current === station.id) return;
+    prevIdRef.current = station.id;
     const zoom = Math.max(map.getZoom(), 10);
     const target = map.unproject(map.project([station.lat, station.lng], zoom).add([0, offsetY]), zoom);
     if (prefersReducedMotion()) {
@@ -215,10 +220,98 @@ function FocusArrivalDestination({ destination, paddingBottom = 220 }) {
   return null;
 }
 
-/** Marqueur véhicule électrique personnalisé de l’utilisateur (Leaflet 2D). */
-function UserVehicleLayer({ fix }) {
+/** Affiche le vrai modèle de voiture 3D PBR (`ev-tunisia-car.glb`) sur la carte 2D Leaflet, avec repli discret sur point GPS si WebGL échoue. */
+function UserCar3DLeafletLayer({ fix, theme }) {
   const map = useMap();
-  return <LeafletUserVehicleMarker L={L} map={map} fix={fix} />;
+  const [car3dReady, setCar3dReady] = useState(false);
+  const controllerRef = useRef(null);
+  const fixRef = useRef(fix);
+  const themeRef = useRef(theme);
+  fixRef.current = fix;
+  themeRef.current = theme;
+
+  useEffect(() => {
+    let cancelled = false;
+    setCar3dReady(false);
+
+    import('../features/navigation/components/userCar3dLayer.js')
+      .then(({ attachLeafletUserCar3D }) => {
+        if (cancelled) return;
+        const controller = attachLeafletUserCar3D({
+          L,
+          map,
+          fix: fixRef.current,
+          theme: themeRef.current,
+          onReady: () => {
+            if (!cancelled) setCar3dReady(true);
+          },
+          onError: () => {
+            if (!cancelled) setCar3dReady(false);
+          },
+        });
+        controllerRef.current = controller;
+      })
+      .catch(() => {
+        if (!cancelled) setCar3dReady(false);
+      });
+
+    return () => {
+      cancelled = true;
+      setCar3dReady(false);
+      controllerRef.current?.destroy();
+      controllerRef.current = null;
+    };
+  }, [map]);
+
+  useEffect(() => {
+    controllerRef.current?.update(fix);
+  }, [fix]);
+
+  useEffect(() => {
+    controllerRef.current?.setTheme(theme);
+  }, [theme]);
+
+  const lat = fix?.lat ?? fix?.coords?.latitude ?? (Array.isArray(fix) ? fix[0] : null);
+  const lng = fix?.lng ?? fix?.coords?.longitude ?? (Array.isArray(fix) ? fix[1] : null);
+  const accuracy = fix?.accuracy ?? fix?.coords?.accuracy ?? null;
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+
+  const primary = readCssToken('--color-primary', '#40E182');
+  const clampedAccuracy = Number.isFinite(accuracy) && accuracy > 0
+    ? Math.min(accuracy, 150)
+    : null;
+
+  return (
+    <>
+      {clampedAccuracy != null && (
+        <Circle
+          center={[lat, lng]}
+          radius={clampedAccuracy}
+          interactive={false}
+          pathOptions={{
+            color: primary,
+            weight: 1.5,
+            opacity: 0.45,
+            fillColor: primary,
+            fillOpacity: 0.12,
+          }}
+        />
+      )}
+      {!car3dReady && (
+        <CircleMarker
+          center={[lat, lng]}
+          radius={7}
+          interactive={false}
+          pathOptions={{
+            color: '#FFFFFF',
+            weight: 2.5,
+            fillColor: primary,
+            fillOpacity: 1,
+          }}
+        />
+      )}
+    </>
+  );
 }
 
 /** Met à jour la taille interne Leaflet au montage et lors d’un redimensionnement du conteneur. */
@@ -241,6 +334,38 @@ function MapResizeSync() {
       observer.disconnect();
     };
   }, [map]);
+  return null;
+}
+
+/** Synchronise la caméra 2D (centre + zoom) pour assurer une transition 2D ↔ 3D sans saut. */
+function CameraTracker({ onCameraChange }) {
+  const map = useMap();
+  const callbackRef = useRef(onCameraChange);
+  callbackRef.current = onCameraChange;
+
+  const report = useCallback(() => {
+    try {
+      if (!map?._loaded || !map?._mapPane) return;
+      const center = map.getCenter();
+      if (!center || !Number.isFinite(center.lat) || !Number.isFinite(center.lng)) return;
+      callbackRef.current?.({
+        lat: center.lat,
+        lng: center.lng,
+        zoom: map.getZoom(),
+      });
+    } catch {
+      // Map may already be tearing down
+    }
+  }, [map]);
+
+  useEffect(() => {
+    report();
+  }, [report]);
+
+  useMapEvents({
+    moveend: report,
+    zoomend: report,
+  });
   return null;
 }
 
@@ -314,6 +439,9 @@ export default function StationMap({
   selectedId,
   onSelect,
   userLocation,
+  theme = 'light',
+  initialCamera = null,
+  onCameraChange = null,
   onMap,
   offsetY = 0,
   route = null,
@@ -346,11 +474,19 @@ export default function StationMap({
     ? vehiclePosition
     : (routeOrigin ?? userLocation);
 
+  const startCenter = initialCamera && Number.isFinite(initialCamera.lat) && Number.isFinite(initialCamera.lng)
+    ? [initialCamera.lat, initialCamera.lng]
+    : TUNISIA_CENTER;
+  const startZoom = initialCamera && Number.isFinite(initialCamera.zoom)
+    ? initialCamera.zoom
+    : 6;
+
   return (
     <MapContainer
       ref={onMap}
-      center={TUNISIA_CENTER}
-      zoom={6}
+      center={startCenter}
+      zoom={startZoom}
+      zoomSnap={0.25}
       minZoom={5}
       maxBounds={TUNISIA_BOUNDS}
       maxBoundsViscosity={0.8}
@@ -419,8 +555,14 @@ export default function StationMap({
           />
         );
       })}
-      {activeFix && <UserVehicleLayer fix={activeFix} />}
-      <FlyToSelected station={selected} offsetY={offsetY} disabled={Boolean(route) || tripView || drivingMode || Boolean(arrivedDestination)} />
+      {activeFix && <UserCar3DLeafletLayer fix={activeFix} theme={theme} />}
+      <FlyToSelected
+        station={selected}
+        offsetY={offsetY}
+        disabled={Boolean(route) || tripView || drivingMode || Boolean(arrivedDestination)}
+        skipInitialId={initialCamera ? selectedId : null}
+      />
+      <CameraTracker onCameraChange={onCameraChange} />
       <FitRouteBounds
         route={route}
         disabled={drivingMode || Boolean(arrivedDestination)}

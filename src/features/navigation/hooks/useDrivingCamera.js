@@ -90,7 +90,7 @@ export function useDrivingCamera({
         pitch: reduced ? 0 : OVERVIEW_PITCH_DEG,
         bearing: 0,
         maxZoom: 15.2,
-        duration: reduced ? 0 : 750,
+        duration: reduced ? 0 : 900,
       });
 
       prevModeKeyRef.current = modeKey;
@@ -175,7 +175,7 @@ export function useDrivingCamera({
       } else {
         map.easeTo({
           ...targetCamera,
-          duration: force ? 750 : 480,
+          duration: force ? 900 : 480,
           essential: true,
         });
       }

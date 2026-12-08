@@ -5,6 +5,38 @@ export const DRIVING_PITCH_DEG = 60;
 export const ARRIVAL_PITCH_DEG = 45;
 export const CAMERA_MIN_UPDATE_INTERVAL_MS = 400;
 
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+/**
+ * Converts a Leaflet 2D camera (256px tile scale) to a pixel-matched MapLibre 3D camera
+ * (512px tile scale: maplibreZoom = leafletZoom - 1) starting flat at pitch 0, bearing 0.
+ */
+export function leafletToMapLibreCamera(camera) {
+  if (!camera || !Number.isFinite(camera.lat) || !Number.isFinite(camera.lng)) return null;
+  const zoom = Number.isFinite(camera.zoom) ? clamp(camera.zoom - 1, 4, 19) : 12;
+  return {
+    lat: camera.lat,
+    lng: camera.lng,
+    zoom,
+    pitch: 0,
+    bearing: 0,
+  };
+}
+
+/**
+ * Converts a MapLibre 3D camera (512px tile scale) back to a pixel-matched Leaflet 2D camera
+ * (256px tile scale: leafletZoom = maplibreZoom + 1).
+ */
+export function mapLibreToLeafletCamera(camera) {
+  if (!camera || !Number.isFinite(camera.lat) || !Number.isFinite(camera.lng)) return null;
+  const zoom = Number.isFinite(camera.zoom) ? clamp(camera.zoom + 1, 5, 19) : 13;
+  return {
+    lat: camera.lat,
+    lng: camera.lng,
+    zoom,
+  };
+}
+
 /** Normalizes any bearing in degrees into [0, 360). */
 export function normalizeBearing(deg) {
   if (!Number.isFinite(deg)) return 0;

@@ -3,10 +3,12 @@ import {
   BackSide,
   Camera,
   DoubleSide,
+  FrontSide,
   Group,
   Matrix4,
   Mesh,
   NormalBlending,
+  PerspectiveCamera,
   PlaneGeometry,
   Scene,
   ShaderMaterial,
@@ -237,7 +239,7 @@ const ACCURACY_FRAGMENT_SHADER = `
   }
 `;
 
-function createCarMaterial({ baseColor, metallic, roughness, clearcoat, isDark }) {
+function createCarMaterial({ baseColor, metallic, roughness, clearcoat, isDark, side = BackSide }) {
   return new ShaderMaterial({
     vertexShader: CAR_PBR_VERTEX_SHADER,
     fragmentShader: CAR_PBR_FRAGMENT_SHADER,
@@ -253,8 +255,7 @@ function createCarMaterial({ baseColor, metallic, roughness, clearcoat, isDark }
     transparent: false,
     depthTest: true,
     depthWrite: true,
-    // Under MapLibre's S(s, -s, s) Y-flip, BackSide culls inner faces and renders the clean outer shell
-    side: BackSide,
+    side,
   });
 }
 
@@ -697,4 +698,242 @@ export function attachMapLibreUserCar3D({
   if (fix) update(fix);
 
   return { update, setTheme, setActive, destroy };
+}
+
+/**
+ * Attaches the same opaque PBR 3D EV car (`ev-tunisia-car.glb`) to the 2D Leaflet map
+ * via a crisp HiDPI transparent WebGL canvas marker. Reuses the module-level GLB cache
+ * and userVehicle.js fix/heading/tween math, rendering on-demand only when heading/theme changes.
+ */
+export function attachLeafletUserCar3D({
+  L,
+  map,
+  fix = null,
+  theme: initialTheme = 'light',
+  size = 112,
+  modelUrl = DEFAULT_MODEL_URL,
+  onReady = null,
+  onError = null,
+}) {
+  let destroyed = false;
+  let currentTheme = initialTheme === 'dark' ? 'dark' : 'light';
+  let modelReady = false;
+  let renderer = null;
+  let marker = null;
+
+  const container = document.createElement('div');
+  container.style.width = `${size}px`;
+  container.style.height = `${size}px`;
+  container.style.pointerEvents = 'none';
+  container.style.position = 'relative';
+  container.setAttribute('data-user-car-3d-2d', 'true');
+
+  const canvas = document.createElement('canvas');
+  canvas.style.width = '100%';
+  canvas.style.height = '100%';
+  canvas.style.display = 'block';
+  container.appendChild(canvas);
+
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(30, 1, 0.5, 40);
+  camera.position.set(0, 9.2, 4.0);
+  camera.lookAt(0, 0.35, 0);
+
+  const carRoot = new Group();
+  carRoot.visible = false;
+  scene.add(carRoot);
+
+  const isDarkInitial = currentTheme === 'dark';
+  const bodyMat = createCarMaterial({
+    baseColor: isDarkInitial ? BODY_PAINT_DARK : BODY_PAINT_LIGHT,
+    metallic: 0.42,
+    roughness: 0.24,
+    clearcoat: 0.85,
+    isDark: isDarkInitial,
+    side: FrontSide,
+  });
+  const rimMat = createCarMaterial({
+    baseColor: isDarkInitial ? RIM_ALLOY_DARK : RIM_ALLOY_LIGHT,
+    metallic: 0.85,
+    roughness: 0.26,
+    clearcoat: 0.35,
+    isDark: isDarkInitial,
+    side: FrontSide,
+  });
+  const tireMat = createCarMaterial({
+    baseColor: TIRE_RUBBER,
+    metallic: 0.04,
+    roughness: 0.88,
+    clearcoat: 0.0,
+    isDark: isDarkInitial,
+    side: FrontSide,
+  });
+  const groundMat = createGroundMaterial(isDarkInitial);
+
+  const groundGeom = new PlaneGeometry(3.2, CAR_LENGTH_METERS * 1.42);
+  groundGeom.rotateX(-Math.PI / 2);
+  const groundMesh = new Mesh(groundGeom, groundMat);
+  groundMesh.position.y = 0.01;
+  groundMesh.renderOrder = 1;
+  carRoot.add(groundMesh);
+
+  let anchor = null;
+  let lastHeading = 0;
+  let lastKey = '';
+  let currentPose = null;
+
+  const baseViewDir = new Vector3(0, 8.85, 4.0).normalize();
+  const localViewDir = new Vector3();
+
+  const renderCar = () => {
+    if (destroyed || !renderer || !modelReady || !currentPose) return;
+    const yaw = headingToModelYawRad(currentPose.heading);
+    carRoot.rotation.y = yaw;
+    carRoot.visible = true;
+
+    // Transform world view vector into car-local space
+    const cosY = Math.cos(-yaw);
+    const sinY = Math.sin(-yaw);
+    localViewDir.set(
+      baseViewDir.x * cosY + baseViewDir.z * sinY,
+      baseViewDir.y,
+      -baseViewDir.x * sinY + baseViewDir.z * cosY,
+    ).normalize();
+    bodyMat.uniforms.uViewDir.value.copy(localViewDir);
+    rimMat.uniforms.uViewDir.value.copy(localViewDir);
+    tireMat.uniforms.uViewDir.value.copy(localViewDir);
+
+    renderer.render(scene, camera);
+  };
+
+  const ensureMarker = (lat, lng) => {
+    if (destroyed || !map || !L) return;
+    if (!marker) {
+      const icon = L.divIcon({
+        className: 'ev-car3d-2d-marker',
+        html: container,
+        iconSize: [size, size],
+        iconAnchor: [size / 2, size / 2],
+      });
+      marker = L.marker([lat, lng], {
+        icon,
+        interactive: false,
+        keyboard: false,
+        zIndexOffset: 1100,
+      }).addTo(map);
+    } else {
+      marker.setLatLng([lat, lng]);
+    }
+  };
+
+  const tween = createFixTween(({ lat, lng, heading }) => {
+    currentPose = { lat, lng, heading };
+    ensureMarker(lat, lng);
+    renderCar();
+  });
+
+  const fail = (reason, err) => {
+    if (destroyed) return;
+    onError?.(reason, err);
+    destroy();
+  };
+
+  try {
+    renderer = new WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true,
+      powerPreference: 'default',
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(size, size, false);
+    renderer.setClearColor(0x000000, 0);
+  } catch (err) {
+    fail('leaflet_3d_renderer_error', err);
+    return { update: () => {}, setTheme: () => {}, destroy: () => {} };
+  }
+
+  loadCarTemplate(modelUrl)
+    .then((templateScene) => {
+      if (destroyed) return;
+      const visualGroup = templateScene.clone(true);
+      const lineNodes = [];
+      visualGroup.traverse((node) => {
+        const lowerName = String(node.name ?? '').toLowerCase();
+        if (node.isLineSegments || node.isLine || lowerName === 'creases' || lowerName === 'sections' || lowerName === 'edges') {
+          lineNodes.push(node);
+        } else if (node.isMesh) {
+          const matName = String(node.material?.name ?? '').toLowerCase();
+          if (matName === 'rim') node.material = rimMat;
+          else if (matName === 'tire') node.material = tireMat;
+          else node.material = bodyMat;
+          node.renderOrder = 2;
+        }
+      });
+      for (const n of lineNodes) n.parent?.remove(n);
+      carRoot.add(visualGroup);
+
+      modelReady = true;
+      if (currentPose) {
+        ensureMarker(currentPose.lat, currentPose.lng);
+        renderCar();
+      }
+      onReady?.();
+    })
+    .catch((err) => {
+      fail('leaflet_3d_glb_error', err);
+    });
+
+  const update = (raw) => {
+    if (destroyed) return;
+    const normalized = normalizeFix(raw);
+    if (!normalized) return;
+
+    const key = `${normalized.lat}|${normalized.lng}|${normalized.heading}|${normalized.accuracy}|${normalized.timestamp}`;
+    if (key === lastKey) return;
+    lastKey = key;
+
+    const resolved = resolveHeading({ anchor, fix: normalized, lastHeading });
+    anchor = resolved.anchor;
+    lastHeading = resolved.heading;
+
+    tween.push({ lat: normalized.lat, lng: normalized.lng, heading: lastHeading });
+  };
+
+  const setTheme = (nextTheme) => {
+    const normalized = nextTheme === 'dark' ? 'dark' : 'light';
+    if (normalized === currentTheme) return;
+    currentTheme = normalized;
+    const isDark = currentTheme === 'dark';
+    bodyMat.uniforms.uBaseColor.value.copy(isDark ? BODY_PAINT_DARK : BODY_PAINT_LIGHT);
+    bodyMat.uniforms.uIsDark.value = isDark ? 1.0 : 0.0;
+    rimMat.uniforms.uBaseColor.value.copy(isDark ? RIM_ALLOY_DARK : RIM_ALLOY_LIGHT);
+    rimMat.uniforms.uIsDark.value = isDark ? 1.0 : 0.0;
+    tireMat.uniforms.uIsDark.value = isDark ? 1.0 : 0.0;
+    groundMat.uniforms.uIsDark.value = isDark ? 1.0 : 0.0;
+    renderCar();
+  };
+
+  function destroy() {
+    if (destroyed) return;
+    destroyed = true;
+    tween.stop();
+    if (marker) {
+      marker.remove();
+      marker = null;
+    }
+    groundGeom.dispose();
+    bodyMat.dispose();
+    rimMat.dispose();
+    tireMat.dispose();
+    groundMat.dispose();
+    if (renderer) {
+      renderer.dispose();
+      renderer = null;
+    }
+  }
+
+  if (fix) update(fix);
+
+  return { update, setTheme, destroy };
 }

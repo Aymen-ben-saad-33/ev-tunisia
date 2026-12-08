@@ -24,6 +24,10 @@ import {
   computeCarVisualScale,
   headingToModelYawRad,
 } from '../src/features/navigation/domain/userCar3dMath.js';
+import {
+  leafletToMapLibreCamera,
+  mapLibreToLeafletCamera,
+} from '../src/features/navigation/domain/camera.js';
 
 const approx = (actual, expected, eps, msg) =>
   assert.ok(Math.abs(actual - expected) <= eps, `${msg ?? ''} attendu ${expected}±${eps}, reçu ${actual}`);
@@ -181,6 +185,18 @@ test('voiture 3D : visualScale, yaw et rayon de précision métrique', () => {
   approx(computeAccuracyRingRadiusMeters({ accuracyMeters: 5, visualScale: 5 }), minR, 1e-9);
   assert.equal(computeAccuracyRingRadiusMeters({ accuracyMeters: 500, visualScale: 5 }), 150);
   assert.equal(computeAccuracyRingRadiusMeters({ accuracyMeters: 45, visualScale: 5 }), 45);
+});
+
+test('transition 2D ↔ 3D : conversion caméra Leaflet / MapLibre sans décalage', () => {
+  const cam2d = { lat: 36.8065, lng: 10.1815, zoom: 14 };
+  const cam3d = leafletToMapLibreCamera(cam2d);
+  assert.deepEqual(cam3d, { lat: 36.8065, lng: 10.1815, zoom: 13, pitch: 0, bearing: 0 });
+
+  const back2d = mapLibreToLeafletCamera(cam3d);
+  assert.deepEqual(back2d, { lat: 36.8065, lng: 10.1815, zoom: 14 });
+
+  assert.equal(leafletToMapLibreCamera(null), null);
+  assert.equal(mapLibreToLeafletCamera(null), null);
 });
 
 console.log(`\n${passed} groupes de vérifications OK`);

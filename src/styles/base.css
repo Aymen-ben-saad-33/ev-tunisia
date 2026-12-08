@@ -210,12 +210,12 @@
 }
 
 [data-theme="dark"] .leaflet-container {
-  background: #141716;
+  background: #0d0f0e;
 }
 
-/* Mode sombre natif sur les tuiles OpenStreetMap (sans clé API, marqueurs et tracés préservés) */
+/* Mode sombre noir monochrome aligné sur la carte 3D (sans clé API, marqueurs et tracés préservés) */
 [data-theme="dark"] .leaflet-tile-pane {
-  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(85%);
+  filter: grayscale(100%) invert(100%) brightness(74%) contrast(118%);
 }
 
 .leaflet-tile-error-banner {
@@ -249,6 +249,12 @@
   place-items: center;
   background: none;
   border: 0;
+}
+
+.ev-car3d-2d-marker {
+  background: none;
+  border: 0;
+  pointer-events: none;
 }
 
 .leaflet-control-zoom {

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Spinner } from '@/components/ui/spinner';
@@ -15,6 +15,7 @@ import SearchBar from '../components/SearchBar.jsx';
 import StationCard from '../components/StationCard.jsx';
 import StationSheet from '../components/StationSheet.jsx';
 import { useDrivingNavigation, useGeolocation, useRoute, useStations } from '../features/bornes/index.js';
+import { leafletToMapLibreCamera, mapLibreToLeafletCamera } from '../features/navigation/domain/camera.js';
 import { isWebGLSupported } from '../features/navigation/services/mapStyleService.js';
 import useMediaQuery from '../hooks/useMediaQuery.js';
 import useOnline from '../hooks/useOnline.js';
@@ -53,12 +54,46 @@ export default function Explore({ mode }) {
   const [arrivalCardHeight, setArrivalCardHeight] = useState(0);
   const [routePanned, setRoutePanned] = useState(false);
   const [refitKey, setRefitKey] = useState(0);
+  const [tripMapPainted, setTripMapPainted] = useState(false);
+  const [keep2DUnderlay, setKeep2DUnderlay] = useState(false);
+  const sharedCameraRef = useRef(null);
   const isTripView = Boolean(routeStation);
   const isDrivingMode = Boolean(routeStation && (tripMode === 'driving' || tripMode === 'paused'));
   const isDrivingPaused = tripMode === 'paused';
   const isArrived = Boolean(routeStation && tripMode === 'arrived');
   const isFullScreenTrip = isDrivingMode || isArrived;
   const useTripMap3D = isTripView && webglEnabled;
+
+  // Garde la carte 2D affichée en arrière-plan pendant le chargement + fondu de la 3D (zéro écran vide)
+  useEffect(() => {
+    if (useTripMap3D) {
+      setTripMapPainted(false);
+      setKeep2DUnderlay(true);
+    } else {
+      setTripMapPainted(false);
+      setKeep2DUnderlay(false);
+    }
+  }, [useTripMap3D]);
+
+  useEffect(() => {
+    if (!useTripMap3D || !tripMapPainted) return undefined;
+    const timer = window.setTimeout(() => setKeep2DUnderlay(false), 260);
+    return () => window.clearTimeout(timer);
+  }, [useTripMap3D, tripMapPainted]);
+
+  const handle2DCameraChange = useCallback((cam) => {
+    if (!cam || !Number.isFinite(cam.lat) || !Number.isFinite(cam.lng)) return;
+    sharedCameraRef.current = { lat: cam.lat, lng: cam.lng, zoom: cam.zoom };
+  }, []);
+
+  const handle3DCameraChange = useCallback((cam) => {
+    const converted = mapLibreToLeafletCamera(cam);
+    if (converted) sharedCameraRef.current = converted;
+  }, []);
+
+  const handle3DFirstPaint = useCallback(() => {
+    setTripMapPainted(true);
+  }, []);
   const {
     locate,
     locating,
@@ -396,75 +431,92 @@ export default function Explore({ mode }) {
   ) : null;
 
   // Zone carte : carte + bouton « Ma position » + fiche de la borne sélectionnée
+  const initial3DCamera = leafletToMapLibreCamera(sharedCameraRef.current);
+  const initial2DCamera = sharedCameraRef.current;
+  const show2DMap = !useTripMap3D || keep2DUnderlay;
+
   const mapArea = online ? (
     <>
-      <Suspense
-        fallback={(
-          <div className={styles.mapLoading} role="status">
-            <span className="inline-flex items-center gap-2">
-              <Spinner size={18} />
-              Chargement de la carte…
-            </span>
-          </div>
-        )}
-      >
-        {useTripMap3D ? (
-          <TripMap3D
-            theme={theme}
-            tripMode={tripMode}
-            mapPerspective={mapPerspective}
-            destination={routeStation}
-            route={route}
-            routeOrigin={routeOrigin}
-            vehiclePosition={vehiclePosition}
-            following={following}
-            recenterCount={recenterCount}
-            refitKey={refitKey}
-            allowAutoRefit={!routePanned}
-            pickingOrigin={pickingOrigin}
-            onPickOrigin={pickOriginOnMap}
-            onUserPan={handleUserPan}
-            onFallback={handle3DFallback}
-            topPadding={isDrivingMode ? (drivingTopHeight || 88) + 12 : (isDesktop ? 76 : 72)}
-            bottomPadding={
-              isArrived
-                ? (arrivalCardHeight || 224) + 24
-                : isDrivingMode
-                  ? (drivingBottomHeight || 140) + 16
-                  : effectiveBannerH + (isDesktop ? 48 : 24)
-            }
-            isDesktop={isDesktop}
-          />
-        ) : (
-          <StationMap
-            stations={filteredStations}
-            selectedId={selectedId}
-            onSelect={handleSelectStation}
-            userLocation={userLocation}
-            onMap={setMap}
-            offsetY={mapOffsetY}
-            route={route}
-            routeOrigin={routeOrigin}
-            pickingOrigin={pickingOrigin}
-            onPickOrigin={pickOriginOnMap}
-            tripView={isTripView}
-            drivingMode={isDrivingMode}
-            arrivedDestination={isArrived ? routeStation : null}
-            arrivedPaddingBottom={(arrivalCardHeight || 220) + 24}
-            vehiclePosition={vehiclePosition}
-            followVehicle={following}
-            recenterCount={recenterCount}
-            drivingPaddingTop={(drivingTopHeight || 88) + 16}
-            drivingPaddingBottom={(drivingBottomHeight || 148) + 24}
-            routeDestinationId={routeStation?.id ?? null}
-            routePaddingTopLeft={routePaddingTopLeft}
-            routePaddingBottomRight={routePaddingBottomRight}
-            refitKey={refitKey}
-            allowAutoRefit={!routePanned}
-            onUserPan={handleUserPan}
-          />
-        )}
-      </Suspense>
+      {show2DMap && (
+        <div className={styles.mapLayerBase}>
+          <Suspense
+            fallback={(
+              <div className={styles.mapLoading} role="status">
+                <span className="inline-flex items-center gap-2">
+                  <Spinner size={18} />
+                  Chargement de la carte…
+                </span>
+              </div>
+            )}
+          >
+            <StationMap
+              stations={filteredStations}
+              selectedId={selectedId}
+              onSelect={handleSelectStation}
+              userLocation={userLocation}
+              theme={theme}
+              initialCamera={initial2DCamera}
+              onCameraChange={handle2DCameraChange}
+              onMap={setMap}
+              offsetY={mapOffsetY}
+              route={route}
+              routeOrigin={routeOrigin}
+              pickingOrigin={pickingOrigin}
+              onPickOrigin={pickOriginOnMap}
+              tripView={isTripView}
+              drivingMode={isDrivingMode}
+              arrivedDestination={isArrived ? routeStation : null}
+              arrivedPaddingBottom={(arrivalCardHeight || 220) + 24}
+              vehiclePosition={vehiclePosition}
+              followVehicle={following}
+              recenterCount={recenterCount}
+              drivingPaddingTop={(drivingTopHeight || 88) + 16}
+              drivingPaddingBottom={(drivingBottomHeight || 148) + 24}
+              routeDestinationId={routeStation?.id ?? null}
+              routePaddingTopLeft={routePaddingTopLeft}
+              routePaddingBottomRight={routePaddingBottomRight}
+              refitKey={refitKey}
+              allowAutoRefit={!routePanned}
+              onUserPan={handleUserPan}
+            />
+          </Suspense>
+        </div>
+      )}
+      {useTripMap3D && (
+        <div className={`${styles.mapLayer3D} ${tripMapPainted ? styles.mapLayer3DVisible : ''}`}>
+          <Suspense fallback={null}>
+            <TripMap3D
+              theme={theme}
+              tripMode={tripMode}
+              mapPerspective={mapPerspective}
+              destination={routeStation}
+              route={route}
+              routeOrigin={routeOrigin}
+              vehiclePosition={vehiclePosition}
+              following={following}
+              recenterCount={recenterCount}
+              refitKey={refitKey}
+              allowAutoRefit={!routePanned}
+              pickingOrigin={pickingOrigin}
+              onPickOrigin={pickOriginOnMap}
+              onUserPan={handleUserPan}
+              onFallback={handle3DFallback}
+              initialCamera={initial3DCamera}
+              onCameraChange={handle3DCameraChange}
+              onFirstPaint={handle3DFirstPaint}
+              topPadding={isDrivingMode ? (drivingTopHeight || 88) + 12 : (isDesktop ? 76 : 72)}
+              bottomPadding={
+                isArrived
+                  ? (arrivalCardHeight || 224) + 24
+                  : isDrivingMode
+                    ? (drivingBottomHeight || 140) + 16
+                    : effectiveBannerH + (isDesktop ? 48 : 24)
+              }
+              isDesktop={isDesktop}
+            />
+          </Suspense>
+        </div>
+      )}
       <div
         className={`${styles.bottomStack} ${isTripView ? styles.bottomStackTrip : ''}`}
         style={{ '--station-sheet-h': `${sheetHeight}px` }}

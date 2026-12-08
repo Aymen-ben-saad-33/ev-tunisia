@@ -45,6 +45,9 @@ export default function TripMap3D({
   onPickOrigin = null,
   onUserPan = null,
   onFallback = null,
+  initialCamera = null,
+  onCameraChange = null,
+  onFirstPaint = null,
   topPadding = 84,
   bottomPadding = 240,
   isDesktop = false,
@@ -64,7 +67,11 @@ export default function TripMap3D({
   const onPickOriginRef = useRef(onPickOrigin);
   const onUserPanRef = useRef(onUserPan);
   const onFallbackRef = useRef(onFallback);
+  const onCameraChangeRef = useRef(onCameraChange);
+  const onFirstPaintRef = useRef(onFirstPaint);
+  const initialCameraRef = useRef(initialCamera);
   const styleLoadedRef = useRef(false);
+  const firstPaintNotifiedRef = useRef(false);
   const appliedThemeRef = useRef(theme);
 
   useEffect(() => { themeRef.current = theme; }, [theme]);
@@ -73,6 +80,8 @@ export default function TripMap3D({
   useEffect(() => { onPickOriginRef.current = onPickOrigin; }, [onPickOrigin]);
   useEffect(() => { onUserPanRef.current = onUserPan; }, [onUserPan]);
   useEffect(() => { onFallbackRef.current = onFallback; }, [onFallback]);
+  useEffect(() => { onCameraChangeRef.current = onCameraChange; }, [onCameraChange]);
+  useEffect(() => { onFirstPaintRef.current = onFirstPaint; }, [onFirstPaint]);
 
   // 1. Mount single MapLibre instance & wire error / WebGL fallback listeners
   useEffect(() => {
@@ -87,17 +96,25 @@ export default function TripMap3D({
       onFallbackRef.current?.(reason);
     };
 
-    const initialCenter = destination && Number.isFinite(destination.lng) && Number.isFinite(destination.lat)
-      ? [destination.lng, destination.lat]
-      : [10.1815, 36.8065];
+    const handoff = initialCameraRef.current;
+    const hasHandoff = Boolean(handoff && Number.isFinite(handoff.lng) && Number.isFinite(handoff.lat));
+    const initialCenter = hasHandoff
+      ? [handoff.lng, handoff.lat]
+      : (destination && Number.isFinite(destination.lng) && Number.isFinite(destination.lat)
+        ? [destination.lng, destination.lat]
+        : [10.1815, 36.8065]);
+    const initialZoom = hasHandoff && Number.isFinite(handoff.zoom) ? handoff.zoom : 12;
+    const initialPitch = hasHandoff ? (handoff.pitch ?? 0) : 20;
+    const initialBearing = hasHandoff ? (handoff.bearing ?? 0) : 0;
 
     try {
       map = new MapLibreMap({
         container,
         style: getMapStyleUrl(themeRef.current),
         center: initialCenter,
-        zoom: 12,
-        pitch: 20,
+        zoom: initialZoom,
+        pitch: initialPitch,
+        bearing: initialBearing,
         maxPitch: 70,
         maxBounds: TUNISIA_MAX_BOUNDS,
         attributionControl: false,
@@ -122,6 +139,16 @@ export default function TripMap3D({
       }
     }, STYLE_LOAD_TIMEOUT_MS);
 
+    const reportCamera = () => {
+      const center = map.getCenter?.();
+      if (!center) return;
+      onCameraChangeRef.current?.({
+        lat: center.lat,
+        lng: center.lng,
+        zoom: map.getZoom(),
+      });
+    };
+
     const handleStyleLoad = () => {
       styleLoadedRef.current = true;
       window.clearTimeout(styleTimer);
@@ -130,6 +157,12 @@ export default function TripMap3D({
         route: routeRef.current,
       });
       setMapReady(true);
+      if (!firstPaintNotifiedRef.current) {
+        firstPaintNotifiedRef.current = true;
+        requestAnimationFrame(() => {
+          onFirstPaintRef.current?.();
+        });
+      }
     };
 
     const handleError = (event) => {
@@ -171,6 +204,7 @@ export default function TripMap3D({
     map.on('dragstart', handleUserGesture);
     map.on('rotatestart', handleUserGesture);
     map.on('pitchstart', handleUserGesture);
+    map.on('moveend', reportCamera);
     map.on('click', handleMapClick);
 
     const resizeObserver = typeof ResizeObserver !== 'undefined'
@@ -179,6 +213,7 @@ export default function TripMap3D({
     resizeObserver?.observe(container);
 
     return () => {
+      reportCamera();
       window.clearTimeout(styleTimer);
       resizeObserver?.disconnect();
       canvas?.removeEventListener('webglcontextlost', handleContextLost);
@@ -187,6 +222,7 @@ export default function TripMap3D({
       mapRef.current = null;
       setMapInstance(null);
       setMapReady(false);
+      firstPaintNotifiedRef.current = false;
       map.remove();
     };
     // Intentionally mount once per TripMap3D lifecycle; theme & route sync in effects below

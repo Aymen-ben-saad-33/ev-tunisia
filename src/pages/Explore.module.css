@@ -68,6 +68,36 @@
   height: 100dvh;
 }
 
+.mapLayerBase,
+.mapLayer3D {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mapLayerBase {
+  z-index: 0;
+}
+
+.mapLayer3D {
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms var(--ease-out);
+}
+
+.mapLayer3DVisible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mapLayer3D {
+    transition: none;
+  }
+}
+
 .topOverlay {
   position: absolute;
   top: calc(var(--space-3) + env(safe-area-inset-top, 0px));
