@@ -4,6 +4,53 @@
   width: 100%;
   display: flex;
   flex-direction: column;
+  background: transparent;
+}
+
+/* ---- Smooth Top-to-Bottom Page Load & Scroll Entrance Animations ---- */
+@keyframes accueilFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.enter {
+  opacity: 0;
+  animation: accueilFadeUp 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+
+.page :global([data-reveal]) {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.page :global([data-reveal][data-visible="true"]) {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter {
+    opacity: 1;
+    animation: none;
+  }
+
+  .page :global([data-reveal]) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 /* ---- App Logo Bar First at the Very Top of the Page ---- */
@@ -163,9 +210,18 @@
 .heroActions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
   gap: var(--space-3);
   width: 100%;
   margin-top: var(--space-1);
+}
+
+.heroActions>*,
+.finalCtaActions>* {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding-inline: var(--space-3);
 }
 
 .trustNote {
@@ -202,6 +258,7 @@
   max-width: 1120px;
   margin-inline: auto;
   padding-inline: var(--page-gutter);
+  background: transparent;
 }
 
 /* ---- Smart Search (centered editorial header + integrated search bar) ---- */
@@ -479,18 +536,22 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin-bottom: 2px;
+  margin-bottom: 4px;
 }
 
 .stepIcon {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   color: var(--brand-accent);
 }
 
 .stepNum {
   color: var(--brand-accent);
+  font-size: 1.125rem;
+  line-height: 1;
   font-weight: 700;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -556,10 +617,17 @@
 
   .heroActions,
   .finalCtaActions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    display: inline-grid;
+    grid-template-columns: repeat(2, 212px);
+    align-items: stretch;
     width: auto;
+  }
+
+  .heroActions>*,
+  .finalCtaActions>* {
+    width: 100%;
+    height: 48px;
+    padding-inline: var(--space-5);
   }
 
   .sectionHeader>a {
@@ -581,13 +649,14 @@
     padding: var(--space-4) var(--page-gutter) var(--space-1);
   }
 
-  /* Side-by-side 2-column grid: left text column + right edge-to-edge 3D map column (zero overlap) */
+  /* Full-viewport desktop 3D stage taking 100% height behind all transparent page sections */
   .hero {
     display: grid;
-    grid-template-columns: minmax(380px, 0.96fr) minmax(0, 1.24fr);
+    grid-template-columns: minmax(480px, 1.25fr) minmax(0, 0.75fr);
     align-items: center;
-    min-height: clamp(560px, calc(100dvh - 68px), 780px);
+    min-height: calc(100dvh - 68px);
     padding: 0;
+    background: transparent;
   }
 
   .heroCopy {
@@ -596,12 +665,13 @@
     flex: initial;
     justify-content: center;
     width: 100%;
-    max-width: 580px;
+    max-width: 700px;
     margin: 0;
-    justify-self: end;
+    justify-self: start;
     gap: var(--space-6);
-    padding: clamp(32px, 5dvh, 56px) var(--space-6) clamp(40px, 6dvh, 64px) var(--page-gutter);
-    pointer-events: auto;
+    padding: clamp(32px, 5dvh, 56px) var(--space-4) clamp(40px, 6dvh, 64px) clamp(28px, 4.5vw, 68px);
+    background: transparent;
+    pointer-events: none;
   }
 
   .heroText {
@@ -609,26 +679,34 @@
     gap: var(--space-4);
   }
 
-  /* Dedicated right-side edge-to-edge 3D stage — zero margins, zero padding, zero frame, never overlapped */
+  /* Full-height fixed desktop 3D stage — spans 100% viewport height with zero clipping or hiding background */
   .hero3dStage {
-    position: relative;
-    inset: auto;
-    grid-column: 2;
-    grid-row: 1;
-    width: 100%;
-    height: 100%;
-    min-height: clamp(540px, calc(100dvh - 72px), 760px);
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: var(--side-w);
+    z-index: 0;
+    width: auto;
+    height: 100dvh;
+    min-height: 100dvh;
     margin: 0;
     padding: 0;
-    transform: translateY(-25%);
+    background: transparent;
+    pointer-events: none;
+    transform: none;
   }
 
   .heroTitle {
-    max-width: 13ch;
+    max-width: 17ch;
   }
 
   .heroSubtitle {
-    max-width: 44ch;
+    max-width: 54ch;
+  }
+
+  .trustNote {
+    max-width: 54ch;
   }
 
   .kpis {
@@ -636,7 +714,7 @@
     gap: 0;
   }
 
-  .statCard + .statCard {
+  .statCard+.statCard {
     border-inline-start: 1px solid var(--border-hairline);
   }
 

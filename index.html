@@ -6,7 +6,19 @@
     <title>EV Tunisia · Localisez · Trouvez · Rechargez</title>
     <meta name="description" content="Trouvez facilement les bornes de recharge pour voitures électriques en Tunisie." />
     <meta name="author" content="Aymen Ben Saad" />
-    <meta name="theme-color" content="#252525" />
+    <meta name="theme-color" content="#0A0B0B" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F5F8F6" media="(prefers-color-scheme: light)" />
+    <script>
+      (function () {
+        try {
+          var pref = localStorage.getItem('ev-tunisia-theme') || 'system';
+          var dark = pref === 'dark' || (pref === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var theme = dark ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.classList.toggle('dark', dark);
+        } catch (e) {}
+      })();
+    </script>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="./favicon.ico" sizes="48x48" />
     <link rel="icon" href="./favicon-32.png" type="image/png" sizes="32x32" />

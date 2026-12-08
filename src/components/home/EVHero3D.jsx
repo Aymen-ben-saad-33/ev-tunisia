@@ -853,11 +853,11 @@ export default function EVHero3D({ theme = 'dark' }) {
       const elev = cl(1.02 - 0.035 * k + hk * 0.125 - kr * 0.096 + user.elevOffset, 0.38, 1.48);
       const mobileFactor = cl((0.85 - camera.aspect) / 0.35, 0, 1);
       const fit = Math.max(0.92, 1.05 / Math.max(camera.aspect, 0.65));
-      const dist = (11.4 - 0.88 * k + hk * 0.58) * (1 - 0.088 * kr) * fit * 1.12;
+      const dist = (11.4 - 0.88 * k + hk * 0.58) * (1 - 0.088 * kr) * fit * 1.14;
 
-      // Further -20% calmer zoom and position shift
-      const rightBias = (-2.33 + 0.42 * mobileFactor) * (1 - k * 0.128);
-      targetVec.set(0, 0.1, 0).lerp(startPt, kr * 0.51).lerp(carGroup.position, k * 0.51);
+      // Full-height desktop right-aligned framing with zero edge clipping
+      const rightBias = (-2.65 + 0.48 * mobileFactor) * (1 - k * 0.128);
+      targetVec.set(0, 0.12, 0).lerp(startPt, kr * 0.51).lerp(carGroup.position, k * 0.51);
       targetVec.x += rightBias;
       camera.position.set(
         targetVec.x + Math.sin(az) * Math.cos(elev) * dist,

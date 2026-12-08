@@ -90,13 +90,14 @@ export default function Home() {
   const navigate = useNavigate();
   const location = useLocation();
   const outletContext = useOutletContext();
-  const theme = outletContext?.theme ?? 'dark';
+  const theme = outletContext?.theme ?? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   const onToggleTheme = outletContext?.onToggleTheme;
 
   const { stations, query, setQuery, openSheet, activeFilterCount } = useStations();
   const [searchFocused, setSearchFocused] = useState(false);
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
   const searchWrapRef = useRef(null);
+  const pageRef = useRef(null);
 
   const typeCounts = useMemo(
     () => Object.fromEntries(countByType(stations).map(({ type, count }) => [type, count])),
@@ -115,6 +116,45 @@ export default function Home() {
     () => stations.filter((s) => s.mapReady).slice(0, 4),
     [stations],
   );
+
+  // Smooth top-to-bottom page-load & scroll reveal for all sections (respects reduced motion)
+  useEffect(() => {
+    const root = pageRef.current;
+    if (!root) return undefined;
+    const nodes = Array.from(root.querySelectorAll('[data-reveal]'));
+    if (nodes.length === 0) return undefined;
+
+    const revealAll = () => {
+      nodes.forEach((el) => el.setAttribute('data-visible', 'true'));
+    };
+
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    if (reduced || typeof IntersectionObserver === 'undefined') {
+      revealAll();
+      return undefined;
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.setAttribute('data-visible', 'true');
+          io.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.01, rootMargin: '0px 0px 80px 0px' },
+    );
+
+    nodes.forEach((el) => io.observe(el));
+
+    // Guarantee smooth top-to-bottom cascade completes even without scrolling
+    const fallbackTimer = window.setTimeout(revealAll, 900);
+
+    return () => {
+      window.clearTimeout(fallbackTimer);
+      io.disconnect();
+    };
+  }, [previewStations.length]);
 
   const trimmedQuery = query.trim().toLowerCase();
   const suggestions = useMemo(() => {
@@ -171,9 +211,9 @@ export default function Home() {
   };
 
   return (
-    <div className={styles.page}>
+    <div ref={pageRef} className={styles.page}>
       {/* App logo header first at the very top of the page */}
-      <header className={styles.heroTopBar}>
+      <header className={`${styles.heroTopBar} ${styles.enter}`} style={{ '--enter-delay': '0ms' }}>
         <div className={styles.brandMark}>
           <Logo height={32} />
         </div>
@@ -200,21 +240,21 @@ export default function Home() {
 
         <div className={styles.heroCopy}>
           <div className={styles.heroText}>
-            <p className={`${styles.eyebrow} type-label-s`}>
+            <p className={`${styles.eyebrow} ${styles.enter} type-label-s`} style={{ '--enter-delay': '70ms' }}>
               Réseau de recharge · Tunisie
             </p>
-            <h1 id="home-title" className={`${styles.heroTitle} type-h-xl`}>
+            <h1 id="home-title" className={`${styles.heroTitle} ${styles.enter} type-h-xl`} style={{ '--enter-delay': '140ms' }}>
               La recharge électrique,{' '}
               <span className={styles.heroAccent}>partout en Tunisie.</span>
             </h1>
-            <p className={`${styles.heroSubtitle} type-body-l text-muted`}>
+            <p className={`${styles.heroSubtitle} ${styles.enter} type-body-l text-muted`} style={{ '--enter-delay': '210ms' }}>
               Trouvez une borne, comparez les puissances et préparez vos trajets en véhicule électrique en toute simplicité.
             </p>
-            <p className={`${styles.trustNote} type-caption text-subtle`}>
+            <p className={`${styles.trustNote} ${styles.enter} type-caption text-subtle`} style={{ '--enter-delay': '270ms' }}>
               Un inventaire indépendant et transparent pour préparer vos trajets.
             </p>
           </div>
-          <div className={styles.heroActions}>
+          <div className={`${styles.heroActions} ${styles.enter}`} style={{ '--enter-delay': '330ms' }}>
             <Button as={Link} to="/carte" icon="map">
               Explorer la carte
             </Button>
@@ -228,7 +268,12 @@ export default function Home() {
       <div className={styles.bodyFlow}>
 
         {/* SECTION 04 — SMART CHARGING STATION SEARCH */}
-        <section className={styles.searchSection} aria-labelledby="home-search-title">
+        <section
+          className={styles.searchSection}
+          aria-labelledby="home-search-title"
+          data-reveal=""
+          style={{ '--reveal-delay': '60ms' }}
+        >
           <div className={styles.sectionIntro}>
             <h2 id="home-search-title" className="type-h-m">Trouvez votre borne de recharge</h2>
             <p className="type-body-m text-muted">
@@ -309,10 +354,15 @@ export default function Home() {
         </section>
 
         {/* SECTION 05 — CHARGING NETWORK STATISTICS */}
-        <section aria-label="Statistiques du réseau de recharge" className={styles.statsSection}>
+        <section aria-label="Statistiques du réseau de recharge" className={styles.statsSection} data-reveal="">
           <div className={styles.kpis}>
-            {kpis.map((item) => (
-              <article key={item.label} className={styles.statCard}>
+            {kpis.map((item, idx) => (
+              <article
+                key={item.label}
+                className={styles.statCard}
+                data-reveal=""
+                style={{ '--reveal-delay': `${idx * 65}ms` }}
+              >
                 <div className={styles.statHeader}>
                   <span className={styles.statIcon} aria-hidden="true">
                     <Icon name={item.icon} size={20} />
@@ -327,7 +377,7 @@ export default function Home() {
 
         {/* SECTION 06 — CHARGING STATIONS HIGHLIGHTS */}
         {previewStations.length > 0 && (
-          <section aria-labelledby="preview-title" className={styles.sectionBlock}>
+          <section aria-labelledby="preview-title" className={styles.sectionBlock} data-reveal="">
             <div className={styles.sectionHeader}>
               <div className={styles.sectionHeadingGroup}>
                 <h2 id="preview-title" className="type-h-m">Bornes géolocalisées</h2>
@@ -340,8 +390,8 @@ export default function Home() {
               </Button>
             </div>
             <ul className={styles.previewList}>
-              {previewStations.map((station) => (
-                <li key={station.id}>
+              {previewStations.map((station, idx) => (
+                <li key={station.id} data-reveal="" style={{ '--reveal-delay': `${idx * 65}ms` }}>
                   <StationCard station={station} to={`/bornes/${station.id}`} />
                 </li>
               ))}
@@ -350,18 +400,23 @@ export default function Home() {
         )}
 
         {/* SECTION 07 — HOW IT WORKS */}
-        <section aria-labelledby="steps-title" className={styles.contentSection}>
+        <section aria-labelledby="steps-title" className={styles.contentSection} data-reveal="">
           <div className={styles.sectionHeadingGroup}>
             <h2 id="steps-title" className="type-h-m">Comment trouver une borne ?</h2>
           </div>
           <ol className={styles.steps}>
-            {HOW_IT_WORKS_STEPS.map((step) => (
-              <li key={step.num} className={styles.stepCard}>
+            {HOW_IT_WORKS_STEPS.map((step, idx) => (
+              <li
+                key={step.num}
+                className={styles.stepCard}
+                data-reveal=""
+                style={{ '--reveal-delay': `${idx * 75}ms` }}
+              >
                 <div className={styles.stepTop}>
                   <span className={styles.stepIcon} aria-hidden="true">
-                    <Icon name={step.icon} size={20} />
+                    <Icon name={step.icon} size={24} />
                   </span>
-                  <span className={`${styles.stepNum} type-caption`}>{step.num}</span>
+                  <span className={styles.stepNum}>{step.num}</span>
                 </div>
                 <strong className="type-card-title">{step.title}</strong>
                 <p className="type-body-s text-muted">{step.body}</p>
@@ -371,7 +426,7 @@ export default function Home() {
         </section>
 
         {/* SECTION 08 — FINAL CONVERSION SECTION */}
-        <section aria-labelledby="final-cta-title" className={styles.finalCta}>
+        <section aria-labelledby="final-cta-title" className={styles.finalCta} data-reveal="">
           <div className={styles.finalCtaCopy}>
             <h2 id="final-cta-title" className="type-h-l">Prêt à prendre la route électrique ?</h2>
             <p className="type-body-m text-muted">

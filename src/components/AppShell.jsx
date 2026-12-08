@@ -59,6 +59,7 @@ export default function AppShell() {
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
+    document.documentElement.classList.toggle('dark', theme === 'dark');
     if (lastSavedPrefRef.current === themePreference) return;
     lastSavedPrefRef.current = themePreference;
     try {
