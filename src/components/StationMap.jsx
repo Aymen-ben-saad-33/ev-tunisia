@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Circle, CircleMarker, MapContainer, Marker, Polyline, TileLayer, ZoomControl, useMap, useMapEvents } from 'react-leaflet';
+import { MapContainer, Marker, Polyline, TileLayer, ZoomControl, useMap, useMapEvents } from 'react-leaflet';
 import Pin, { PIN_TARGET_SIZE } from './Pin.jsx';
 
 const TUNISIA_CENTER = [34.0, 9.5];
@@ -220,10 +220,9 @@ function FocusArrivalDestination({ destination, paddingBottom = 220 }) {
   return null;
 }
 
-/** Affiche le vrai modèle de voiture 3D PBR (`ev-tunisia-car.glb`) sur la carte 2D Leaflet, avec repli discret sur point GPS si WebGL échoue. */
+/** Affiche uniquement le modèle de voiture 3D PBR (`ev-tunisia-car.glb`) sur la carte 2D Leaflet (sans cercle autour). */
 function UserCar3DLeafletLayer({ fix, theme }) {
   const map = useMap();
-  const [car3dReady, setCar3dReady] = useState(false);
   const controllerRef = useRef(null);
   const fixRef = useRef(fix);
   const themeRef = useRef(theme);
@@ -232,32 +231,21 @@ function UserCar3DLeafletLayer({ fix, theme }) {
 
   useEffect(() => {
     let cancelled = false;
-    setCar3dReady(false);
 
     import('../features/navigation/components/userCar3dLayer.js')
       .then(({ attachLeafletUserCar3D }) => {
         if (cancelled) return;
-        const controller = attachLeafletUserCar3D({
+        controllerRef.current = attachLeafletUserCar3D({
           L,
           map,
           fix: fixRef.current,
           theme: themeRef.current,
-          onReady: () => {
-            if (!cancelled) setCar3dReady(true);
-          },
-          onError: () => {
-            if (!cancelled) setCar3dReady(false);
-          },
         });
-        controllerRef.current = controller;
       })
-      .catch(() => {
-        if (!cancelled) setCar3dReady(false);
-      });
+      .catch(() => {});
 
     return () => {
       cancelled = true;
-      setCar3dReady(false);
       controllerRef.current?.destroy();
       controllerRef.current = null;
     };
@@ -271,47 +259,7 @@ function UserCar3DLeafletLayer({ fix, theme }) {
     controllerRef.current?.setTheme(theme);
   }, [theme]);
 
-  const lat = fix?.lat ?? fix?.coords?.latitude ?? (Array.isArray(fix) ? fix[0] : null);
-  const lng = fix?.lng ?? fix?.coords?.longitude ?? (Array.isArray(fix) ? fix[1] : null);
-  const accuracy = fix?.accuracy ?? fix?.coords?.accuracy ?? null;
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
-
-  const primary = readCssToken('--color-primary', '#40E182');
-  const clampedAccuracy = Number.isFinite(accuracy) && accuracy > 0
-    ? Math.min(accuracy, 150)
-    : null;
-
-  return (
-    <>
-      {clampedAccuracy != null && (
-        <Circle
-          center={[lat, lng]}
-          radius={clampedAccuracy}
-          interactive={false}
-          pathOptions={{
-            color: primary,
-            weight: 1.5,
-            opacity: 0.45,
-            fillColor: primary,
-            fillOpacity: 0.12,
-          }}
-        />
-      )}
-      {!car3dReady && (
-        <CircleMarker
-          center={[lat, lng]}
-          radius={7}
-          interactive={false}
-          pathOptions={{
-            color: '#FFFFFF',
-            weight: 2.5,
-            fillColor: primary,
-            fillOpacity: 1,
-          }}
-        />
-      )}
-    </>
-  );
+  return null;
 }
 
 /** Met à jour la taille interne Leaflet au montage et lors d’un redimensionnement du conteneur. */
