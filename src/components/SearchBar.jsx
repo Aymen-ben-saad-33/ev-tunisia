@@ -5,7 +5,14 @@ import Icon from './icons/Icon.jsx';
 import styles from './SearchBar.module.css';
 
 /** Barre de recherche + bouton « Filtres avancés » — adaptateur sur shadcn/ui InputGroup + Tooltip. */
-export default function SearchBar({ value, onChange, onSubmit, onOpenFilters, filterCount = 0 }) {
+export default function SearchBar({
+  value,
+  onChange,
+  onSubmit,
+  onOpenFilters,
+  filterCount = 0,
+  placeholder = 'Station, ville ou opérateur…',
+}) {
   const handleSubmit = (e) => { e.preventDefault(); onSubmit?.(value); };
   const filterLabel = filterCount
     ? `Filtres avancés (${filterCount} actif${filterCount > 1 ? 's' : ''})`
@@ -20,7 +27,7 @@ export default function SearchBar({ value, onChange, onSubmit, onOpenFilters, fi
           type="search"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="Station, ville ou opérateur…"
+          placeholder={placeholder}
           aria-label="Rechercher une station, un opérateur, une localité ou un gouvernorat"
           autoComplete="off"
           enterKeyHint="search"

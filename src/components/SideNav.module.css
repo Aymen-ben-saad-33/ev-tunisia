@@ -37,38 +37,29 @@
 .link {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  gap: var(--space-3);
-  min-height: 46px;
-  padding: 0 var(--space-4);
-  border-radius: var(--ev-radius-full);
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
   font-size: var(--font-size-nav);
   text-decoration: none;
+  text-align: center;
   color: var(--text-secondary);
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out),
-    transform var(--duration-fast) var(--ease-out);
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
 }
 
-@media (hover: hover) {
-  .link:hover:not(.active) {
-    background: var(--surface-secondary);
-    color: var(--text-primary);
-  }
+.link:hover {
+  background: var(--surface-secondary);
+  color: var(--text-primary);
 }
 
 .link:active {
   transform: scale(var(--press-scale));
 }
 
-.link:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 2px;
-}
-
-.active {
+.active,
+.active:hover {
   background: var(--ev-green-tint);
   color: var(--brand-accent);
 }

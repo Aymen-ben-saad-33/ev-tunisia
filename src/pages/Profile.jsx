@@ -28,8 +28,12 @@ const FORMATTED_UPDATE_DATE = formatDate(inventoryMetadata.generated_on);
 
 /** Page Paramètres : Mon véhicule, Préférences et À propos (compacte, alignée à gauche). */
 export default function Profile() {
-  const { theme, onToggleTheme } = useOutletContext();
+  const { theme, themePreference, setThemePreference, onToggleTheme } = useOutletContext();
   const { vehicle, saveVehicle, removeVehicle } = useStations();
+
+  const themeLabel = themePreference === 'system'
+    ? `Automatique (${theme === 'dark' ? 'sombre' : 'clair'})`
+    : `Thème ${theme === 'dark' ? 'sombre' : 'clair'}`;
 
   return (
     <div className={styles.page}>
@@ -70,13 +74,15 @@ export default function Profile() {
                 <ItemContent className={styles.rowCopy}>
                   <ItemTitle className="type-label-m">Apparence</ItemTitle>
                   <ItemDescription className={`${styles.rowDesc} type-body-s text-muted`}>
-                    Thème {theme === 'dark' ? 'sombre' : 'clair'}
+                    {themeLabel}
                   </ItemDescription>
                 </ItemContent>
               </div>
               <ItemActions className={styles.controlAction}>
                 <ThemeToggle
                   theme={theme}
+                  preference={themePreference}
+                  onSelect={setThemePreference}
                   onToggle={onToggleTheme}
                   className={`${styles.themeToggle} type-label-s`}
                 />

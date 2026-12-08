@@ -140,6 +140,10 @@
   color: var(--color-text-subtle);
 }
 
+.meta :global([data-access-badge="true"]) {
+  margin-inline-start: auto;
+}
+
 /* ---- Compact 3-line uniform row variant (/bornes) ---- */
 .compact {
   display: flex;

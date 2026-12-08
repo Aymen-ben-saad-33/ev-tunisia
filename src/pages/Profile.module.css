@@ -26,10 +26,10 @@
 .groupHeading {
   padding: 0 var(--space-1);
   font-size: var(--font-size-secondary);
-  font-weight: 700;
+  font-weight: 600;
+  color: var(--text-secondary);
   text-align: left;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0;
 }
 
 .groupCard {
@@ -110,12 +110,10 @@
   display: grid;
   place-items: center;
   opacity: 0;
-  transform: scale(0.25);
-  filter: blur(4px);
+  transform: scale(0.75);
   transition:
-    opacity var(--duration-base) var(--ease-icon),
-    transform var(--duration-base) var(--ease-icon),
-    filter var(--duration-base) var(--ease-icon);
+    opacity var(--duration-fast) var(--ease-icon),
+    transform var(--duration-fast) var(--ease-icon);
 }
 
 .themeGlyphActive {
@@ -151,11 +149,11 @@
   display: block;
 }
 
-/* ===== iOS Segmented Control (Clair | Sombre) — properly spaced ===== */
+/* ===== iOS Segmented Control (Clair | Sombre | Système) — single horizontal row ===== */
 .themeToggle {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
   width: 100%;
   padding: 4px;
   border: 1px solid var(--border-hairline);

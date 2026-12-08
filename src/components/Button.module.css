@@ -57,16 +57,16 @@
 }
 
 .secondary {
-  background: var(--surface-primary);
+  background: transparent;
   color: var(--text-primary);
-  border-color: transparent;
-  box-shadow: var(--shadow-border);
+  border-color: var(--color-border-strong);
+  box-shadow: none;
 }
 
 @media (hover: hover) {
   .secondary:hover:not(:disabled) {
-    background: var(--surface-secondary);
-    box-shadow: var(--shadow-border-hover);
+    background: color-mix(in srgb, var(--surface-secondary) 76%, transparent);
+    border-color: var(--text-secondary);
   }
 }
 

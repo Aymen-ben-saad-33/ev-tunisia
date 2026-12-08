@@ -8,14 +8,18 @@ import SideNav from './SideNav.jsx';
 import { useStations } from '../features/bornes/index.js';
 import styles from './AppShell.module.css';
 
-function getInitialTheme() {
+function getInitialThemePreference() {
   try {
-    const savedTheme = window.localStorage.getItem('ev-tunisia-theme');
-    if (savedTheme === 'light' || savedTheme === 'dark') return savedTheme;
+    const saved = window.localStorage.getItem('ev-tunisia-theme');
+    if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
   } catch (error) {
     console.warn('Impossible de lire la préférence de thème enregistrée.', error);
   }
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return 'system';
+}
+
+function getSystemDark() {
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
 }
 
 function getRouteTransitionKey(pathname) {
@@ -30,9 +34,11 @@ function getRouteTransitionKey(pathname) {
 export default function AppShell() {
   const { pathname } = useLocation();
   const { tripMode } = useStations();
-  const [theme, setTheme] = useState(getInitialTheme);
+  const [themePreference, setThemePreferenceState] = useState(getInitialThemePreference);
+  const [systemDark, setSystemDark] = useState(getSystemDark);
+  const theme = themePreference === 'system' ? (systemDark ? 'dark' : 'light') : themePreference;
   const mainRef = useRef(null);
-  const lastSavedThemeRef = useRef(null);
+  const lastSavedPrefRef = useRef(null);
   const isDriving = tripMode === 'driving' || tripMode === 'paused' || tripMode === 'arrived';
   // La page détail et le mode conduite masquent la BottomNav pour libérer l'écran
   const hideNav = /^\/bornes\/[^/]+/.test(pathname) || isDriving;
@@ -43,26 +49,44 @@ export default function AppShell() {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, [transitionKey]);
 
+  useEffect(() => {
+    const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
+    if (!mq) return undefined;
+    const onChange = (event) => setSystemDark(event.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
+
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
-    if (lastSavedThemeRef.current === theme) return;
-    lastSavedThemeRef.current = theme;
+    if (lastSavedPrefRef.current === themePreference) return;
+    lastSavedPrefRef.current = themePreference;
     try {
-      if (window.localStorage.getItem('ev-tunisia-theme') !== theme) {
-        window.localStorage.setItem('ev-tunisia-theme', theme);
+      if (window.localStorage.getItem('ev-tunisia-theme') !== themePreference) {
+        window.localStorage.setItem('ev-tunisia-theme', themePreference);
       }
     } catch (error) {
       console.warn('Impossible d’enregistrer la préférence de thème.', error);
     }
-  }, [theme]);
+  }, [theme, themePreference]);
+
+  const setThemePreference = useCallback((next) => {
+    if (next === 'light' || next === 'dark' || next === 'system') {
+      setThemePreferenceState(next);
+    }
+  }, []);
 
   const toggleTheme = useCallback(
-    () => setTheme((current) => (current === 'dark' ? 'light' : 'dark')),
-    []
+    () => setThemePreferenceState((current) => {
+      const resolved = current === 'system' ? (getSystemDark() ? 'dark' : 'light') : current;
+      return resolved === 'dark' ? 'light' : 'dark';
+    }),
+    [],
   );
+
   const outletContext = useMemo(
-    () => ({ theme, onToggleTheme: toggleTheme }),
-    [theme, toggleTheme]
+    () => ({ theme, themePreference, setThemePreference, onToggleTheme: toggleTheme }),
+    [theme, themePreference, setThemePreference, toggleTheme],
   );
 
   return (

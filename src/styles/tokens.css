@@ -22,14 +22,14 @@
   --ev-ink-50: #F4F6F5;
   --ev-white: #FFFFFF;
 
-  /* Semantic Surfaces — iOS Grouped Hierarchy on EV Tunisia Palette (Light Default) */
-  --ev-bg: var(--ev-ink-50);
-  --ev-surface: var(--ev-white);
-  --ev-surface-elevated: var(--ev-white);
-  --ev-border: var(--ev-ink-200);
-  --ev-text-primary: var(--ev-ink-900);
-  --ev-text-secondary: var(--ev-ink-600);
-  --ev-text-accent: var(--ev-green-deep);
+  /* Semantic Surfaces — EV Tunisia Light Mode */
+  --ev-bg: #F5F8F6;
+  --ev-surface: #FFFFFF;
+  --ev-surface-elevated: #FFFFFF;
+  --ev-border: #DCE8DF;
+  --ev-text-primary: #14251B;
+  --ev-text-secondary: #607367;
+  --ev-text-accent: var(--ev-green);
 
   /* Status */
   --ev-status-fault: #DC2626;
@@ -59,13 +59,13 @@
 
 [data-theme="dark"],
 .dark {
-  --ev-bg: #181919;
-  --ev-surface: #242525;
-  --ev-surface-elevated: #2C2E2D;
-  --ev-border: #383B39;
-  --ev-text-primary: var(--ev-white);
-  --ev-text-secondary: #B8BEB9;
+  --ev-bg: #0A0B0B;
+  --ev-surface: #141515;
+  --ev-surface-elevated: #1D1F1E;
+  --ev-border: rgba(255, 255, 255, 0.10);
+  --ev-text-primary: #F4F5F4;
+  --ev-text-secondary: #A0A6A3;
   --ev-text-accent: var(--ev-green);
-  --ev-ink-100: #303331;
-  --ev-green-tint: #132B1E;
+  --ev-ink-100: #1D1F1E;
+  --ev-green-tint: rgba(64, 225, 130, 0.14);
 }
