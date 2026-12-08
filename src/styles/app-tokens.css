@@ -60,11 +60,11 @@
   --chart-axis: #C5D8CB;
   --chart-text: #14251B;
   --chart-text-muted: #607367;
-  --chart-1: #0D7A3E;
-  --chart-2: #40B978;
-  --chart-3: #8FA197;
-  --chart-4: #1F5C3B;
-  --chart-5: #BFCBC5;
+  --chart-1: #40E182;
+  --chart-2: #1FA859;
+  --chart-3: #0D7A3E;
+  --chart-4: #7A8E83;
+  --chart-5: #2BC96D;
 
   /* Restrained Elevation & Layered Shadow Rings (better-ui #3, #8) */
   --shadow-border:
@@ -109,10 +109,10 @@
     --chart-text: #F4F5F4;
     --chart-text-muted: #A0A6A3;
     --chart-1: #40E182;
-    --chart-2: #0D7A3E;
-    --chart-3: #7A8680;
-    --chart-4: #70FFAE;
-    --chart-5: #BFCBC5;
+    --chart-2: #1FA859;
+    --chart-3: #14954F;
+    --chart-4: #7A8680;
+    --chart-5: #2BC96D;
     --shadow-border: 0 0 0 1px rgba(255, 255, 255, 0.08);
     --shadow-border-hover: 0 0 0 1px rgba(255, 255, 255, 0.16);
     --image-outline: rgba(255, 255, 255, 0.10);
@@ -150,10 +150,10 @@
   --chart-text: #F4F5F4;
   --chart-text-muted: #A0A6A3;
   --chart-1: #40E182;
-  --chart-2: #0D7A3E;
-  --chart-3: #7A8680;
-  --chart-4: #70FFAE;
-  --chart-5: #BFCBC5;
+  --chart-2: #1FA859;
+  --chart-3: #14954F;
+  --chart-4: #7A8680;
+  --chart-5: #2BC96D;
   --shadow-border: 0 0 0 1px rgba(255, 255, 255, 0.08);
   --shadow-border-hover: 0 0 0 1px rgba(255, 255, 255, 0.16);
   --image-outline: rgba(255, 255, 255, 0.10);

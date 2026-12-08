@@ -31,6 +31,14 @@ const DIMENSIONS = [
   { id: 'access', label: 'Accès' },
 ];
 
+const RANK_FILLS = [
+  'var(--chart-1)',
+  'var(--chart-5)',
+  'var(--chart-2)',
+  'var(--chart-3)',
+  'var(--chart-4)',
+];
+
 const chartConfig = {
   count: {
     label: 'Stations',
@@ -100,11 +108,11 @@ function StatsDimensionChart({
         unitPlural: 'stations',
         axisWidth: isWide ? 156 : 112,
         maxChars: isWide ? 20 : 13,
-        data: topOperators.map(({ operator, count }) => ({
+        data: topOperators.map(({ operator, count }, index) => ({
           key: operator,
           label: operator,
           count,
-          fill: 'var(--color-count)',
+          fill: RANK_FILLS[index % RANK_FILLS.length],
         })),
         insight: `${operatorCount} noms de gestionnaires ou de lieux d’accueil sont identifiés; une station reste attribuée à un opérateur non précisé. Les moyens d’accès et de paiement peuvent varier.`,
         srTitle: 'Données par opérateur',
@@ -164,11 +172,11 @@ function StatsDimensionChart({
       unitPlural: 'bornes',
       axisWidth: isWide ? 110 : 84,
       maxChars: 18,
-      data: topGovernorates.map(({ governorate, count }) => ({
+      data: topGovernorates.map(({ governorate, count }, index) => ({
         key: governorate,
         label: governorate,
         count,
-        fill: 'var(--color-count)',
+        fill: RANK_FILLS[index % RANK_FILLS.length],
       })),
       insight: first && second
         ? `${first.governorate} arrive en tête. Avec ${second.governorate}, ces deux gouvernorats regroupent ${first.count + second.count} stations.`

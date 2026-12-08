@@ -23,14 +23,14 @@ const availabilityChartConfig = {
   value: { label: 'Stations' },
   operational: { label: AVAILABILITY_LABELS.operational, color: 'var(--chart-1)' },
   out_of_service: { label: AVAILABILITY_LABELS.out_of_service, color: 'var(--ev-status-fault)' },
-  unknown: { label: AVAILABILITY_LABELS.unknown, color: 'var(--chart-3)' },
+  unknown: { label: AVAILABILITY_LABELS.unknown, color: 'var(--chart-4)' },
 };
 
 const powerChartConfig = {
   count: { label: 'Stations' },
   fast: { label: 'Rapide ≥ 50 kW', color: 'var(--chart-1)' },
   standard: { label: 'Standard < 50 kW', color: 'var(--chart-2)' },
-  unknown: { label: 'Puissance non précisée', color: 'var(--chart-3)' },
+  unknown: { label: 'Puissance non précisée', color: 'var(--chart-4)' },
 };
 
 const percentage = (value, total) => (total ? Math.round((value / total) * 100) : 0);

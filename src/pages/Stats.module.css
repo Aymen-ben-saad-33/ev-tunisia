@@ -377,7 +377,7 @@
 }
 
 .availabilityKeyunknown {
-  background: var(--chart-3);
+  background: var(--chart-4);
 }
 
 .legendRow span,
@@ -440,7 +440,7 @@
 }
 
 .unknownPowerKey {
-  background: var(--chart-3);
+  background: var(--chart-4);
 }
 
 /* ===== Stations DataTable (dashboard-01 DataTable pattern) ===== */
