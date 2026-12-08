@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item';
 import Button from './Button.jsx';
 import Icon from './icons/Icon.jsx';
-import { VEHICLE_CONNECTOR_GROUPS, VEHICLE_CONNECTORS } from '../features/bornes/domain/vehicle.js';
+import { VEHICLE_CONNECTOR_GROUPS } from '../features/bornes/domain/vehicle.js';
 import styles from './VehicleProfileCard.module.css';
 
 const EMPTY_FORM = {
@@ -17,10 +17,6 @@ const EMPTY_FORM = {
   maxAcKw: '',
   maxDcKw: '',
 };
-
-const CONNECTOR_BY_ID = Object.fromEntries(
-  VEHICLE_CONNECTORS.map((c) => [c.id, c])
-);
 
 function toFormValues(vehicle) {
   if (!vehicle) return { ...EMPTY_FORM };
@@ -430,11 +426,6 @@ export default function VehicleProfileCard({ vehicle, onSave, onRemove }) {
   }
 
   const vehicleName = [vehicle.brand, vehicle.model].filter(Boolean).join(' ').trim();
-  const connectors = Array.isArray(vehicle.connectors) ? vehicle.connectors.filter(Boolean) : [];
-  const hasYear = Number.isFinite(vehicle.year);
-  const showLegacyGbtPill = Boolean(vehicle.legacyAmbiguousGbt) && connectors.length === 0;
-  const hasConnectors = connectors.length > 0 || showLegacyGbtPill;
-  const hasMeta = hasYear || hasConnectors;
 
   return (
     <Card className={`${styles.card} ${styles.rowCard} ${styles.fadeSwap}`} data-vehicle-saved="true">
@@ -448,36 +439,6 @@ export default function VehicleProfileCard({ vehicle, onSave, onRemove }) {
           <ItemTitle className={`${styles.savedTitle} type-card-title`}>
             {vehicleName}
           </ItemTitle>
-
-          {hasMeta && (
-            <div className={`${styles.metaRow} ${connectors.length > 2 ? styles.metaRowWrap : ''} type-body-s`}>
-              {hasYear && <span className={styles.yearText}>{vehicle.year}</span>}
-              {hasYear && hasConnectors && <span className={styles.dot} aria-hidden="true">·</span>}
-              {hasConnectors && (
-                <ul
-                  className={`${styles.savedConnectors} ${connectors.length > 2 ? styles.savedConnectorsWrap : ''}`}
-                  aria-label="Connecteurs enregistrés"
-                >
-                  {connectors.map((id) => {
-                    const meta = CONNECTOR_BY_ID[id];
-                    const iconName = meta?.category === 'DC' ? 'bolt' : 'power';
-                    return (
-                      <li key={id} className={`${styles.savedPill} type-caption`}>
-                        <Icon name={iconName} size={14} className={styles.savedPillIcon} />
-                        <span>{meta?.shortLabel ?? id}</span>
-                      </li>
-                    );
-                  })}
-                  {showLegacyGbtPill && (
-                    <li className={`${styles.savedPillWarn} type-caption`}>
-                      <Icon name="info" size={14} className={styles.savedPillIcon} />
-                      <span>GB/T (à préciser)</span>
-                    </li>
-                  )}
-                </ul>
-              )}
-            </div>
-          )}
         </ItemContent>
 
         <ItemActions className={styles.itemActions}>
