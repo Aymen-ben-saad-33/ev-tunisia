@@ -29,7 +29,6 @@ import {
   PointsMaterial,
   RingGeometry,
   Scene,
-  ShaderMaterial,
   Shape,
   SphereGeometry,
   TubeGeometry,
@@ -235,6 +234,7 @@ export default function EVHero3D({ theme = 'dark' }) {
     const stage = stageRef.current;
     const canvas = canvasRef.current;
     if (!stage || !canvas) return undefined;
+    interactionRef.current.elapsed = 0;
 
     let renderer;
     try {
@@ -478,9 +478,13 @@ export default function EVHero3D({ theme = 'dark' }) {
         wrap.add(m);
         wrap.scale.setScalar(s);
         faceGroup.add(wrap);
+        if (!loopActive) interactionRef.current.renderNow?.();
       })
       .catch(() => {
-        if (!disposed) addFallbackCar();
+        if (!disposed) {
+          addFallbackCar();
+          if (!loopActive) interactionRef.current.renderNow?.();
+        }
       });
 
     // ---- 6. Headlights, Particles, Trail & Charging Cable ----
@@ -737,7 +741,7 @@ export default function EVHero3D({ theme = 'dark' }) {
       sweepMat.opacity = (1 - sp) * 0.32 * (reducedMotion ? 0 : sm(el, 3.4, 3.8));
 
       const outFade = 1 - sm(T, 12.2, 13.4);
-      tT.geometry.setDrawRange(0, Math.floor(cl(u) * N) * 30);
+      tT.geometry.setDrawRange(0, Math.floor(cl(u * carStopU) * N) * 30);
       tTMat.opacity = 0.9 * (T >= 5.2 ? 1 : 0) * outFade;
 
       const cw = T > 10 ? sm(T, 10.5, 11.5) * (1 - sm(T, 12.8, 13.8)) : 0;
@@ -839,10 +843,14 @@ export default function EVHero3D({ theme = 'dark' }) {
       stationGroup.visible = intro > 0.3;
 
       carGroup.visible = a > 0.01;
-      carBodyMat.opacity = a;
-      carGlassMat.opacity = a;
-      carRimMat.opacity = a;
-      tireMat.opacity = a;
+      const carFading = a < 0.995;
+      [carBodyMat, carGlassMat, carRimMat, tireMat].forEach((mat) => {
+        if (mat.transparent !== carFading) {
+          mat.transparent = carFading;
+          mat.needsUpdate = true;
+        }
+        mat.opacity = a;
+      });
       lineMat.opacity = 0;
 
       // Park the car cleanly behind/before the borne (never intersecting stationGroup)
@@ -882,13 +890,20 @@ export default function EVHero3D({ theme = 'dark' }) {
       renderFrame(reducedMotion ? 9.5 : interactionRef.current.elapsed);
     };
 
+    let inViewport = true;
+    let pageHidden = document.hidden;
+    let loopActive = false;
+    let contextLost = false;
+
     const syncSize = () => {
       const w = Math.max(1, stage.clientWidth);
       const h = Math.max(1, stage.clientHeight);
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      if (reducedMotion) renderFrame(9.5);
+      if (!loopActive && !contextLost) {
+        renderFrame(reducedMotion ? 9.5 : interactionRef.current.elapsed);
+      }
     };
     syncSize();
 
@@ -896,10 +911,6 @@ export default function EVHero3D({ theme = 'dark' }) {
       ? new ResizeObserver(syncSize)
       : null;
     resizeObserver?.observe(stage);
-
-    let inViewport = true;
-    let pageHidden = document.hidden;
-    let loopActive = false;
 
     const clock = new Clock();
     const tick = () => {
@@ -910,7 +921,7 @@ export default function EVHero3D({ theme = 'dark' }) {
 
     const syncLoop = () => {
       if (reducedMotion || disposed) return;
-      const shouldRun = !pageHidden && inViewport;
+      const shouldRun = !pageHidden && inViewport && !contextLost;
       if (shouldRun && !loopActive) {
         loopActive = true;
         clock.getDelta();
@@ -925,7 +936,7 @@ export default function EVHero3D({ theme = 'dark' }) {
       ? new IntersectionObserver(([entry]) => {
         inViewport = entry?.isIntersecting ?? true;
         syncLoop();
-      }, { threshold: 0.05 })
+      }, { threshold: 0 })
       : null;
     io?.observe(stage);
 
@@ -948,11 +959,20 @@ export default function EVHero3D({ theme = 'dark' }) {
 
     const handleContextLost = (ev) => {
       ev.preventDefault();
-      loopActive = false;
-      renderer.setAnimationLoop(null);
-      setWebglFailed(true);
+      contextLost = true;
+      syncLoop();
+    };
+    const handleContextRestored = () => {
+      contextLost = false;
+      syncSize();
+      if (reducedMotion) {
+        renderFrame(9.5);
+      } else {
+        syncLoop();
+      }
     };
     canvas.addEventListener('webglcontextlost', handleContextLost, false);
+    canvas.addEventListener('webglcontextrestored', handleContextRestored, false);
 
     let staticTimer = null;
     if (reducedMotion) {
@@ -976,6 +996,7 @@ export default function EVHero3D({ theme = 'dark' }) {
       window.removeEventListener('pagehide', handlePageHide);
       window.removeEventListener('pageshow', handlePageShow);
       canvas.removeEventListener('webglcontextlost', handleContextLost);
+      canvas.removeEventListener('webglcontextrestored', handleContextRestored);
       disposables.geometries.forEach((g) => g.dispose());
       disposables.materials.forEach((m) => m.dispose());
       disposables.textures.forEach((t) => t.dispose());

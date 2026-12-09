@@ -98,7 +98,7 @@
   border-radius: 0;
   background: transparent;
   overflow: visible;
-  pointer-events: none;
+  pointer-events: auto;
 }
 
 .themeBtn {
@@ -693,7 +693,7 @@
     margin: 0;
     padding: 0;
     background: transparent;
-    pointer-events: none;
+    pointer-events: auto;
     transform: none;
   }
 
